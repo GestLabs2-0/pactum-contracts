@@ -10,7 +10,6 @@ import {
   combineCodec,
   fixDecoderSize,
   fixEncoderSize,
-  getAddressDecoder,
   getAddressEncoder,
   getArrayDecoder,
   getArrayEncoder,
@@ -144,7 +143,6 @@ export type CreateFixedAgreementInstructionData = {
   milestoneAmounts: Array<bigint>;
   stepDurationSecs: bigint;
   dealContractHash: Option<ReadonlyUint8Array>;
-  arbiter: Option<Address>;
 };
 
 export type CreateFixedAgreementInstructionDataArgs = {
@@ -152,7 +150,6 @@ export type CreateFixedAgreementInstructionDataArgs = {
   milestoneAmounts: Array<number | bigint>;
   stepDurationSecs: number | bigint;
   dealContractHash: OptionOrNullable<ReadonlyUint8Array>;
-  arbiter: OptionOrNullable<Address>;
 };
 
 export function getCreateFixedAgreementInstructionDataEncoder(): Encoder<CreateFixedAgreementInstructionDataArgs> {
@@ -166,7 +163,6 @@ export function getCreateFixedAgreementInstructionDataEncoder(): Encoder<CreateF
         "dealContractHash",
         getOptionEncoder(fixEncoderSize(getBytesEncoder(), 32)),
       ],
-      ["arbiter", getOptionEncoder(getAddressEncoder())],
     ]),
     (value) => ({
       ...value,
@@ -185,7 +181,6 @@ export function getCreateFixedAgreementInstructionDataDecoder(): Decoder<CreateF
       "dealContractHash",
       getOptionDecoder(fixDecoderSize(getBytesDecoder(), 32)),
     ],
-    ["arbiter", getOptionDecoder(getAddressDecoder())],
   ]);
 }
 
@@ -235,7 +230,6 @@ export type CreateFixedAgreementAsyncInput<
   milestoneAmounts: CreateFixedAgreementInstructionDataArgs["milestoneAmounts"];
   stepDurationSecs: CreateFixedAgreementInstructionDataArgs["stepDurationSecs"];
   dealContractHash: CreateFixedAgreementInstructionDataArgs["dealContractHash"];
-  arbiter: CreateFixedAgreementInstructionDataArgs["arbiter"];
 };
 
 export async function getCreateFixedAgreementInstructionAsync<
@@ -464,7 +458,6 @@ export type CreateFixedAgreementInput<
   milestoneAmounts: CreateFixedAgreementInstructionDataArgs["milestoneAmounts"];
   stepDurationSecs: CreateFixedAgreementInstructionDataArgs["stepDurationSecs"];
   dealContractHash: CreateFixedAgreementInstructionDataArgs["dealContractHash"];
-  arbiter: CreateFixedAgreementInstructionDataArgs["arbiter"];
 };
 
 export function getCreateFixedAgreementInstruction<

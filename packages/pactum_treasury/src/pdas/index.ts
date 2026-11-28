@@ -6,7 +6,6 @@
  * @see https://github.com/codama-idl/codama
  */
 
-export * from "./arbiterStakeVault";
 export * from "./config";
 export * from "./judgeStakeVault";
 export * from "./treasuryCpiAuthority";

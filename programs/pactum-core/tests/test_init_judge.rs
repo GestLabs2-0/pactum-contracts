@@ -23,7 +23,7 @@ use {
 };
 
 #[test]
-fn init_judge_rejected_on_arbiter_only_marketplace() {
+fn init_judge_rejected_on_integrator_only_marketplace() {
     let admin = Keypair::new();
     let user = Keypair::new();
     let payer = Keypair::new();
@@ -35,7 +35,7 @@ fn init_judge_rejected_on_arbiter_only_marketplace() {
         &mut svm,
         1,
         Pubkey::new_unique(),
-        DisputeMode::ArbiterOnly,
+        DisputeMode::IntegratorOnly,
         false,
         &payer,
     );
@@ -264,7 +264,6 @@ fn init_judge_blocks_base_kyc_bypass_and_requires_judge_credential() {
                 },
                 min_judge_stake: 100,
                 max_judge_stake: 1000,
-                min_arbiter_stake: 500,
                 min_jury_fee: 2_000_000,
                 provider_cancellation_penalty_pct: 10,
             },

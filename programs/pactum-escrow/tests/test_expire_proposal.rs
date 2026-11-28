@@ -71,7 +71,6 @@ fn expire_proposal_refunds_provider_bond_after_expiry_and_rejects_early() {
                 milestone_amounts: vec![40_000_000, 60_000_000],
                 step_duration_secs: 86_400,
                 deal_contract_hash: None,
-                arbiter: None,
             },
         }
         .data(),

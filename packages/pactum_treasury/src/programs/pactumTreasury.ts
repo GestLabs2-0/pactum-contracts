@@ -40,31 +40,22 @@ import {
 import {
   getCpiSlashStakeInstructionAsync,
   getInitializeTreasuryInstructionAsync,
-  getStakeArbiterInstructionAsync,
   getStakeJudgeInstructionAsync,
-  getUnstakeArbiterInstructionAsync,
   getUnstakeJudgeInstructionAsync,
   parseCpiSlashStakeInstruction,
   parseInitializeTreasuryInstruction,
-  parseStakeArbiterInstruction,
   parseStakeJudgeInstruction,
-  parseUnstakeArbiterInstruction,
   parseUnstakeJudgeInstruction,
   type CpiSlashStakeAsyncInput,
   type InitializeTreasuryAsyncInput,
   type ParsedCpiSlashStakeInstruction,
   type ParsedInitializeTreasuryInstruction,
-  type ParsedStakeArbiterInstruction,
   type ParsedStakeJudgeInstruction,
-  type ParsedUnstakeArbiterInstruction,
   type ParsedUnstakeJudgeInstruction,
-  type StakeArbiterAsyncInput,
   type StakeJudgeAsyncInput,
-  type UnstakeArbiterAsyncInput,
   type UnstakeJudgeAsyncInput,
 } from "../instructions";
 import {
-  findArbiterStakeVaultPda,
   findConfigPda,
   findJudgeStakeVaultPda,
   findTreasuryCpiAuthorityPda,
@@ -101,9 +92,7 @@ export function identifyPactumTreasuryAccount(
 export enum PactumTreasuryInstruction {
   CpiSlashStake,
   InitializeTreasury,
-  StakeArbiter,
   StakeJudge,
-  UnstakeArbiter,
   UnstakeJudge,
 }
 
@@ -137,34 +126,12 @@ export function identifyPactumTreasuryInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([52, 182, 84, 178, 48, 60, 167, 181]),
-      ),
-      0,
-    )
-  ) {
-    return PactumTreasuryInstruction.StakeArbiter;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([160, 40, 11, 160, 199, 21, 148, 168]),
       ),
       0,
     )
   ) {
     return PactumTreasuryInstruction.StakeJudge;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([102, 156, 76, 28, 203, 244, 125, 62]),
-      ),
-      0,
-    )
-  ) {
-    return PactumTreasuryInstruction.UnstakeArbiter;
   }
   if (
     containsBytes(
@@ -193,14 +160,8 @@ export type ParsedPactumTreasuryInstruction<
       instructionType: PactumTreasuryInstruction.InitializeTreasury;
     } & ParsedInitializeTreasuryInstruction<TProgram>)
   | ({
-      instructionType: PactumTreasuryInstruction.StakeArbiter;
-    } & ParsedStakeArbiterInstruction<TProgram>)
-  | ({
       instructionType: PactumTreasuryInstruction.StakeJudge;
     } & ParsedStakeJudgeInstruction<TProgram>)
-  | ({
-      instructionType: PactumTreasuryInstruction.UnstakeArbiter;
-    } & ParsedUnstakeArbiterInstruction<TProgram>)
   | ({
       instructionType: PactumTreasuryInstruction.UnstakeJudge;
     } & ParsedUnstakeJudgeInstruction<TProgram>);
@@ -224,25 +185,11 @@ export function parsePactumTreasuryInstruction<TProgram extends string>(
         ...parseInitializeTreasuryInstruction(instruction),
       };
     }
-    case PactumTreasuryInstruction.StakeArbiter: {
-      assertIsInstructionWithAccounts(instruction);
-      return {
-        instructionType: PactumTreasuryInstruction.StakeArbiter,
-        ...parseStakeArbiterInstruction(instruction),
-      };
-    }
     case PactumTreasuryInstruction.StakeJudge: {
       assertIsInstructionWithAccounts(instruction);
       return {
         instructionType: PactumTreasuryInstruction.StakeJudge,
         ...parseStakeJudgeInstruction(instruction),
-      };
-    }
-    case PactumTreasuryInstruction.UnstakeArbiter: {
-      assertIsInstructionWithAccounts(instruction);
-      return {
-        instructionType: PactumTreasuryInstruction.UnstakeArbiter,
-        ...parseUnstakeArbiterInstruction(instruction),
       };
     }
     case PactumTreasuryInstruction.UnstakeJudge: {
@@ -283,17 +230,9 @@ export type PactumTreasuryPluginInstructions = {
     input: InitializeTreasuryAsyncInput,
   ) => ReturnType<typeof getInitializeTreasuryInstructionAsync> &
     SelfPlanAndSendFunctions;
-  stakeArbiter: (
-    input: StakeArbiterAsyncInput,
-  ) => ReturnType<typeof getStakeArbiterInstructionAsync> &
-    SelfPlanAndSendFunctions;
   stakeJudge: (
     input: StakeJudgeAsyncInput,
   ) => ReturnType<typeof getStakeJudgeInstructionAsync> &
-    SelfPlanAndSendFunctions;
-  unstakeArbiter: (
-    input: UnstakeArbiterAsyncInput,
-  ) => ReturnType<typeof getUnstakeArbiterInstructionAsync> &
     SelfPlanAndSendFunctions;
   unstakeJudge: (
     input: UnstakeJudgeAsyncInput,
@@ -304,7 +243,6 @@ export type PactumTreasuryPluginInstructions = {
 export type PactumTreasuryPluginPdas = {
   config: typeof findConfigPda;
   treasuryCpiAuthority: typeof findTreasuryCpiAuthorityPda;
-  arbiterStakeVault: typeof findArbiterStakeVaultPda;
   judgeStakeVault: typeof findJudgeStakeVaultPda;
 };
 
@@ -337,20 +275,10 @@ export function pactumTreasuryProgram() {
               client,
               getInitializeTreasuryInstructionAsync(input),
             ),
-          stakeArbiter: (input) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getStakeArbiterInstructionAsync(input),
-            ),
           stakeJudge: (input) =>
             addSelfPlanAndSendFunctions(
               client,
               getStakeJudgeInstructionAsync(input),
-            ),
-          unstakeArbiter: (input) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getUnstakeArbiterInstructionAsync(input),
             ),
           unstakeJudge: (input) =>
             addSelfPlanAndSendFunctions(
@@ -361,7 +289,6 @@ export function pactumTreasuryProgram() {
         pdas: {
           config: findConfigPda,
           treasuryCpiAuthority: findTreasuryCpiAuthorityPda,
-          arbiterStakeVault: findArbiterStakeVaultPda,
           judgeStakeVault: findJudgeStakeVaultPda,
         },
       },

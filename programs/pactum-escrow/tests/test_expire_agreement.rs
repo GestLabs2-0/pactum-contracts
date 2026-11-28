@@ -70,7 +70,6 @@ fn expire_agreement_refunds_client_after_accept_window_and_rejects_early() {
                 milestone_amounts: vec![100_000_000],
                 step_duration_secs: 86_400,
                 deal_contract_hash: None,
-                arbiter: None,
             },
         }
         .data(),

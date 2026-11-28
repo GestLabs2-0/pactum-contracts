@@ -75,7 +75,6 @@ fn review_counterparty_updates_core_reputation_and_blocks_duplicate() {
                 milestone_amounts: vec![100_000_000],
                 step_duration_secs: 86_400,
                 deal_contract_hash: None,
-                arbiter: None,
             },
         }
         .data(),

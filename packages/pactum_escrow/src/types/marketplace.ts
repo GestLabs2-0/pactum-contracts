@@ -86,8 +86,6 @@ export type Marketplace = {
   minJudgeStake: bigint;
   /** Max judge stake has the purpose to avoid 51% attacks */
   maxJudgeStake: bigint;
-  /** Min stake per arbiter */
-  minArbiterStake: bigint;
   /** Min jury fee to stablish for an agreement which requires a jury */
   minJuryFee: bigint;
   /** Percentage (0..=100) of provider bond slashed on late provider cancellation */
@@ -130,8 +128,6 @@ export type MarketplaceArgs = {
   minJudgeStake: number | bigint;
   /** Max judge stake has the purpose to avoid 51% attacks */
   maxJudgeStake: number | bigint;
-  /** Min stake per arbiter */
-  minArbiterStake: number | bigint;
   /** Min jury fee to stablish for an agreement which requires a jury */
   minJuryFee: number | bigint;
   /** Percentage (0..=100) of provider bond slashed on late provider cancellation */
@@ -157,7 +153,6 @@ export function getMarketplaceEncoder(): Encoder<MarketplaceArgs> {
     ["judgeIdentity", getRoleIdentityConfigEncoder()],
     ["minJudgeStake", getU64Encoder()],
     ["maxJudgeStake", getU64Encoder()],
-    ["minArbiterStake", getU64Encoder()],
     ["minJuryFee", getU64Encoder()],
     ["providerCancellationPenaltyPct", getU8Encoder()],
     ["poolCount", getU16Encoder()],
@@ -180,7 +175,6 @@ export function getMarketplaceDecoder(): Decoder<Marketplace> {
     ["judgeIdentity", getRoleIdentityConfigDecoder()],
     ["minJudgeStake", getU64Decoder()],
     ["maxJudgeStake", getU64Decoder()],
-    ["minArbiterStake", getU64Decoder()],
     ["minJuryFee", getU64Decoder()],
     ["providerCancellationPenaltyPct", getU8Decoder()],
     ["poolCount", getU16Decoder()],

@@ -38,8 +38,8 @@ pub enum PactumDisputesError {
     #[msg("Invalid dispute mode")]
     InvalidDisputeMode,
 
-    /// Marketplace dispute mode and agreement arbiter configuration are incompatible.
-    #[msg("Incompatible marketplace dispute mode and agreement arbiter")]
+    /// Marketplace dispute mode and agreement dispute configuration are incompatible.
+    #[msg("Incompatible marketplace dispute mode and agreement dispute configuration")]
     IncompatibleDisputeMode,
 
     /// Evidence has already been submitted by this party.
@@ -53,26 +53,6 @@ pub enum PactumDisputesError {
     /// P2P negotiation window has not elapsed yet for unilateral escalation.
     #[msg("P2P window has not elapsed")]
     P2pWindowNotElapsed,
-
-    /// Assigned arbiter account is missing or does not match `Dispute.assigned_arbiter`.
-    #[msg("Invalid or missing assigned arbiter")]
-    InvalidArbiter,
-
-    /// Arbiter profile is inactive or revoked.
-    #[msg("Arbiter is inactive")]
-    ArbiterInactive,
-
-    /// Arbiter SLA deadline has not elapsed and arbiter is still active.
-    #[msg("Arbiter SLA has not been breached")]
-    SlaNotBreached,
-
-    /// No replacement arbiter has been proposed.
-    #[msg("No replacement arbiter proposed")]
-    NoReplacementProposed,
-
-    /// Proposing party cannot accept their own replacement arbiter proposal.
-    #[msg("Counterparty must accept the replacement proposal")]
-    CounterpartyMustAccept,
 
     /// Integrator profile is missing, inactive, banned, or does not match the agreement.
     #[msg("Invalid integrator fallback account")]

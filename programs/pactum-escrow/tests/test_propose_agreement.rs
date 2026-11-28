@@ -69,7 +69,6 @@ fn propose_agreement_sets_custom_milestones_and_deposits_provider_bond() {
                 milestone_amounts: vec![30_000_000, 70_000_000],
                 step_duration_secs: 172_800,
                 deal_contract_hash: Some([5u8; 32]),
-                arbiter: None,
             },
         }
         .data(),

@@ -86,7 +86,6 @@ export type UpdateDisputeConfigInstructionData = {
   p2pWindowSecs: Option<bigint>;
   voteWindowSecs: Option<bigint>;
   revealWindowSecs: Option<bigint>;
-  arbiterSlaSlashBps: Option<number>;
   noFaultFeeBps: Option<number>;
 };
 
@@ -94,7 +93,6 @@ export type UpdateDisputeConfigInstructionDataArgs = {
   p2pWindowSecs: OptionOrNullable<number | bigint>;
   voteWindowSecs: OptionOrNullable<number | bigint>;
   revealWindowSecs: OptionOrNullable<number | bigint>;
-  arbiterSlaSlashBps: OptionOrNullable<number>;
   noFaultFeeBps: OptionOrNullable<number>;
 };
 
@@ -105,7 +103,6 @@ export function getUpdateDisputeConfigInstructionDataEncoder(): Encoder<UpdateDi
       ["p2pWindowSecs", getOptionEncoder(getI64Encoder())],
       ["voteWindowSecs", getOptionEncoder(getI64Encoder())],
       ["revealWindowSecs", getOptionEncoder(getI64Encoder())],
-      ["arbiterSlaSlashBps", getOptionEncoder(getU16Encoder())],
       ["noFaultFeeBps", getOptionEncoder(getU16Encoder())],
     ]),
     (value) => ({
@@ -121,7 +118,6 @@ export function getUpdateDisputeConfigInstructionDataDecoder(): Decoder<UpdateDi
     ["p2pWindowSecs", getOptionDecoder(getI64Decoder())],
     ["voteWindowSecs", getOptionDecoder(getI64Decoder())],
     ["revealWindowSecs", getOptionDecoder(getI64Decoder())],
-    ["arbiterSlaSlashBps", getOptionDecoder(getU16Decoder())],
     ["noFaultFeeBps", getOptionDecoder(getU16Decoder())],
   ]);
 }
@@ -147,7 +143,6 @@ export type UpdateDisputeConfigAsyncInput<
   p2pWindowSecs: UpdateDisputeConfigInstructionDataArgs["p2pWindowSecs"];
   voteWindowSecs: UpdateDisputeConfigInstructionDataArgs["voteWindowSecs"];
   revealWindowSecs: UpdateDisputeConfigInstructionDataArgs["revealWindowSecs"];
-  arbiterSlaSlashBps: UpdateDisputeConfigInstructionDataArgs["arbiterSlaSlashBps"];
   noFaultFeeBps: UpdateDisputeConfigInstructionDataArgs["noFaultFeeBps"];
 };
 
@@ -237,7 +232,6 @@ export type UpdateDisputeConfigInput<
   p2pWindowSecs: UpdateDisputeConfigInstructionDataArgs["p2pWindowSecs"];
   voteWindowSecs: UpdateDisputeConfigInstructionDataArgs["voteWindowSecs"];
   revealWindowSecs: UpdateDisputeConfigInstructionDataArgs["revealWindowSecs"];
-  arbiterSlaSlashBps: UpdateDisputeConfigInstructionDataArgs["arbiterSlaSlashBps"];
   noFaultFeeBps: UpdateDisputeConfigInstructionDataArgs["noFaultFeeBps"];
 };
 

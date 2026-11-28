@@ -87,7 +87,6 @@ fn reservation_starts_at_check_in_and_rejects_early() {
             params: CreateReservationParams {
                 check_in,
                 check_out,
-                arbiter: None,
             },
         }
         .data(),

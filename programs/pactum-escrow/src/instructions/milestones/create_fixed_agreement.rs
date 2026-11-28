@@ -20,7 +20,6 @@ pub struct CreateFixedAgreementParams {
     pub milestone_amounts: Vec<u64>,
     pub step_duration_secs: i64,
     pub deal_contract_hash: Option<[u8; 32]>,
-    pub arbiter: Option<Pubkey>,
 }
 
 #[derive(Accounts)]
@@ -168,7 +167,6 @@ pub fn handler_create_fixed_agreement(
     agreement.provider = ctx.accounts.provider.key();
     agreement.integrator = integrator;
     agreement.integrator_fee_bps = integrator_fee_bps;
-    agreement.arbiter = params.arbiter.or(offer.default_arbiter);
     agreement.jury_fee = jury_fee;
     agreement.total_amount = total_amount;
     agreement.provider_bond = bond;

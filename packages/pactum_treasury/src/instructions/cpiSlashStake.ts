@@ -65,7 +65,6 @@ export type CpiSlashStakeInstruction<
   TAccountGlobalConfig extends string | AccountMeta<string> = string,
   TAccountMarketplace extends string | AccountMeta<string> = string,
   TAccountJudge extends string | AccountMeta<string> = string,
-  TAccountArbiterProfile extends string | AccountMeta<string> = string,
   TAccountStakeVault extends string | AccountMeta<string> = string,
   TAccountRecipientTokenAccount extends string | AccountMeta<string> = string,
   TAccountUsdcMint extends string | AccountMeta<string> = string,
@@ -95,9 +94,6 @@ export type CpiSlashStakeInstruction<
       TAccountJudge extends string
         ? WritableAccount<TAccountJudge>
         : TAccountJudge,
-      TAccountArbiterProfile extends string
-        ? WritableAccount<TAccountArbiterProfile>
-        : TAccountArbiterProfile,
       TAccountStakeVault extends string
         ? WritableAccount<TAccountStakeVault>
         : TAccountStakeVault,
@@ -166,7 +162,6 @@ export type CpiSlashStakeAsyncInput<
   TAccountGlobalConfig extends string = string,
   TAccountMarketplace extends string = string,
   TAccountJudge extends string = string,
-  TAccountArbiterProfile extends string = string,
   TAccountStakeVault extends string = string,
   TAccountRecipientTokenAccount extends string = string,
   TAccountUsdcMint extends string = string,
@@ -179,7 +174,6 @@ export type CpiSlashStakeAsyncInput<
   globalConfig?: Address<TAccountGlobalConfig>;
   marketplace: Address<TAccountMarketplace>;
   judge?: Address<TAccountJudge>;
-  arbiterProfile?: Address<TAccountArbiterProfile>;
   stakeVault: Address<TAccountStakeVault>;
   recipientTokenAccount: Address<TAccountRecipientTokenAccount>;
   usdcMint: Address<TAccountUsdcMint>;
@@ -196,7 +190,6 @@ export async function getCpiSlashStakeInstructionAsync<
   TAccountGlobalConfig extends string,
   TAccountMarketplace extends string,
   TAccountJudge extends string,
-  TAccountArbiterProfile extends string,
   TAccountStakeVault extends string,
   TAccountRecipientTokenAccount extends string,
   TAccountUsdcMint extends string,
@@ -211,7 +204,6 @@ export async function getCpiSlashStakeInstructionAsync<
     TAccountGlobalConfig,
     TAccountMarketplace,
     TAccountJudge,
-    TAccountArbiterProfile,
     TAccountStakeVault,
     TAccountRecipientTokenAccount,
     TAccountUsdcMint,
@@ -228,7 +220,6 @@ export async function getCpiSlashStakeInstructionAsync<
     TAccountGlobalConfig,
     TAccountMarketplace,
     TAccountJudge,
-    TAccountArbiterProfile,
     TAccountStakeVault,
     TAccountRecipientTokenAccount,
     TAccountUsdcMint,
@@ -248,7 +239,6 @@ export async function getCpiSlashStakeInstructionAsync<
     globalConfig: { value: input.globalConfig ?? null, isWritable: false },
     marketplace: { value: input.marketplace ?? null, isWritable: false },
     judge: { value: input.judge ?? null, isWritable: true },
-    arbiterProfile: { value: input.arbiterProfile ?? null, isWritable: true },
     stakeVault: { value: input.stakeVault ?? null, isWritable: true },
     recipientTokenAccount: {
       value: input.recipientTokenAccount ?? null,
@@ -307,7 +297,6 @@ export async function getCpiSlashStakeInstructionAsync<
       getAccountMeta("globalConfig", accounts.globalConfig),
       getAccountMeta("marketplace", accounts.marketplace),
       getAccountMeta("judge", accounts.judge),
-      getAccountMeta("arbiterProfile", accounts.arbiterProfile),
       getAccountMeta("stakeVault", accounts.stakeVault),
       getAccountMeta("recipientTokenAccount", accounts.recipientTokenAccount),
       getAccountMeta("usdcMint", accounts.usdcMint),
@@ -326,7 +315,6 @@ export async function getCpiSlashStakeInstructionAsync<
     TAccountGlobalConfig,
     TAccountMarketplace,
     TAccountJudge,
-    TAccountArbiterProfile,
     TAccountStakeVault,
     TAccountRecipientTokenAccount,
     TAccountUsdcMint,
@@ -342,7 +330,6 @@ export type CpiSlashStakeInput<
   TAccountGlobalConfig extends string = string,
   TAccountMarketplace extends string = string,
   TAccountJudge extends string = string,
-  TAccountArbiterProfile extends string = string,
   TAccountStakeVault extends string = string,
   TAccountRecipientTokenAccount extends string = string,
   TAccountUsdcMint extends string = string,
@@ -355,7 +342,6 @@ export type CpiSlashStakeInput<
   globalConfig: Address<TAccountGlobalConfig>;
   marketplace: Address<TAccountMarketplace>;
   judge?: Address<TAccountJudge>;
-  arbiterProfile?: Address<TAccountArbiterProfile>;
   stakeVault: Address<TAccountStakeVault>;
   recipientTokenAccount: Address<TAccountRecipientTokenAccount>;
   usdcMint: Address<TAccountUsdcMint>;
@@ -372,7 +358,6 @@ export function getCpiSlashStakeInstruction<
   TAccountGlobalConfig extends string,
   TAccountMarketplace extends string,
   TAccountJudge extends string,
-  TAccountArbiterProfile extends string,
   TAccountStakeVault extends string,
   TAccountRecipientTokenAccount extends string,
   TAccountUsdcMint extends string,
@@ -387,7 +372,6 @@ export function getCpiSlashStakeInstruction<
     TAccountGlobalConfig,
     TAccountMarketplace,
     TAccountJudge,
-    TAccountArbiterProfile,
     TAccountStakeVault,
     TAccountRecipientTokenAccount,
     TAccountUsdcMint,
@@ -403,7 +387,6 @@ export function getCpiSlashStakeInstruction<
   TAccountGlobalConfig,
   TAccountMarketplace,
   TAccountJudge,
-  TAccountArbiterProfile,
   TAccountStakeVault,
   TAccountRecipientTokenAccount,
   TAccountUsdcMint,
@@ -422,7 +405,6 @@ export function getCpiSlashStakeInstruction<
     globalConfig: { value: input.globalConfig ?? null, isWritable: false },
     marketplace: { value: input.marketplace ?? null, isWritable: false },
     judge: { value: input.judge ?? null, isWritable: true },
-    arbiterProfile: { value: input.arbiterProfile ?? null, isWritable: true },
     stakeVault: { value: input.stakeVault ?? null, isWritable: true },
     recipientTokenAccount: {
       value: input.recipientTokenAccount ?? null,
@@ -462,7 +444,6 @@ export function getCpiSlashStakeInstruction<
       getAccountMeta("globalConfig", accounts.globalConfig),
       getAccountMeta("marketplace", accounts.marketplace),
       getAccountMeta("judge", accounts.judge),
-      getAccountMeta("arbiterProfile", accounts.arbiterProfile),
       getAccountMeta("stakeVault", accounts.stakeVault),
       getAccountMeta("recipientTokenAccount", accounts.recipientTokenAccount),
       getAccountMeta("usdcMint", accounts.usdcMint),
@@ -481,7 +462,6 @@ export function getCpiSlashStakeInstruction<
     TAccountGlobalConfig,
     TAccountMarketplace,
     TAccountJudge,
-    TAccountArbiterProfile,
     TAccountStakeVault,
     TAccountRecipientTokenAccount,
     TAccountUsdcMint,
@@ -502,13 +482,12 @@ export type ParsedCpiSlashStakeInstruction<
     globalConfig: TAccountMetas[2];
     marketplace: TAccountMetas[3];
     judge?: TAccountMetas[4] | undefined;
-    arbiterProfile?: TAccountMetas[5] | undefined;
-    stakeVault: TAccountMetas[6];
-    recipientTokenAccount: TAccountMetas[7];
-    usdcMint: TAccountMetas[8];
-    treasuryCpiAuthority: TAccountMetas[9];
-    coreProgram: TAccountMetas[10];
-    tokenProgram: TAccountMetas[11];
+    stakeVault: TAccountMetas[5];
+    recipientTokenAccount: TAccountMetas[6];
+    usdcMint: TAccountMetas[7];
+    treasuryCpiAuthority: TAccountMetas[8];
+    coreProgram: TAccountMetas[9];
+    tokenProgram: TAccountMetas[10];
   };
   data: CpiSlashStakeInstructionData;
 };
@@ -521,12 +500,12 @@ export function parseCpiSlashStakeInstruction<
     InstructionWithAccounts<TAccountMetas> &
     InstructionWithData<ReadonlyUint8Array>,
 ): ParsedCpiSlashStakeInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 12) {
+  if (instruction.accounts.length < 11) {
     throw new SolanaError(
       SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
       {
         actualAccountMetas: instruction.accounts.length,
-        expectedAccountMetas: 12,
+        expectedAccountMetas: 11,
       },
     );
   }
@@ -550,7 +529,6 @@ export function parseCpiSlashStakeInstruction<
       globalConfig: getNextAccount(),
       marketplace: getNextAccount(),
       judge: getNextOptionalAccount(),
-      arbiterProfile: getNextOptionalAccount(),
       stakeVault: getNextAccount(),
       recipientTokenAccount: getNextAccount(),
       usdcMint: getNextAccount(),

@@ -79,9 +79,6 @@ export type Dispute = {
   provider: Address;
   openedBy: DisputeParty;
   mode: PactumDisputesStateDisputeDisputeMode;
-  assignedArbiter: Option<Address>;
-  proposedReplacementArbiter: Option<Address>;
-  proposedBy: Option<DisputeParty>;
   clientEvidence: Option<ReadonlyUint8Array>;
   providerEvidence: Option<ReadonlyUint8Array>;
   status: DisputeStatus;
@@ -89,7 +86,6 @@ export type Dispute = {
   isReservation: boolean;
   createdAt: bigint;
   phaseStartedAt: bigint;
-  slaDeadline: bigint;
   rentPayer: Address;
   bump: number;
 };
@@ -101,9 +97,6 @@ export type DisputeArgs = {
   provider: Address;
   openedBy: DisputePartyArgs;
   mode: PactumDisputesStateDisputeDisputeModeArgs;
-  assignedArbiter: OptionOrNullable<Address>;
-  proposedReplacementArbiter: OptionOrNullable<Address>;
-  proposedBy: OptionOrNullable<DisputePartyArgs>;
   clientEvidence: OptionOrNullable<ReadonlyUint8Array>;
   providerEvidence: OptionOrNullable<ReadonlyUint8Array>;
   status: DisputeStatusArgs;
@@ -111,7 +104,6 @@ export type DisputeArgs = {
   isReservation: boolean;
   createdAt: number | bigint;
   phaseStartedAt: number | bigint;
-  slaDeadline: number | bigint;
   rentPayer: Address;
   bump: number;
 };
@@ -127,9 +119,6 @@ export function getDisputeEncoder(): Encoder<DisputeArgs> {
       ["provider", getAddressEncoder()],
       ["openedBy", getDisputePartyEncoder()],
       ["mode", getPactumDisputesStateDisputeDisputeModeEncoder()],
-      ["assignedArbiter", getOptionEncoder(getAddressEncoder())],
-      ["proposedReplacementArbiter", getOptionEncoder(getAddressEncoder())],
-      ["proposedBy", getOptionEncoder(getDisputePartyEncoder())],
       [
         "clientEvidence",
         getOptionEncoder(fixEncoderSize(getBytesEncoder(), 32)),
@@ -143,7 +132,6 @@ export function getDisputeEncoder(): Encoder<DisputeArgs> {
       ["isReservation", getBooleanEncoder()],
       ["createdAt", getI64Encoder()],
       ["phaseStartedAt", getI64Encoder()],
-      ["slaDeadline", getI64Encoder()],
       ["rentPayer", getAddressEncoder()],
       ["bump", getU8Encoder()],
     ]),
@@ -161,9 +149,6 @@ export function getDisputeDecoder(): Decoder<Dispute> {
     ["provider", getAddressDecoder()],
     ["openedBy", getDisputePartyDecoder()],
     ["mode", getPactumDisputesStateDisputeDisputeModeDecoder()],
-    ["assignedArbiter", getOptionDecoder(getAddressDecoder())],
-    ["proposedReplacementArbiter", getOptionDecoder(getAddressDecoder())],
-    ["proposedBy", getOptionDecoder(getDisputePartyDecoder())],
     ["clientEvidence", getOptionDecoder(fixDecoderSize(getBytesDecoder(), 32))],
     [
       "providerEvidence",
@@ -174,7 +159,6 @@ export function getDisputeDecoder(): Decoder<Dispute> {
     ["isReservation", getBooleanDecoder()],
     ["createdAt", getI64Decoder()],
     ["phaseStartedAt", getI64Decoder()],
-    ["slaDeadline", getI64Decoder()],
     ["rentPayer", getAddressDecoder()],
     ["bump", getU8Decoder()],
   ]);

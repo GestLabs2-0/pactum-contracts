@@ -43,7 +43,6 @@ fn solve_p2p_agreement_settles_split_and_refunds_bonds_and_jury_fees() {
         &client,
         &provider,
         None,
-        None,
         1,
         10_000_000,
         1_000_000,

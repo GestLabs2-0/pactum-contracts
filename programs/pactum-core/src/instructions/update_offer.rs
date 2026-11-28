@@ -10,7 +10,6 @@ use crate::{
 pub struct UpdateOfferParams {
     pub base_price: Option<Option<u64>>,
     pub bond: Option<u64>,
-    pub default_arbiter: Option<Option<Pubkey>>,
     pub cancellation_policy: Option<Option<CancellationPolicy>>,
     pub content_ref: Option<[u8; 32]>,
     pub is_active: Option<bool>,
@@ -50,9 +49,6 @@ pub fn handler_update_offer(ctx: Context<UpdateOffer>, params: UpdateOfferParams
     }
     if let Some(bond) = params.bond {
         offer.bond = bond;
-    }
-    if let Some(default_arbiter) = params.default_arbiter {
-        offer.default_arbiter = default_arbiter;
     }
     if let Some(cancellation_policy) = params.cancellation_policy {
         if let Some(policy) = cancellation_policy {

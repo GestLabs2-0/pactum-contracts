@@ -10,13 +10,11 @@ use {
     pactum_config::{constants::GLOBAL_CONFIG_SEED, state::GlobalConfig},
     pactum_core::{
         constants::{
-            ARBITER_SEED, CLIENT_SEED, INTEGRATOR_SEED, JUDGE_SEED, MARKETPLACE_SEED, OFFER_SEED,
-            PROVIDER_SEED,
+            CLIENT_SEED, INTEGRATOR_SEED, JUDGE_SEED, MARKETPLACE_SEED, OFFER_SEED, PROVIDER_SEED,
         },
         state::{
-            ArbiterProfile, Client, DisputeMode as MarketDisputeMode, IntegratorPolicy,
-            IntegratorProfile, Judge, Marketplace, Offer, PricingType, Provider,
-            RoleIdentityConfig, StorageBackend,
+            Client, DisputeMode as MarketDisputeMode, IntegratorPolicy, IntegratorProfile, Judge,
+            Marketplace, Offer, PricingType, Provider, RoleIdentityConfig, StorageBackend,
         },
     },
     pactum_disputes::{
@@ -30,7 +28,7 @@ use {
         constants::{AGREEMENT_SEED, ESCROW_CONFIG_SEED, ESCROW_VAULT_SEED},
         state::{Agreement, AgreementStatus},
     },
-    pactum_treasury::constants::{ARBITER_VAULT_SEED, JUDGE_VAULT_SEED, TREASURY_CONFIG_SEED},
+    pactum_treasury::constants::{JUDGE_VAULT_SEED, TREASURY_CONFIG_SEED},
     solana_account::Account,
     solana_keypair::Keypair,
     solana_message::{Message, VersionedMessage},
@@ -281,7 +279,6 @@ pub fn setup_svm(init_dispute_config: bool) -> TestEnv {
                     p2p_window_secs: 172_800,
                     vote_window_secs: 172_800,
                     reveal_window_secs: 86_400,
-                    arbiter_sla_slash_bps: 500,
                     no_fault_fee_bps: 5_000,
                 },
             }
@@ -334,7 +331,6 @@ pub fn seed_marketplace(
         judge_identity: RoleIdentityConfig::none(),
         min_judge_stake: 100,
         max_judge_stake: 10_000,
-        min_arbiter_stake: 500,
         min_jury_fee: 2_000_000,
         provider_cancellation_penalty_pct: 10,
         pool_count: 1,
@@ -442,54 +438,10 @@ pub fn seed_offer(svm: &mut LiteSVM, provider: &Pubkey, offer_id: u32) -> Pubkey
         approval_window_secs: 86_400,
         bond: 1_000_000,
         jury_fee: 2_000_000,
-        default_arbiter: None,
         cancellation_policy: None,
         content_ref: [0u8; 32],
         is_active: true,
         rent_payer: Pubkey::new_unique(),
-        bump,
-    };
-    svm.set_account(
-        pda,
-        Account {
-            lamports: 1_000_000_000,
-            data: serialize_account(&acc),
-            owner: pactum_core::id(),
-            executable: false,
-            rent_epoch: 0,
-        },
-    )
-    .unwrap();
-    pda
-}
-
-pub fn seed_arbiter(
-    svm: &mut LiteSVM,
-    marketplace: &Pubkey,
-    authority: &Pubkey,
-    arbiter_fee: u64,
-    staked_amount: u64,
-    sla_secs: i64,
-    is_active: bool,
-) -> Pubkey {
-    let (pda, bump) = Pubkey::find_program_address(
-        &[
-            ARBITER_SEED.as_bytes(),
-            marketplace.as_ref(),
-            authority.as_ref(),
-        ],
-        &pactum_core::id(),
-    );
-    let acc = ArbiterProfile {
-        marketplace: *marketplace,
-        authority: *authority,
-        sas_kyb_attestation: Pubkey::new_unique(),
-        arbiter_fee,
-        staked_amount,
-        sla_secs,
-        active_disputes: 0,
-        cases_resolved: 0,
-        is_active,
         bump,
     };
     svm.set_account(
@@ -595,7 +547,6 @@ pub fn seed_agreement_with_vault(
     offer: &Pubkey,
     client: &Pubkey,
     provider: &Pubkey,
-    arbiter: Option<Pubkey>,
     integrator: Option<Pubkey>,
     nonce: u64,
     total_amount: u64,
@@ -627,7 +578,6 @@ pub fn seed_agreement_with_vault(
         provider: *provider,
         integrator,
         integrator_fee_bps: 0,
-        arbiter,
         jury_fee,
         total_amount,
         provider_bond: bond,
@@ -724,14 +674,6 @@ pub fn seed_treasury_vault(
     );
     seed_token_account_at(svm, &vault_pda, usdc_mint, &vault_pda, amount);
     vault_pda
-}
-
-pub fn arbiter_vault_pda(marketplace: &Pubkey) -> Pubkey {
-    Pubkey::find_program_address(
-        &[ARBITER_VAULT_SEED.as_bytes(), marketplace.as_ref()],
-        &pactum_treasury::id(),
-    )
-    .0
 }
 
 pub fn judge_vault_pda(marketplace: &Pubkey) -> Pubkey {

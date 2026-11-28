@@ -94,7 +94,6 @@ fn create_reservation_cross_year_locks_both_years() {
             params: CreateReservationParams {
                 check_in,
                 check_out,
-                arbiter: None,
             },
         }
         .data(),

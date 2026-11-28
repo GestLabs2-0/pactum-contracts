@@ -22,9 +22,9 @@ import {
   type AccountMeta,
   type AccountSignerMeta,
   type Address,
-  type Codec,
-  type Decoder,
-  type Encoder,
+  type FixedSizeCodec,
+  type FixedSizeDecoder,
+  type FixedSizeEncoder,
   type Instruction,
   type InstructionWithAccounts,
   type InstructionWithData,
@@ -153,7 +153,7 @@ export type CreateReservationCrossYearInstructionDataArgs = {
   params: CreateReservationParamsArgs;
 };
 
-export function getCreateReservationCrossYearInstructionDataEncoder(): Encoder<CreateReservationCrossYearInstructionDataArgs> {
+export function getCreateReservationCrossYearInstructionDataEncoder(): FixedSizeEncoder<CreateReservationCrossYearInstructionDataArgs> {
   return transformEncoder(
     getStructEncoder([
       ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
@@ -166,14 +166,14 @@ export function getCreateReservationCrossYearInstructionDataEncoder(): Encoder<C
   );
 }
 
-export function getCreateReservationCrossYearInstructionDataDecoder(): Decoder<CreateReservationCrossYearInstructionData> {
+export function getCreateReservationCrossYearInstructionDataDecoder(): FixedSizeDecoder<CreateReservationCrossYearInstructionData> {
   return getStructDecoder([
     ["discriminator", fixDecoderSize(getBytesDecoder(), 8)],
     ["params", getCreateReservationParamsDecoder()],
   ]);
 }
 
-export function getCreateReservationCrossYearInstructionDataCodec(): Codec<
+export function getCreateReservationCrossYearInstructionDataCodec(): FixedSizeCodec<
   CreateReservationCrossYearInstructionDataArgs,
   CreateReservationCrossYearInstructionData
 > {

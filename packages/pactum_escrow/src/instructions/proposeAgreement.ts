@@ -10,7 +10,6 @@ import {
   combineCodec,
   fixDecoderSize,
   fixEncoderSize,
-  getAddressDecoder,
   getAddressEncoder,
   getArrayDecoder,
   getArrayEncoder,
@@ -144,7 +143,6 @@ export type ProposeAgreementInstructionData = {
   milestoneAmounts: Array<bigint>;
   stepDurationSecs: bigint;
   dealContractHash: Option<ReadonlyUint8Array>;
-  arbiter: Option<Address>;
 };
 
 export type ProposeAgreementInstructionDataArgs = {
@@ -152,7 +150,6 @@ export type ProposeAgreementInstructionDataArgs = {
   milestoneAmounts: Array<number | bigint>;
   stepDurationSecs: number | bigint;
   dealContractHash: OptionOrNullable<ReadonlyUint8Array>;
-  arbiter: OptionOrNullable<Address>;
 };
 
 export function getProposeAgreementInstructionDataEncoder(): Encoder<ProposeAgreementInstructionDataArgs> {
@@ -166,7 +163,6 @@ export function getProposeAgreementInstructionDataEncoder(): Encoder<ProposeAgre
         "dealContractHash",
         getOptionEncoder(fixEncoderSize(getBytesEncoder(), 32)),
       ],
-      ["arbiter", getOptionEncoder(getAddressEncoder())],
     ]),
     (value) => ({ ...value, discriminator: PROPOSE_AGREEMENT_DISCRIMINATOR }),
   );
@@ -182,7 +178,6 @@ export function getProposeAgreementInstructionDataDecoder(): Decoder<ProposeAgre
       "dealContractHash",
       getOptionDecoder(fixDecoderSize(getBytesDecoder(), 32)),
     ],
-    ["arbiter", getOptionDecoder(getAddressDecoder())],
   ]);
 }
 
@@ -232,7 +227,6 @@ export type ProposeAgreementAsyncInput<
   milestoneAmounts: ProposeAgreementInstructionDataArgs["milestoneAmounts"];
   stepDurationSecs: ProposeAgreementInstructionDataArgs["stepDurationSecs"];
   dealContractHash: ProposeAgreementInstructionDataArgs["dealContractHash"];
-  arbiter: ProposeAgreementInstructionDataArgs["arbiter"];
 };
 
 export async function getProposeAgreementInstructionAsync<
@@ -463,7 +457,6 @@ export type ProposeAgreementInput<
   milestoneAmounts: ProposeAgreementInstructionDataArgs["milestoneAmounts"];
   stepDurationSecs: ProposeAgreementInstructionDataArgs["stepDurationSecs"];
   dealContractHash: ProposeAgreementInstructionDataArgs["dealContractHash"];
-  arbiter: ProposeAgreementInstructionDataArgs["arbiter"];
 };
 
 export function getProposeAgreementInstruction<

@@ -83,7 +83,6 @@ fn provider_reject_reservation_releases_days_refunds_client_and_closes_vault() {
             params: CreateReservationParams {
                 check_in,
                 check_out,
-                arbiter: None,
             },
         }
         .data(),

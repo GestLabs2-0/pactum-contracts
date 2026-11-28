@@ -86,18 +86,16 @@ export const PACTUM_ESCROW_ERROR__INVALID_PLATFORM_VAULT = 0x1791; // 6033
 export const PACTUM_ESCROW_ERROR__INVALID_INTEGRATOR_ACCOUNT = 0x1792; // 6034
 /** InvalidRentPayer: Invalid rent payer account */
 export const PACTUM_ESCROW_ERROR__INVALID_RENT_PAYER = 0x1793; // 6035
-/** InvalidArbiterAccount: Invalid arbiter account */
-export const PACTUM_ESCROW_ERROR__INVALID_ARBITER_ACCOUNT = 0x1794; // 6036
 /** ZeroAmount: Amount must be greater than zero */
-export const PACTUM_ESCROW_ERROR__ZERO_AMOUNT = 0x1795; // 6037
+export const PACTUM_ESCROW_ERROR__ZERO_AMOUNT = 0x1794; // 6036
 /** MathOverflow: Arithmetic overflow or underflow */
-export const PACTUM_ESCROW_ERROR__MATH_OVERFLOW = 0x1796; // 6038
+export const PACTUM_ESCROW_ERROR__MATH_OVERFLOW = 0x1795; // 6037
 /** MissingPreviousStatus: Missing previous status on disputed record */
-export const PACTUM_ESCROW_ERROR__MISSING_PREVIOUS_STATUS = 0x1797; // 6039
+export const PACTUM_ESCROW_ERROR__MISSING_PREVIOUS_STATUS = 0x1796; // 6038
 /** InvalidSettlementSplit: Invalid dispute settlement splits */
-export const PACTUM_ESCROW_ERROR__INVALID_SETTLEMENT_SPLIT = 0x1798; // 6040
+export const PACTUM_ESCROW_ERROR__INVALID_SETTLEMENT_SPLIT = 0x1797; // 6039
 /** InvalidSelfAgreement: Client or provider can make an agreement for itself */
-export const PACTUM_ESCROW_ERROR__INVALID_SELF_AGREEMENT = 0x1799; // 6041
+export const PACTUM_ESCROW_ERROR__INVALID_SELF_AGREEMENT = 0x1798; // 6040
 
 export type PactumEscrowError =
   | typeof PACTUM_ESCROW_ERROR__ACCEPT_WINDOW_EXPIRED
@@ -112,7 +110,6 @@ export type PactumEscrowError =
   | typeof PACTUM_ESCROW_ERROR__ESCROW_NOT_INITIALIZED
   | typeof PACTUM_ESCROW_ERROR__IDENTITY_REQUIRED
   | typeof PACTUM_ESCROW_ERROR__INVALID_AGREEMENT_STATUS
-  | typeof PACTUM_ESCROW_ERROR__INVALID_ARBITER_ACCOUNT
   | typeof PACTUM_ESCROW_ERROR__INVALID_BOOKING_DAYS_ACCOUNT
   | typeof PACTUM_ESCROW_ERROR__INVALID_CHECK_IN_OUT
   | typeof PACTUM_ESCROW_ERROR__INVALID_CONTRACT_HASH
@@ -158,7 +155,6 @@ if (process.env["NODE_ENV"] !== "production") {
     [PACTUM_ESCROW_ERROR__ESCROW_NOT_INITIALIZED]: `EscrowConfig is not initialized`,
     [PACTUM_ESCROW_ERROR__IDENTITY_REQUIRED]: `Identity attestation required by this marketplace`,
     [PACTUM_ESCROW_ERROR__INVALID_AGREEMENT_STATUS]: `Invalid agreement status for this operation`,
-    [PACTUM_ESCROW_ERROR__INVALID_ARBITER_ACCOUNT]: `Invalid arbiter account`,
     [PACTUM_ESCROW_ERROR__INVALID_BOOKING_DAYS_ACCOUNT]: `Invalid BookingDays account for reservation year`,
     [PACTUM_ESCROW_ERROR__INVALID_CHECK_IN_OUT]: `Invalid check-in or check-out dates`,
     [PACTUM_ESCROW_ERROR__INVALID_CONTRACT_HASH]: `Expected deal contract hash does not match`,

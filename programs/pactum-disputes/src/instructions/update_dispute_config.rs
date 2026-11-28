@@ -13,7 +13,6 @@ pub struct UpdateDisputeConfigParams {
     pub p2p_window_secs: Option<i64>,
     pub vote_window_secs: Option<i64>,
     pub reveal_window_secs: Option<i64>,
-    pub arbiter_sla_slash_bps: Option<u16>,
     pub no_fault_fee_bps: Option<u16>,
 }
 
@@ -58,10 +57,6 @@ pub fn handler_update_dispute_config(
         require!(v > 0, PactumDisputesError::InvalidConfig);
         cfg.reveal_window_secs = v;
     }
-    if let Some(v) = params.arbiter_sla_slash_bps {
-        require!(v <= MAX_BPS, PactumDisputesError::InvalidConfig);
-        cfg.arbiter_sla_slash_bps = v;
-    }
     if let Some(v) = params.no_fault_fee_bps {
         require!(v <= MAX_BPS, PactumDisputesError::InvalidConfig);
         cfg.no_fault_fee_bps = v;
@@ -72,7 +67,6 @@ pub fn handler_update_dispute_config(
         p2p_window_secs: cfg.p2p_window_secs,
         vote_window_secs: cfg.vote_window_secs,
         reveal_window_secs: cfg.reveal_window_secs,
-        arbiter_sla_slash_bps: cfg.arbiter_sla_slash_bps,
         no_fault_fee_bps: cfg.no_fault_fee_bps,
     });
     Ok(())

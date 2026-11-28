@@ -41,9 +41,6 @@ fn close_dispute_closes_dispute_jury_board_and_vote_records_to_rent_payers() {
         provider: Pubkey::new_unique(),
         opened_by: DisputeParty::Client,
         mode: DisputeMode::DecentralizedJury,
-        assigned_arbiter: None,
-        proposed_replacement_arbiter: None,
-        proposed_by: None,
         client_evidence: None,
         provider_evidence: None,
         status: DisputeStatus::Resolved,
@@ -51,7 +48,6 @@ fn close_dispute_closes_dispute_jury_board_and_vote_records_to_rent_payers() {
         is_reservation: false,
         created_at: 100,
         phase_started_at: 100,
-        sla_deadline: 0,
         rent_payer: dispute_payer.pubkey(),
         bump,
     };

@@ -87,7 +87,6 @@ fn create_reservation_locks_days_and_snapshots_policy() {
             params: CreateReservationParams {
                 check_in,
                 check_out,
-                arbiter: None,
             },
         }
         .data(),

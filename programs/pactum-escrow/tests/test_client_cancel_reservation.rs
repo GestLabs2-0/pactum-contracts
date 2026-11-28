@@ -91,7 +91,6 @@ fn client_cancel_reservation_applies_window_split_and_fees() {
             params: CreateReservationParams {
                 check_in,
                 check_out,
-                arbiter: None,
             },
         }
         .data(),

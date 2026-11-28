@@ -25,12 +25,6 @@ pub const JUDGE_SEED: &str = "judge";
 pub const OFFER_SEED: &str = "offer";
 
 #[constant]
-pub const ARBITER_APP_SEED: &str = "arbiter_app";
-
-#[constant]
-pub const ARBITER_SEED: &str = "arbiter";
-
-#[constant]
 pub const INTEGRATOR_APP_SEED: &str = "integrator_app";
 
 #[constant]

@@ -13,7 +13,6 @@ pub struct InitializeDisputeConfigParams {
     pub p2p_window_secs: i64,
     pub vote_window_secs: i64,
     pub reveal_window_secs: i64,
-    pub arbiter_sla_slash_bps: u16,
     pub no_fault_fee_bps: u16,
 }
 
@@ -51,7 +50,6 @@ pub fn handler_initialize_dispute_config(
         params.p2p_window_secs > 0
             && params.vote_window_secs > 0
             && params.reveal_window_secs > 0
-            && params.arbiter_sla_slash_bps <= MAX_BPS
             && params.no_fault_fee_bps <= MAX_BPS,
         PactumDisputesError::InvalidConfig
     );
@@ -62,7 +60,6 @@ pub fn handler_initialize_dispute_config(
     cfg.p2p_window_secs = params.p2p_window_secs;
     cfg.vote_window_secs = params.vote_window_secs;
     cfg.reveal_window_secs = params.reveal_window_secs;
-    cfg.arbiter_sla_slash_bps = params.arbiter_sla_slash_bps;
     cfg.no_fault_fee_bps = params.no_fault_fee_bps;
     cfg.is_initialized = true;
     cfg.bump = ctx.bumps.dispute_config;
@@ -73,7 +70,6 @@ pub fn handler_initialize_dispute_config(
         p2p_window_secs: cfg.p2p_window_secs,
         vote_window_secs: cfg.vote_window_secs,
         reveal_window_secs: cfg.reveal_window_secs,
-        arbiter_sla_slash_bps: cfg.arbiter_sla_slash_bps,
         no_fault_fee_bps: cfg.no_fault_fee_bps,
     });
     Ok(())

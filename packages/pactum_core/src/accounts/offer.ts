@@ -75,7 +75,6 @@ export type Offer = {
   approvalWindowSecs: bigint;
   bond: bigint;
   juryFee: bigint;
-  defaultArbiter: Option<Address>;
   cancellationPolicy: Option<CancellationPolicy>;
   contentRef: ReadonlyUint8Array;
   isActive: boolean;
@@ -90,7 +89,6 @@ export type OfferArgs = {
   approvalWindowSecs: number | bigint;
   bond: number | bigint;
   juryFee: number | bigint;
-  defaultArbiter: OptionOrNullable<Address>;
   cancellationPolicy: OptionOrNullable<CancellationPolicyArgs>;
   contentRef: ReadonlyUint8Array;
   isActive: boolean;
@@ -109,7 +107,6 @@ export function getOfferEncoder(): Encoder<OfferArgs> {
       ["approvalWindowSecs", getI64Encoder()],
       ["bond", getU64Encoder()],
       ["juryFee", getU64Encoder()],
-      ["defaultArbiter", getOptionEncoder(getAddressEncoder())],
       ["cancellationPolicy", getOptionEncoder(getCancellationPolicyEncoder())],
       ["contentRef", fixEncoderSize(getBytesEncoder(), 32)],
       ["isActive", getBooleanEncoder()],
@@ -130,7 +127,6 @@ export function getOfferDecoder(): Decoder<Offer> {
     ["approvalWindowSecs", getI64Decoder()],
     ["bond", getU64Decoder()],
     ["juryFee", getU64Decoder()],
-    ["defaultArbiter", getOptionDecoder(getAddressDecoder())],
     ["cancellationPolicy", getOptionDecoder(getCancellationPolicyDecoder())],
     ["contentRef", fixDecoderSize(getBytesDecoder(), 32)],
     ["isActive", getBooleanDecoder()],

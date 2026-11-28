@@ -10,8 +10,6 @@ import {
   combineCodec,
   fixDecoderSize,
   fixEncoderSize,
-  getAddressDecoder,
-  getAddressEncoder,
   getBytesDecoder,
   getBytesEncoder,
   getI64Decoder,
@@ -116,7 +114,6 @@ export type CreateOfferInstructionData = {
   approvalWindowSecs: bigint;
   bond: bigint;
   juryFee: bigint;
-  defaultArbiter: Option<Address>;
   cancellationPolicy: Option<CancellationPolicy>;
   contentRef: ReadonlyUint8Array;
 };
@@ -127,7 +124,6 @@ export type CreateOfferInstructionDataArgs = {
   approvalWindowSecs: number | bigint;
   bond: number | bigint;
   juryFee: number | bigint;
-  defaultArbiter: OptionOrNullable<Address>;
   cancellationPolicy: OptionOrNullable<CancellationPolicyArgs>;
   contentRef: ReadonlyUint8Array;
 };
@@ -141,7 +137,6 @@ export function getCreateOfferInstructionDataEncoder(): Encoder<CreateOfferInstr
       ["approvalWindowSecs", getI64Encoder()],
       ["bond", getU64Encoder()],
       ["juryFee", getU64Encoder()],
-      ["defaultArbiter", getOptionEncoder(getAddressEncoder())],
       ["cancellationPolicy", getOptionEncoder(getCancellationPolicyEncoder())],
       ["contentRef", fixEncoderSize(getBytesEncoder(), 32)],
     ]),
@@ -157,7 +152,6 @@ export function getCreateOfferInstructionDataDecoder(): Decoder<CreateOfferInstr
     ["approvalWindowSecs", getI64Decoder()],
     ["bond", getU64Decoder()],
     ["juryFee", getU64Decoder()],
-    ["defaultArbiter", getOptionDecoder(getAddressDecoder())],
     ["cancellationPolicy", getOptionDecoder(getCancellationPolicyDecoder())],
     ["contentRef", fixDecoderSize(getBytesDecoder(), 32)],
   ]);
@@ -192,7 +186,6 @@ export type CreateOfferAsyncInput<
   approvalWindowSecs: CreateOfferInstructionDataArgs["approvalWindowSecs"];
   bond: CreateOfferInstructionDataArgs["bond"];
   juryFee: CreateOfferInstructionDataArgs["juryFee"];
-  defaultArbiter: CreateOfferInstructionDataArgs["defaultArbiter"];
   cancellationPolicy: CreateOfferInstructionDataArgs["cancellationPolicy"];
   contentRef: CreateOfferInstructionDataArgs["contentRef"];
 };
@@ -308,7 +301,6 @@ export type CreateOfferInput<
   approvalWindowSecs: CreateOfferInstructionDataArgs["approvalWindowSecs"];
   bond: CreateOfferInstructionDataArgs["bond"];
   juryFee: CreateOfferInstructionDataArgs["juryFee"];
-  defaultArbiter: CreateOfferInstructionDataArgs["defaultArbiter"];
   cancellationPolicy: CreateOfferInstructionDataArgs["cancellationPolicy"];
   contentRef: CreateOfferInstructionDataArgs["contentRef"];
 };

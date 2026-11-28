@@ -8,7 +8,5 @@
 
 export * from "./cpiSlashStake";
 export * from "./initializeTreasury";
-export * from "./stakeArbiter";
 export * from "./stakeJudge";
-export * from "./unstakeArbiter";
 export * from "./unstakeJudge";

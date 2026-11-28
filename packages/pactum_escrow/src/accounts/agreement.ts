@@ -73,7 +73,6 @@ export type Agreement = {
   provider: Address;
   integrator: Option<Address>;
   integratorFeeBps: number;
-  arbiter: Option<Address>;
   juryFee: bigint;
   totalAmount: bigint;
   providerBond: bigint;
@@ -106,7 +105,6 @@ export type AgreementArgs = {
   provider: Address;
   integrator: OptionOrNullable<Address>;
   integratorFeeBps: number;
-  arbiter: OptionOrNullable<Address>;
   juryFee: number | bigint;
   totalAmount: number | bigint;
   providerBond: number | bigint;
@@ -143,7 +141,6 @@ export function getAgreementEncoder(): Encoder<AgreementArgs> {
       ["provider", getAddressEncoder()],
       ["integrator", getOptionEncoder(getAddressEncoder())],
       ["integratorFeeBps", getU16Encoder()],
-      ["arbiter", getOptionEncoder(getAddressEncoder())],
       ["juryFee", getU64Encoder()],
       ["totalAmount", getU64Encoder()],
       ["providerBond", getU64Encoder()],
@@ -185,7 +182,6 @@ export function getAgreementDecoder(): Decoder<Agreement> {
     ["provider", getAddressDecoder()],
     ["integrator", getOptionDecoder(getAddressDecoder())],
     ["integratorFeeBps", getU16Decoder()],
-    ["arbiter", getOptionDecoder(getAddressDecoder())],
     ["juryFee", getU64Decoder()],
     ["totalAmount", getU64Decoder()],
     ["providerBond", getU64Decoder()],

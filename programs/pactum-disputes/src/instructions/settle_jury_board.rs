@@ -195,7 +195,6 @@ pub fn handler_settle_jury_board<'info>(
             ctx.accounts.core_program.key(),
             CpiUpdateActiveDisputes {
                 judge: Some(judge_info.clone()),
-                arbiter_profile: None,
                 global_config: ctx.accounts.global_config.to_account_info(),
                 cpi_authority: ctx.accounts.cpi_authority.to_account_info(),
             },
@@ -238,7 +237,6 @@ pub fn handler_settle_jury_board<'info>(
                         global_config: ctx.accounts.global_config.to_account_info(),
                         marketplace: ctx.accounts.marketplace.to_account_info(),
                         judge: Some(judge_info.clone()),
-                        arbiter_profile: None,
                         stake_vault: ctx.accounts.judge_stake_vault.to_account_info(),
                         recipient_token_account: ctx.accounts.platform_vault.to_account_info(),
                         usdc_mint: ctx.accounts.usdc_mint.to_account_info(),

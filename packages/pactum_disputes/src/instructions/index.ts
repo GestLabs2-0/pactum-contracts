@@ -6,15 +6,12 @@
  * @see https://github.com/codama-idl/codama
  */
 
-export * from "./acceptArbiterReplacement";
 export * from "./closeDispute";
 export * from "./escalateDispute";
-export * from "./fallbackToIntegrator";
 export * from "./initializeDisputeConfig";
 export * from "./linkEvidence";
 export * from "./openDispute";
-export * from "./proposeArbiterReplacement";
-export * from "./resolveByArbiter";
+export * from "./resolveByIntegrator";
 export * from "./settleJuryBoard";
 export * from "./solveP2pAgreement";
 export * from "./tallyOrTriggerRunoff";

@@ -22,9 +22,9 @@ import {
   type AccountMeta,
   type AccountSignerMeta,
   type Address,
-  type Codec,
-  type Decoder,
-  type Encoder,
+  type FixedSizeCodec,
+  type FixedSizeDecoder,
+  type FixedSizeEncoder,
   type Instruction,
   type InstructionWithAccounts,
   type InstructionWithData,
@@ -149,7 +149,7 @@ export type CreateReservationInstructionDataArgs = {
   params: CreateReservationParamsArgs;
 };
 
-export function getCreateReservationInstructionDataEncoder(): Encoder<CreateReservationInstructionDataArgs> {
+export function getCreateReservationInstructionDataEncoder(): FixedSizeEncoder<CreateReservationInstructionDataArgs> {
   return transformEncoder(
     getStructEncoder([
       ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
@@ -159,14 +159,14 @@ export function getCreateReservationInstructionDataEncoder(): Encoder<CreateRese
   );
 }
 
-export function getCreateReservationInstructionDataDecoder(): Decoder<CreateReservationInstructionData> {
+export function getCreateReservationInstructionDataDecoder(): FixedSizeDecoder<CreateReservationInstructionData> {
   return getStructDecoder([
     ["discriminator", fixDecoderSize(getBytesDecoder(), 8)],
     ["params", getCreateReservationParamsDecoder()],
   ]);
 }
 
-export function getCreateReservationInstructionDataCodec(): Codec<
+export function getCreateReservationInstructionDataCodec(): FixedSizeCodec<
   CreateReservationInstructionDataArgs,
   CreateReservationInstructionData
 > {

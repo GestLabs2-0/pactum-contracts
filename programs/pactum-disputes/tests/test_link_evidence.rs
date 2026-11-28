@@ -37,7 +37,6 @@ fn link_evidence_records_client_and_provider_hashes_once() {
         &client,
         &provider,
         None,
-        None,
         1,
         10_000_000,
         1_000_000,

@@ -124,7 +124,6 @@ export type CreateMarketplaceInstructionData = {
   judgeIdentity: RoleIdentityConfig;
   minJudgeStake: bigint;
   maxJudgeStake: bigint;
-  minArbiterStake: bigint;
   minJuryFee: bigint;
   providerCancellationPenaltyPct: number;
 };
@@ -142,7 +141,6 @@ export type CreateMarketplaceInstructionDataArgs = {
   judgeIdentity: RoleIdentityConfigArgs;
   minJudgeStake: number | bigint;
   maxJudgeStake: number | bigint;
-  minArbiterStake: number | bigint;
   minJuryFee: number | bigint;
   providerCancellationPenaltyPct: number;
 };
@@ -163,7 +161,6 @@ export function getCreateMarketplaceInstructionDataEncoder(): Encoder<CreateMark
       ["judgeIdentity", getRoleIdentityConfigEncoder()],
       ["minJudgeStake", getU64Encoder()],
       ["maxJudgeStake", getU64Encoder()],
-      ["minArbiterStake", getU64Encoder()],
       ["minJuryFee", getU64Encoder()],
       ["providerCancellationPenaltyPct", getU8Encoder()],
     ]),
@@ -186,7 +183,6 @@ export function getCreateMarketplaceInstructionDataDecoder(): Decoder<CreateMark
     ["judgeIdentity", getRoleIdentityConfigDecoder()],
     ["minJudgeStake", getU64Decoder()],
     ["maxJudgeStake", getU64Decoder()],
-    ["minArbiterStake", getU64Decoder()],
     ["minJuryFee", getU64Decoder()],
     ["providerCancellationPenaltyPct", getU8Decoder()],
   ]);
@@ -222,7 +218,6 @@ export type CreateMarketplaceAsyncInput<
   judgeIdentity: CreateMarketplaceInstructionDataArgs["judgeIdentity"];
   minJudgeStake: CreateMarketplaceInstructionDataArgs["minJudgeStake"];
   maxJudgeStake: CreateMarketplaceInstructionDataArgs["maxJudgeStake"];
-  minArbiterStake: CreateMarketplaceInstructionDataArgs["minArbiterStake"];
   minJuryFee: CreateMarketplaceInstructionDataArgs["minJuryFee"];
   providerCancellationPenaltyPct: CreateMarketplaceInstructionDataArgs["providerCancellationPenaltyPct"];
 };
@@ -314,7 +309,6 @@ export type CreateMarketplaceInput<
   judgeIdentity: CreateMarketplaceInstructionDataArgs["judgeIdentity"];
   minJudgeStake: CreateMarketplaceInstructionDataArgs["minJudgeStake"];
   maxJudgeStake: CreateMarketplaceInstructionDataArgs["maxJudgeStake"];
-  minArbiterStake: CreateMarketplaceInstructionDataArgs["minArbiterStake"];
   minJuryFee: CreateMarketplaceInstructionDataArgs["minJuryFee"];
   providerCancellationPenaltyPct: CreateMarketplaceInstructionDataArgs["providerCancellationPenaltyPct"];
 };

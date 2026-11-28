@@ -8,7 +8,6 @@
 
 export * from "./agreement";
 export * from "./agreementStatus";
-export * from "./arbiterProfile";
 export * from "./cancellationPolicy";
 export * from "./client";
 export * from "./dateRangeAgreement";
@@ -27,5 +26,4 @@ export * from "./pactumDisputesStateDisputeDisputeMode";
 export * from "./provider";
 export * from "./roleIdentityConfig";
 export * from "./storageBackend";
-export * from "./treasuryConfig";
 export * from "./voteChoice";

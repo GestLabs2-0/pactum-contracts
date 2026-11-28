@@ -87,7 +87,6 @@ export type InitializeDisputeConfigInstructionData = {
   p2pWindowSecs: bigint;
   voteWindowSecs: bigint;
   revealWindowSecs: bigint;
-  arbiterSlaSlashBps: number;
   noFaultFeeBps: number;
 };
 
@@ -95,7 +94,6 @@ export type InitializeDisputeConfigInstructionDataArgs = {
   p2pWindowSecs: number | bigint;
   voteWindowSecs: number | bigint;
   revealWindowSecs: number | bigint;
-  arbiterSlaSlashBps: number;
   noFaultFeeBps: number;
 };
 
@@ -106,7 +104,6 @@ export function getInitializeDisputeConfigInstructionDataEncoder(): FixedSizeEnc
       ["p2pWindowSecs", getI64Encoder()],
       ["voteWindowSecs", getI64Encoder()],
       ["revealWindowSecs", getI64Encoder()],
-      ["arbiterSlaSlashBps", getU16Encoder()],
       ["noFaultFeeBps", getU16Encoder()],
     ]),
     (value) => ({
@@ -122,7 +119,6 @@ export function getInitializeDisputeConfigInstructionDataDecoder(): FixedSizeDec
     ["p2pWindowSecs", getI64Decoder()],
     ["voteWindowSecs", getI64Decoder()],
     ["revealWindowSecs", getI64Decoder()],
-    ["arbiterSlaSlashBps", getU16Decoder()],
     ["noFaultFeeBps", getU16Decoder()],
   ]);
 }
@@ -150,7 +146,6 @@ export type InitializeDisputeConfigAsyncInput<
   p2pWindowSecs: InitializeDisputeConfigInstructionDataArgs["p2pWindowSecs"];
   voteWindowSecs: InitializeDisputeConfigInstructionDataArgs["voteWindowSecs"];
   revealWindowSecs: InitializeDisputeConfigInstructionDataArgs["revealWindowSecs"];
-  arbiterSlaSlashBps: InitializeDisputeConfigInstructionDataArgs["arbiterSlaSlashBps"];
   noFaultFeeBps: InitializeDisputeConfigInstructionDataArgs["noFaultFeeBps"];
 };
 
@@ -252,7 +247,6 @@ export type InitializeDisputeConfigInput<
   p2pWindowSecs: InitializeDisputeConfigInstructionDataArgs["p2pWindowSecs"];
   voteWindowSecs: InitializeDisputeConfigInstructionDataArgs["voteWindowSecs"];
   revealWindowSecs: InitializeDisputeConfigInstructionDataArgs["revealWindowSecs"];
-  arbiterSlaSlashBps: InitializeDisputeConfigInstructionDataArgs["arbiterSlaSlashBps"];
   noFaultFeeBps: InitializeDisputeConfigInstructionDataArgs["noFaultFeeBps"];
 };
 

@@ -46,21 +46,22 @@ import {
   type DisputeOutcomeArgs,
 } from "../types";
 
-export const RESOLVE_BY_ARBITER_DISCRIMINATOR: ReadonlyUint8Array =
-  new Uint8Array([41, 117, 15, 114, 104, 19, 73, 249]);
+export const RESOLVE_BY_INTEGRATOR_DISCRIMINATOR: ReadonlyUint8Array =
+  new Uint8Array([198, 42, 18, 253, 45, 99, 240, 35]);
 
-export function getResolveByArbiterDiscriminatorBytes(): ReadonlyUint8Array {
+export function getResolveByIntegratorDiscriminatorBytes(): ReadonlyUint8Array {
   return fixEncoderSize(getBytesEncoder(), 8).encode(
-    RESOLVE_BY_ARBITER_DISCRIMINATOR,
+    RESOLVE_BY_INTEGRATOR_DISCRIMINATOR,
   );
 }
 
-export type ResolveByArbiterInstruction<
+export type ResolveByIntegratorInstruction<
   TProgram extends string = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
   TAccountDispute extends string | AccountMeta<string> = string,
   TAccountDisputeConfig extends string | AccountMeta<string> = string,
-  TAccountArbiterProfile extends string | AccountMeta<string> = string,
-  TAccountArbiterAuthority extends string | AccountMeta<string> = string,
+  TAccountMarketplace extends string | AccountMeta<string> = string,
+  TAccountIntegratorProfile extends string | AccountMeta<string> = string,
+  TAccountIntegratorAuthority extends string | AccountMeta<string> = string,
   TAccountClient extends string | AccountMeta<string> = string,
   TAccountProvider extends string | AccountMeta<string> = string,
   TAccountAgreement extends string | AccountMeta<string> = string,
@@ -68,7 +69,6 @@ export type ResolveByArbiterInstruction<
   TAccountEscrowVault extends string | AccountMeta<string> = string,
   TAccountClientTokenAccount extends string | AccountMeta<string> = string,
   TAccountProviderTokenAccount extends string | AccountMeta<string> = string,
-  TAccountArbiterTokenAccount extends string | AccountMeta<string> = string,
   TAccountPlatformVault extends string | AccountMeta<string> = string,
   TAccountUsdcMint extends string | AccountMeta<string> = string,
   TAccountRentPayer extends string | AccountMeta<string> = string,
@@ -93,13 +93,16 @@ export type ResolveByArbiterInstruction<
       TAccountDisputeConfig extends string
         ? ReadonlyAccount<TAccountDisputeConfig>
         : TAccountDisputeConfig,
-      TAccountArbiterProfile extends string
-        ? WritableAccount<TAccountArbiterProfile>
-        : TAccountArbiterProfile,
-      TAccountArbiterAuthority extends string
-        ? ReadonlySignerAccount<TAccountArbiterAuthority> &
-            AccountSignerMeta<TAccountArbiterAuthority>
-        : TAccountArbiterAuthority,
+      TAccountMarketplace extends string
+        ? ReadonlyAccount<TAccountMarketplace>
+        : TAccountMarketplace,
+      TAccountIntegratorProfile extends string
+        ? ReadonlyAccount<TAccountIntegratorProfile>
+        : TAccountIntegratorProfile,
+      TAccountIntegratorAuthority extends string
+        ? ReadonlySignerAccount<TAccountIntegratorAuthority> &
+            AccountSignerMeta<TAccountIntegratorAuthority>
+        : TAccountIntegratorAuthority,
       TAccountClient extends string
         ? WritableAccount<TAccountClient>
         : TAccountClient,
@@ -121,9 +124,6 @@ export type ResolveByArbiterInstruction<
       TAccountProviderTokenAccount extends string
         ? WritableAccount<TAccountProviderTokenAccount>
         : TAccountProviderTokenAccount,
-      TAccountArbiterTokenAccount extends string
-        ? WritableAccount<TAccountArbiterTokenAccount>
-        : TAccountArbiterTokenAccount,
       TAccountPlatformVault extends string
         ? WritableAccount<TAccountPlatformVault>
         : TAccountPlatformVault,
@@ -158,47 +158,51 @@ export type ResolveByArbiterInstruction<
     ]
   >;
 
-export type ResolveByArbiterInstructionData = {
+export type ResolveByIntegratorInstructionData = {
   discriminator: ReadonlyUint8Array;
   outcome: DisputeOutcome;
 };
 
-export type ResolveByArbiterInstructionDataArgs = {
+export type ResolveByIntegratorInstructionDataArgs = {
   outcome: DisputeOutcomeArgs;
 };
 
-export function getResolveByArbiterInstructionDataEncoder(): FixedSizeEncoder<ResolveByArbiterInstructionDataArgs> {
+export function getResolveByIntegratorInstructionDataEncoder(): FixedSizeEncoder<ResolveByIntegratorInstructionDataArgs> {
   return transformEncoder(
     getStructEncoder([
       ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
       ["outcome", getDisputeOutcomeEncoder()],
     ]),
-    (value) => ({ ...value, discriminator: RESOLVE_BY_ARBITER_DISCRIMINATOR }),
+    (value) => ({
+      ...value,
+      discriminator: RESOLVE_BY_INTEGRATOR_DISCRIMINATOR,
+    }),
   );
 }
 
-export function getResolveByArbiterInstructionDataDecoder(): FixedSizeDecoder<ResolveByArbiterInstructionData> {
+export function getResolveByIntegratorInstructionDataDecoder(): FixedSizeDecoder<ResolveByIntegratorInstructionData> {
   return getStructDecoder([
     ["discriminator", fixDecoderSize(getBytesDecoder(), 8)],
     ["outcome", getDisputeOutcomeDecoder()],
   ]);
 }
 
-export function getResolveByArbiterInstructionDataCodec(): FixedSizeCodec<
-  ResolveByArbiterInstructionDataArgs,
-  ResolveByArbiterInstructionData
+export function getResolveByIntegratorInstructionDataCodec(): FixedSizeCodec<
+  ResolveByIntegratorInstructionDataArgs,
+  ResolveByIntegratorInstructionData
 > {
   return combineCodec(
-    getResolveByArbiterInstructionDataEncoder(),
-    getResolveByArbiterInstructionDataDecoder(),
+    getResolveByIntegratorInstructionDataEncoder(),
+    getResolveByIntegratorInstructionDataDecoder(),
   );
 }
 
-export type ResolveByArbiterAsyncInput<
+export type ResolveByIntegratorAsyncInput<
   TAccountDispute extends string = string,
   TAccountDisputeConfig extends string = string,
-  TAccountArbiterProfile extends string = string,
-  TAccountArbiterAuthority extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountIntegratorProfile extends string = string,
+  TAccountIntegratorAuthority extends string = string,
   TAccountClient extends string = string,
   TAccountProvider extends string = string,
   TAccountAgreement extends string = string,
@@ -206,7 +210,6 @@ export type ResolveByArbiterAsyncInput<
   TAccountEscrowVault extends string = string,
   TAccountClientTokenAccount extends string = string,
   TAccountProviderTokenAccount extends string = string,
-  TAccountArbiterTokenAccount extends string = string,
   TAccountPlatformVault extends string = string,
   TAccountUsdcMint extends string = string,
   TAccountRentPayer extends string = string,
@@ -220,8 +223,9 @@ export type ResolveByArbiterAsyncInput<
 > = {
   dispute: Address<TAccountDispute>;
   disputeConfig?: Address<TAccountDisputeConfig>;
-  arbiterProfile: Address<TAccountArbiterProfile>;
-  arbiterAuthority: TransactionSigner<TAccountArbiterAuthority>;
+  marketplace: Address<TAccountMarketplace>;
+  integratorProfile: Address<TAccountIntegratorProfile>;
+  integratorAuthority: TransactionSigner<TAccountIntegratorAuthority>;
   client: Address<TAccountClient>;
   provider: Address<TAccountProvider>;
   agreement?: Address<TAccountAgreement>;
@@ -229,25 +233,25 @@ export type ResolveByArbiterAsyncInput<
   escrowVault: Address<TAccountEscrowVault>;
   clientTokenAccount: Address<TAccountClientTokenAccount>;
   providerTokenAccount: Address<TAccountProviderTokenAccount>;
-  arbiterTokenAccount: Address<TAccountArbiterTokenAccount>;
   platformVault: Address<TAccountPlatformVault>;
   usdcMint: Address<TAccountUsdcMint>;
   rentPayer: Address<TAccountRentPayer>;
-  escrowConfig?: Address<TAccountEscrowConfig>;
+  escrowConfig: Address<TAccountEscrowConfig>;
   globalConfig?: Address<TAccountGlobalConfig>;
   cpiAuthority?: Address<TAccountCpiAuthority>;
   escrowCpiAuthority: Address<TAccountEscrowCpiAuthority>;
   escrowProgram?: Address<TAccountEscrowProgram>;
   coreProgram?: Address<TAccountCoreProgram>;
   tokenProgram?: Address<TAccountTokenProgram>;
-  outcome: ResolveByArbiterInstructionDataArgs["outcome"];
+  outcome: ResolveByIntegratorInstructionDataArgs["outcome"];
 };
 
-export async function getResolveByArbiterInstructionAsync<
+export async function getResolveByIntegratorInstructionAsync<
   TAccountDispute extends string,
   TAccountDisputeConfig extends string,
-  TAccountArbiterProfile extends string,
-  TAccountArbiterAuthority extends string,
+  TAccountMarketplace extends string,
+  TAccountIntegratorProfile extends string,
+  TAccountIntegratorAuthority extends string,
   TAccountClient extends string,
   TAccountProvider extends string,
   TAccountAgreement extends string,
@@ -255,7 +259,6 @@ export async function getResolveByArbiterInstructionAsync<
   TAccountEscrowVault extends string,
   TAccountClientTokenAccount extends string,
   TAccountProviderTokenAccount extends string,
-  TAccountArbiterTokenAccount extends string,
   TAccountPlatformVault extends string,
   TAccountUsdcMint extends string,
   TAccountRentPayer extends string,
@@ -268,11 +271,12 @@ export async function getResolveByArbiterInstructionAsync<
   TAccountTokenProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
 >(
-  input: ResolveByArbiterAsyncInput<
+  input: ResolveByIntegratorAsyncInput<
     TAccountDispute,
     TAccountDisputeConfig,
-    TAccountArbiterProfile,
-    TAccountArbiterAuthority,
+    TAccountMarketplace,
+    TAccountIntegratorProfile,
+    TAccountIntegratorAuthority,
     TAccountClient,
     TAccountProvider,
     TAccountAgreement,
@@ -280,7 +284,6 @@ export async function getResolveByArbiterInstructionAsync<
     TAccountEscrowVault,
     TAccountClientTokenAccount,
     TAccountProviderTokenAccount,
-    TAccountArbiterTokenAccount,
     TAccountPlatformVault,
     TAccountUsdcMint,
     TAccountRentPayer,
@@ -294,12 +297,13 @@ export async function getResolveByArbiterInstructionAsync<
   >,
   config?: { programAddress?: TProgramAddress },
 ): Promise<
-  ResolveByArbiterInstruction<
+  ResolveByIntegratorInstruction<
     TProgramAddress,
     TAccountDispute,
     TAccountDisputeConfig,
-    TAccountArbiterProfile,
-    TAccountArbiterAuthority,
+    TAccountMarketplace,
+    TAccountIntegratorProfile,
+    TAccountIntegratorAuthority,
     TAccountClient,
     TAccountProvider,
     TAccountAgreement,
@@ -307,7 +311,6 @@ export async function getResolveByArbiterInstructionAsync<
     TAccountEscrowVault,
     TAccountClientTokenAccount,
     TAccountProviderTokenAccount,
-    TAccountArbiterTokenAccount,
     TAccountPlatformVault,
     TAccountUsdcMint,
     TAccountRentPayer,
@@ -328,9 +331,13 @@ export async function getResolveByArbiterInstructionAsync<
   const originalAccounts = {
     dispute: { value: input.dispute ?? null, isWritable: true },
     disputeConfig: { value: input.disputeConfig ?? null, isWritable: false },
-    arbiterProfile: { value: input.arbiterProfile ?? null, isWritable: true },
-    arbiterAuthority: {
-      value: input.arbiterAuthority ?? null,
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    integratorProfile: {
+      value: input.integratorProfile ?? null,
+      isWritable: false,
+    },
+    integratorAuthority: {
+      value: input.integratorAuthority ?? null,
       isWritable: false,
     },
     client: { value: input.client ?? null, isWritable: true },
@@ -344,10 +351,6 @@ export async function getResolveByArbiterInstructionAsync<
     },
     providerTokenAccount: {
       value: input.providerTokenAccount ?? null,
-      isWritable: true,
-    },
-    arbiterTokenAccount: {
-      value: input.arbiterTokenAccount ?? null,
       isWritable: true,
     },
     platformVault: { value: input.platformVault ?? null, isWritable: true },
@@ -375,19 +378,6 @@ export async function getResolveByArbiterInstructionAsync<
   // Resolve default values.
   if (!accounts.disputeConfig.value) {
     accounts.disputeConfig.value = await findDisputeConfigPda();
-  }
-  if (!accounts.escrowConfig.value) {
-    accounts.escrowConfig.value = await getProgramDerivedAddress({
-      programAddress:
-        "68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a" as Address<"68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a">,
-      seeds: [
-        getBytesEncoder().encode(
-          new Uint8Array([
-            101, 115, 99, 114, 111, 119, 95, 99, 111, 110, 102, 105, 103,
-          ]),
-        ),
-      ],
-    });
   }
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
@@ -423,8 +413,9 @@ export async function getResolveByArbiterInstructionAsync<
     accounts: [
       getAccountMeta("dispute", accounts.dispute),
       getAccountMeta("disputeConfig", accounts.disputeConfig),
-      getAccountMeta("arbiterProfile", accounts.arbiterProfile),
-      getAccountMeta("arbiterAuthority", accounts.arbiterAuthority),
+      getAccountMeta("marketplace", accounts.marketplace),
+      getAccountMeta("integratorProfile", accounts.integratorProfile),
+      getAccountMeta("integratorAuthority", accounts.integratorAuthority),
       getAccountMeta("client", accounts.client),
       getAccountMeta("provider", accounts.provider),
       getAccountMeta("agreement", accounts.agreement),
@@ -432,7 +423,6 @@ export async function getResolveByArbiterInstructionAsync<
       getAccountMeta("escrowVault", accounts.escrowVault),
       getAccountMeta("clientTokenAccount", accounts.clientTokenAccount),
       getAccountMeta("providerTokenAccount", accounts.providerTokenAccount),
-      getAccountMeta("arbiterTokenAccount", accounts.arbiterTokenAccount),
       getAccountMeta("platformVault", accounts.platformVault),
       getAccountMeta("usdcMint", accounts.usdcMint),
       getAccountMeta("rentPayer", accounts.rentPayer),
@@ -444,16 +434,17 @@ export async function getResolveByArbiterInstructionAsync<
       getAccountMeta("coreProgram", accounts.coreProgram),
       getAccountMeta("tokenProgram", accounts.tokenProgram),
     ],
-    data: getResolveByArbiterInstructionDataEncoder().encode(
-      args as ResolveByArbiterInstructionDataArgs,
+    data: getResolveByIntegratorInstructionDataEncoder().encode(
+      args as ResolveByIntegratorInstructionDataArgs,
     ),
     programAddress,
-  } as ResolveByArbiterInstruction<
+  } as ResolveByIntegratorInstruction<
     TProgramAddress,
     TAccountDispute,
     TAccountDisputeConfig,
-    TAccountArbiterProfile,
-    TAccountArbiterAuthority,
+    TAccountMarketplace,
+    TAccountIntegratorProfile,
+    TAccountIntegratorAuthority,
     TAccountClient,
     TAccountProvider,
     TAccountAgreement,
@@ -461,7 +452,6 @@ export async function getResolveByArbiterInstructionAsync<
     TAccountEscrowVault,
     TAccountClientTokenAccount,
     TAccountProviderTokenAccount,
-    TAccountArbiterTokenAccount,
     TAccountPlatformVault,
     TAccountUsdcMint,
     TAccountRentPayer,
@@ -475,11 +465,12 @@ export async function getResolveByArbiterInstructionAsync<
   >);
 }
 
-export type ResolveByArbiterInput<
+export type ResolveByIntegratorInput<
   TAccountDispute extends string = string,
   TAccountDisputeConfig extends string = string,
-  TAccountArbiterProfile extends string = string,
-  TAccountArbiterAuthority extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountIntegratorProfile extends string = string,
+  TAccountIntegratorAuthority extends string = string,
   TAccountClient extends string = string,
   TAccountProvider extends string = string,
   TAccountAgreement extends string = string,
@@ -487,7 +478,6 @@ export type ResolveByArbiterInput<
   TAccountEscrowVault extends string = string,
   TAccountClientTokenAccount extends string = string,
   TAccountProviderTokenAccount extends string = string,
-  TAccountArbiterTokenAccount extends string = string,
   TAccountPlatformVault extends string = string,
   TAccountUsdcMint extends string = string,
   TAccountRentPayer extends string = string,
@@ -501,8 +491,9 @@ export type ResolveByArbiterInput<
 > = {
   dispute: Address<TAccountDispute>;
   disputeConfig: Address<TAccountDisputeConfig>;
-  arbiterProfile: Address<TAccountArbiterProfile>;
-  arbiterAuthority: TransactionSigner<TAccountArbiterAuthority>;
+  marketplace: Address<TAccountMarketplace>;
+  integratorProfile: Address<TAccountIntegratorProfile>;
+  integratorAuthority: TransactionSigner<TAccountIntegratorAuthority>;
   client: Address<TAccountClient>;
   provider: Address<TAccountProvider>;
   agreement?: Address<TAccountAgreement>;
@@ -510,7 +501,6 @@ export type ResolveByArbiterInput<
   escrowVault: Address<TAccountEscrowVault>;
   clientTokenAccount: Address<TAccountClientTokenAccount>;
   providerTokenAccount: Address<TAccountProviderTokenAccount>;
-  arbiterTokenAccount: Address<TAccountArbiterTokenAccount>;
   platformVault: Address<TAccountPlatformVault>;
   usdcMint: Address<TAccountUsdcMint>;
   rentPayer: Address<TAccountRentPayer>;
@@ -521,14 +511,15 @@ export type ResolveByArbiterInput<
   escrowProgram?: Address<TAccountEscrowProgram>;
   coreProgram?: Address<TAccountCoreProgram>;
   tokenProgram?: Address<TAccountTokenProgram>;
-  outcome: ResolveByArbiterInstructionDataArgs["outcome"];
+  outcome: ResolveByIntegratorInstructionDataArgs["outcome"];
 };
 
-export function getResolveByArbiterInstruction<
+export function getResolveByIntegratorInstruction<
   TAccountDispute extends string,
   TAccountDisputeConfig extends string,
-  TAccountArbiterProfile extends string,
-  TAccountArbiterAuthority extends string,
+  TAccountMarketplace extends string,
+  TAccountIntegratorProfile extends string,
+  TAccountIntegratorAuthority extends string,
   TAccountClient extends string,
   TAccountProvider extends string,
   TAccountAgreement extends string,
@@ -536,7 +527,6 @@ export function getResolveByArbiterInstruction<
   TAccountEscrowVault extends string,
   TAccountClientTokenAccount extends string,
   TAccountProviderTokenAccount extends string,
-  TAccountArbiterTokenAccount extends string,
   TAccountPlatformVault extends string,
   TAccountUsdcMint extends string,
   TAccountRentPayer extends string,
@@ -549,11 +539,12 @@ export function getResolveByArbiterInstruction<
   TAccountTokenProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
 >(
-  input: ResolveByArbiterInput<
+  input: ResolveByIntegratorInput<
     TAccountDispute,
     TAccountDisputeConfig,
-    TAccountArbiterProfile,
-    TAccountArbiterAuthority,
+    TAccountMarketplace,
+    TAccountIntegratorProfile,
+    TAccountIntegratorAuthority,
     TAccountClient,
     TAccountProvider,
     TAccountAgreement,
@@ -561,7 +552,6 @@ export function getResolveByArbiterInstruction<
     TAccountEscrowVault,
     TAccountClientTokenAccount,
     TAccountProviderTokenAccount,
-    TAccountArbiterTokenAccount,
     TAccountPlatformVault,
     TAccountUsdcMint,
     TAccountRentPayer,
@@ -574,12 +564,13 @@ export function getResolveByArbiterInstruction<
     TAccountTokenProgram
   >,
   config?: { programAddress?: TProgramAddress },
-): ResolveByArbiterInstruction<
+): ResolveByIntegratorInstruction<
   TProgramAddress,
   TAccountDispute,
   TAccountDisputeConfig,
-  TAccountArbiterProfile,
-  TAccountArbiterAuthority,
+  TAccountMarketplace,
+  TAccountIntegratorProfile,
+  TAccountIntegratorAuthority,
   TAccountClient,
   TAccountProvider,
   TAccountAgreement,
@@ -587,7 +578,6 @@ export function getResolveByArbiterInstruction<
   TAccountEscrowVault,
   TAccountClientTokenAccount,
   TAccountProviderTokenAccount,
-  TAccountArbiterTokenAccount,
   TAccountPlatformVault,
   TAccountUsdcMint,
   TAccountRentPayer,
@@ -607,9 +597,13 @@ export function getResolveByArbiterInstruction<
   const originalAccounts = {
     dispute: { value: input.dispute ?? null, isWritable: true },
     disputeConfig: { value: input.disputeConfig ?? null, isWritable: false },
-    arbiterProfile: { value: input.arbiterProfile ?? null, isWritable: true },
-    arbiterAuthority: {
-      value: input.arbiterAuthority ?? null,
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    integratorProfile: {
+      value: input.integratorProfile ?? null,
+      isWritable: false,
+    },
+    integratorAuthority: {
+      value: input.integratorAuthority ?? null,
       isWritable: false,
     },
     client: { value: input.client ?? null, isWritable: true },
@@ -623,10 +617,6 @@ export function getResolveByArbiterInstruction<
     },
     providerTokenAccount: {
       value: input.providerTokenAccount ?? null,
-      isWritable: true,
-    },
-    arbiterTokenAccount: {
-      value: input.arbiterTokenAccount ?? null,
       isWritable: true,
     },
     platformVault: { value: input.platformVault ?? null, isWritable: true },
@@ -670,8 +660,9 @@ export function getResolveByArbiterInstruction<
     accounts: [
       getAccountMeta("dispute", accounts.dispute),
       getAccountMeta("disputeConfig", accounts.disputeConfig),
-      getAccountMeta("arbiterProfile", accounts.arbiterProfile),
-      getAccountMeta("arbiterAuthority", accounts.arbiterAuthority),
+      getAccountMeta("marketplace", accounts.marketplace),
+      getAccountMeta("integratorProfile", accounts.integratorProfile),
+      getAccountMeta("integratorAuthority", accounts.integratorAuthority),
       getAccountMeta("client", accounts.client),
       getAccountMeta("provider", accounts.provider),
       getAccountMeta("agreement", accounts.agreement),
@@ -679,7 +670,6 @@ export function getResolveByArbiterInstruction<
       getAccountMeta("escrowVault", accounts.escrowVault),
       getAccountMeta("clientTokenAccount", accounts.clientTokenAccount),
       getAccountMeta("providerTokenAccount", accounts.providerTokenAccount),
-      getAccountMeta("arbiterTokenAccount", accounts.arbiterTokenAccount),
       getAccountMeta("platformVault", accounts.platformVault),
       getAccountMeta("usdcMint", accounts.usdcMint),
       getAccountMeta("rentPayer", accounts.rentPayer),
@@ -691,16 +681,17 @@ export function getResolveByArbiterInstruction<
       getAccountMeta("coreProgram", accounts.coreProgram),
       getAccountMeta("tokenProgram", accounts.tokenProgram),
     ],
-    data: getResolveByArbiterInstructionDataEncoder().encode(
-      args as ResolveByArbiterInstructionDataArgs,
+    data: getResolveByIntegratorInstructionDataEncoder().encode(
+      args as ResolveByIntegratorInstructionDataArgs,
     ),
     programAddress,
-  } as ResolveByArbiterInstruction<
+  } as ResolveByIntegratorInstruction<
     TProgramAddress,
     TAccountDispute,
     TAccountDisputeConfig,
-    TAccountArbiterProfile,
-    TAccountArbiterAuthority,
+    TAccountMarketplace,
+    TAccountIntegratorProfile,
+    TAccountIntegratorAuthority,
     TAccountClient,
     TAccountProvider,
     TAccountAgreement,
@@ -708,7 +699,6 @@ export function getResolveByArbiterInstruction<
     TAccountEscrowVault,
     TAccountClientTokenAccount,
     TAccountProviderTokenAccount,
-    TAccountArbiterTokenAccount,
     TAccountPlatformVault,
     TAccountUsdcMint,
     TAccountRentPayer,
@@ -722,7 +712,7 @@ export function getResolveByArbiterInstruction<
   >);
 }
 
-export type ParsedResolveByArbiterInstruction<
+export type ParsedResolveByIntegratorInstruction<
   TProgram extends string = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
   TAccountMetas extends readonly AccountMeta[] = readonly AccountMeta[],
 > = {
@@ -730,16 +720,16 @@ export type ParsedResolveByArbiterInstruction<
   accounts: {
     dispute: TAccountMetas[0];
     disputeConfig: TAccountMetas[1];
-    arbiterProfile: TAccountMetas[2];
-    arbiterAuthority: TAccountMetas[3];
-    client: TAccountMetas[4];
-    provider: TAccountMetas[5];
-    agreement?: TAccountMetas[6] | undefined;
-    reservation?: TAccountMetas[7] | undefined;
-    escrowVault: TAccountMetas[8];
-    clientTokenAccount: TAccountMetas[9];
-    providerTokenAccount: TAccountMetas[10];
-    arbiterTokenAccount: TAccountMetas[11];
+    marketplace: TAccountMetas[2];
+    integratorProfile: TAccountMetas[3];
+    integratorAuthority: TAccountMetas[4];
+    client: TAccountMetas[5];
+    provider: TAccountMetas[6];
+    agreement?: TAccountMetas[7] | undefined;
+    reservation?: TAccountMetas[8] | undefined;
+    escrowVault: TAccountMetas[9];
+    clientTokenAccount: TAccountMetas[10];
+    providerTokenAccount: TAccountMetas[11];
     platformVault: TAccountMetas[12];
     usdcMint: TAccountMetas[13];
     rentPayer: TAccountMetas[14];
@@ -751,17 +741,17 @@ export type ParsedResolveByArbiterInstruction<
     coreProgram: TAccountMetas[20];
     tokenProgram: TAccountMetas[21];
   };
-  data: ResolveByArbiterInstructionData;
+  data: ResolveByIntegratorInstructionData;
 };
 
-export function parseResolveByArbiterInstruction<
+export function parseResolveByIntegratorInstruction<
   TProgram extends string,
   TAccountMetas extends readonly AccountMeta[],
 >(
   instruction: Instruction<TProgram> &
     InstructionWithAccounts<TAccountMetas> &
     InstructionWithData<ReadonlyUint8Array>,
-): ParsedResolveByArbiterInstruction<TProgram, TAccountMetas> {
+): ParsedResolveByIntegratorInstruction<TProgram, TAccountMetas> {
   if (instruction.accounts.length < 22) {
     throw new SolanaError(
       SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
@@ -788,8 +778,9 @@ export function parseResolveByArbiterInstruction<
     accounts: {
       dispute: getNextAccount(),
       disputeConfig: getNextAccount(),
-      arbiterProfile: getNextAccount(),
-      arbiterAuthority: getNextAccount(),
+      marketplace: getNextAccount(),
+      integratorProfile: getNextAccount(),
+      integratorAuthority: getNextAccount(),
       client: getNextAccount(),
       provider: getNextAccount(),
       agreement: getNextOptionalAccount(),
@@ -797,7 +788,6 @@ export function parseResolveByArbiterInstruction<
       escrowVault: getNextAccount(),
       clientTokenAccount: getNextAccount(),
       providerTokenAccount: getNextAccount(),
-      arbiterTokenAccount: getNextAccount(),
       platformVault: getNextAccount(),
       usdcMint: getNextAccount(),
       rentPayer: getNextAccount(),
@@ -809,6 +799,8 @@ export function parseResolveByArbiterInstruction<
       coreProgram: getNextAccount(),
       tokenProgram: getNextAccount(),
     },
-    data: getResolveByArbiterInstructionDataDecoder().decode(instruction.data),
+    data: getResolveByIntegratorInstructionDataDecoder().decode(
+      instruction.data,
+    ),
   };
 }

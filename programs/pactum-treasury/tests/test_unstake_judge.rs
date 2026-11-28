@@ -19,7 +19,7 @@ fn unstake_judge_returns_usdc_when_no_active_disputes() {
     let (mut svm, global_config_pda, treasury_config_pda, usdc_mint) = common::setup_svm(&admin);
     svm.airdrop(&judge_auth.pubkey(), 10_000_000_000).unwrap();
 
-    let market_pda = common::seed_marketplace(&mut svm, 1, 100_000, 1_000_000, 500_000);
+    let market_pda = common::seed_marketplace(&mut svm, 1, 100_000, 1_000_000);
     let judge_vault_pda = common::judge_vault_pda(&market_pda);
     let (_user_main_pda, judge_pda) =
         common::seed_judge(&mut svm, &judge_auth.pubkey(), &market_pda, 300_000, 0);
@@ -71,7 +71,7 @@ fn unstake_judge_rejects_when_active_disputes_exist() {
     let (mut svm, global_config_pda, treasury_config_pda, usdc_mint) = common::setup_svm(&admin);
     svm.airdrop(&judge_auth.pubkey(), 10_000_000_000).unwrap();
 
-    let market_pda = common::seed_marketplace(&mut svm, 1, 100_000, 1_000_000, 500_000);
+    let market_pda = common::seed_marketplace(&mut svm, 1, 100_000, 1_000_000);
     let judge_vault_pda = common::judge_vault_pda(&market_pda);
     let (_user_main_pda, judge_pda) =
         common::seed_judge(&mut svm, &judge_auth.pubkey(), &market_pda, 300_000, 1);

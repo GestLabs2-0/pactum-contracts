@@ -10,8 +10,6 @@ import {
   combineCodec,
   fixDecoderSize,
   fixEncoderSize,
-  getAddressDecoder,
-  getAddressEncoder,
   getBooleanDecoder,
   getBooleanEncoder,
   getBytesDecoder,
@@ -92,7 +90,6 @@ export type UpdateOfferInstructionData = {
   discriminator: ReadonlyUint8Array;
   basePrice: Option<Option<bigint>>;
   bond: Option<bigint>;
-  defaultArbiter: Option<Option<Address>>;
   cancellationPolicy: Option<Option<CancellationPolicy>>;
   contentRef: Option<ReadonlyUint8Array>;
   isActive: Option<boolean>;
@@ -101,7 +98,6 @@ export type UpdateOfferInstructionData = {
 export type UpdateOfferInstructionDataArgs = {
   basePrice: OptionOrNullable<OptionOrNullable<number | bigint>>;
   bond: OptionOrNullable<number | bigint>;
-  defaultArbiter: OptionOrNullable<OptionOrNullable<Address>>;
   cancellationPolicy: OptionOrNullable<
     OptionOrNullable<CancellationPolicyArgs>
   >;
@@ -115,10 +111,6 @@ export function getUpdateOfferInstructionDataEncoder(): Encoder<UpdateOfferInstr
       ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
       ["basePrice", getOptionEncoder(getOptionEncoder(getU64Encoder()))],
       ["bond", getOptionEncoder(getU64Encoder())],
-      [
-        "defaultArbiter",
-        getOptionEncoder(getOptionEncoder(getAddressEncoder())),
-      ],
       [
         "cancellationPolicy",
         getOptionEncoder(getOptionEncoder(getCancellationPolicyEncoder())),
@@ -135,7 +127,6 @@ export function getUpdateOfferInstructionDataDecoder(): Decoder<UpdateOfferInstr
     ["discriminator", fixDecoderSize(getBytesDecoder(), 8)],
     ["basePrice", getOptionDecoder(getOptionDecoder(getU64Decoder()))],
     ["bond", getOptionDecoder(getU64Decoder())],
-    ["defaultArbiter", getOptionDecoder(getOptionDecoder(getAddressDecoder()))],
     [
       "cancellationPolicy",
       getOptionDecoder(getOptionDecoder(getCancellationPolicyDecoder())),
@@ -165,7 +156,6 @@ export type UpdateOfferInput<
   authority: TransactionSigner<TAccountAuthority>;
   basePrice: UpdateOfferInstructionDataArgs["basePrice"];
   bond: UpdateOfferInstructionDataArgs["bond"];
-  defaultArbiter: UpdateOfferInstructionDataArgs["defaultArbiter"];
   cancellationPolicy: UpdateOfferInstructionDataArgs["cancellationPolicy"];
   contentRef: UpdateOfferInstructionDataArgs["contentRef"];
   isActive: UpdateOfferInstructionDataArgs["isActive"];

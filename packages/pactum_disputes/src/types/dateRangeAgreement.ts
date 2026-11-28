@@ -58,7 +58,6 @@ export type DateRangeAgreement = {
   provider: Address;
   integrator: Option<Address>;
   integratorFeeBps: number;
-  arbiter: Option<Address>;
   juryFee: bigint;
   checkIn: bigint;
   checkOut: bigint;
@@ -85,7 +84,6 @@ export type DateRangeAgreementArgs = {
   provider: Address;
   integrator: OptionOrNullable<Address>;
   integratorFeeBps: number;
-  arbiter: OptionOrNullable<Address>;
   juryFee: number | bigint;
   checkIn: number | bigint;
   checkOut: number | bigint;
@@ -113,7 +111,6 @@ export function getDateRangeAgreementEncoder(): Encoder<DateRangeAgreementArgs> 
     ["provider", getAddressEncoder()],
     ["integrator", getOptionEncoder(getAddressEncoder())],
     ["integratorFeeBps", getU16Encoder()],
-    ["arbiter", getOptionEncoder(getAddressEncoder())],
     ["juryFee", getU64Encoder()],
     ["checkIn", getI64Encoder()],
     ["checkOut", getI64Encoder()],
@@ -142,7 +139,6 @@ export function getDateRangeAgreementDecoder(): Decoder<DateRangeAgreement> {
     ["provider", getAddressDecoder()],
     ["integrator", getOptionDecoder(getAddressDecoder())],
     ["integratorFeeBps", getU16Decoder()],
-    ["arbiter", getOptionDecoder(getAddressDecoder())],
     ["juryFee", getU64Decoder()],
     ["checkIn", getI64Decoder()],
     ["checkOut", getI64Decoder()],

@@ -27,7 +27,7 @@ fn set_local_ban_by_committee_bans_client() {
         &mut svm,
         1,
         committee.pubkey(),
-        DisputeMode::ArbiterOnly,
+        DisputeMode::IntegratorOnly,
         false,
         &user,
     );

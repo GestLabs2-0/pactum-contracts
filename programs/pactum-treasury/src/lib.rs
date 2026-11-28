@@ -36,14 +36,6 @@ pub mod pactum_treasury {
         handler_unstake_judge(ctx, amount)
     }
 
-    pub fn stake_arbiter(ctx: Context<StakeArbiter>, amount: u64) -> Result<()> {
-        handler_stake_arbiter(ctx, amount)
-    }
-
-    pub fn unstake_arbiter(ctx: Context<UnstakeArbiter>, amount: u64) -> Result<()> {
-        handler_unstake_arbiter(ctx, amount)
-    }
-
     pub fn cpi_slash_stake(
         ctx: Context<CpiSlashStake>,
         target_role: pactum_core::state::ParticipantRole,

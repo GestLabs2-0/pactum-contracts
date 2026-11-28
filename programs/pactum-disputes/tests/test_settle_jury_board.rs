@@ -76,9 +76,6 @@ fn settle_jury_board_unfreezes_consensus_and_slashes_outlier() {
         provider: Pubkey::new_unique(),
         opened_by: DisputeParty::Client,
         mode: DisputeMode::DecentralizedJury,
-        assigned_arbiter: None,
-        proposed_replacement_arbiter: None,
-        proposed_by: None,
         client_evidence: None,
         provider_evidence: None,
         status: DisputeStatus::Resolved,
@@ -86,7 +83,6 @@ fn settle_jury_board_unfreezes_consensus_and_slashes_outlier() {
         is_reservation: false,
         created_at: 100,
         phase_started_at: 100,
-        sla_deadline: 0,
         rent_payer: env.authority.pubkey(),
         bump,
     };

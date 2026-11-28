@@ -59,7 +59,6 @@ export function getCpiUpdateActiveDisputesDiscriminatorBytes(): ReadonlyUint8Arr
 export type CpiUpdateActiveDisputesInstruction<
   TProgram extends string = typeof PACTUM_CORE_PROGRAM_ADDRESS,
   TAccountJudge extends string | AccountMeta<string> = string,
-  TAccountArbiterProfile extends string | AccountMeta<string> = string,
   TAccountGlobalConfig extends string | AccountMeta<string> = string,
   TAccountCpiAuthority extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
@@ -70,9 +69,6 @@ export type CpiUpdateActiveDisputesInstruction<
       TAccountJudge extends string
         ? WritableAccount<TAccountJudge>
         : TAccountJudge,
-      TAccountArbiterProfile extends string
-        ? WritableAccount<TAccountArbiterProfile>
-        : TAccountArbiterProfile,
       TAccountGlobalConfig extends string
         ? ReadonlyAccount<TAccountGlobalConfig>
         : TAccountGlobalConfig,
@@ -129,12 +125,10 @@ export function getCpiUpdateActiveDisputesInstructionDataCodec(): FixedSizeCodec
 
 export type CpiUpdateActiveDisputesAsyncInput<
   TAccountJudge extends string = string,
-  TAccountArbiterProfile extends string = string,
   TAccountGlobalConfig extends string = string,
   TAccountCpiAuthority extends string = string,
 > = {
   judge?: Address<TAccountJudge>;
-  arbiterProfile?: Address<TAccountArbiterProfile>;
   globalConfig?: Address<TAccountGlobalConfig>;
   cpiAuthority: TransactionSigner<TAccountCpiAuthority>;
   targetRole: CpiUpdateActiveDisputesInstructionDataArgs["targetRole"];
@@ -143,14 +137,12 @@ export type CpiUpdateActiveDisputesAsyncInput<
 
 export async function getCpiUpdateActiveDisputesInstructionAsync<
   TAccountJudge extends string,
-  TAccountArbiterProfile extends string,
   TAccountGlobalConfig extends string,
   TAccountCpiAuthority extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: CpiUpdateActiveDisputesAsyncInput<
     TAccountJudge,
-    TAccountArbiterProfile,
     TAccountGlobalConfig,
     TAccountCpiAuthority
   >,
@@ -159,7 +151,6 @@ export async function getCpiUpdateActiveDisputesInstructionAsync<
   CpiUpdateActiveDisputesInstruction<
     TProgramAddress,
     TAccountJudge,
-    TAccountArbiterProfile,
     TAccountGlobalConfig,
     TAccountCpiAuthority
   >
@@ -170,7 +161,6 @@ export async function getCpiUpdateActiveDisputesInstructionAsync<
   // Original accounts.
   const originalAccounts = {
     judge: { value: input.judge ?? null, isWritable: true },
-    arbiterProfile: { value: input.arbiterProfile ?? null, isWritable: true },
     globalConfig: { value: input.globalConfig ?? null, isWritable: false },
     cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
   };
@@ -201,7 +191,6 @@ export async function getCpiUpdateActiveDisputesInstructionAsync<
   return Object.freeze({
     accounts: [
       getAccountMeta("judge", accounts.judge),
-      getAccountMeta("arbiterProfile", accounts.arbiterProfile),
       getAccountMeta("globalConfig", accounts.globalConfig),
       getAccountMeta("cpiAuthority", accounts.cpiAuthority),
     ],
@@ -212,7 +201,6 @@ export async function getCpiUpdateActiveDisputesInstructionAsync<
   } as CpiUpdateActiveDisputesInstruction<
     TProgramAddress,
     TAccountJudge,
-    TAccountArbiterProfile,
     TAccountGlobalConfig,
     TAccountCpiAuthority
   >);
@@ -220,12 +208,10 @@ export async function getCpiUpdateActiveDisputesInstructionAsync<
 
 export type CpiUpdateActiveDisputesInput<
   TAccountJudge extends string = string,
-  TAccountArbiterProfile extends string = string,
   TAccountGlobalConfig extends string = string,
   TAccountCpiAuthority extends string = string,
 > = {
   judge?: Address<TAccountJudge>;
-  arbiterProfile?: Address<TAccountArbiterProfile>;
   globalConfig: Address<TAccountGlobalConfig>;
   cpiAuthority: TransactionSigner<TAccountCpiAuthority>;
   targetRole: CpiUpdateActiveDisputesInstructionDataArgs["targetRole"];
@@ -234,14 +220,12 @@ export type CpiUpdateActiveDisputesInput<
 
 export function getCpiUpdateActiveDisputesInstruction<
   TAccountJudge extends string,
-  TAccountArbiterProfile extends string,
   TAccountGlobalConfig extends string,
   TAccountCpiAuthority extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: CpiUpdateActiveDisputesInput<
     TAccountJudge,
-    TAccountArbiterProfile,
     TAccountGlobalConfig,
     TAccountCpiAuthority
   >,
@@ -249,7 +233,6 @@ export function getCpiUpdateActiveDisputesInstruction<
 ): CpiUpdateActiveDisputesInstruction<
   TProgramAddress,
   TAccountJudge,
-  TAccountArbiterProfile,
   TAccountGlobalConfig,
   TAccountCpiAuthority
 > {
@@ -259,7 +242,6 @@ export function getCpiUpdateActiveDisputesInstruction<
   // Original accounts.
   const originalAccounts = {
     judge: { value: input.judge ?? null, isWritable: true },
-    arbiterProfile: { value: input.arbiterProfile ?? null, isWritable: true },
     globalConfig: { value: input.globalConfig ?? null, isWritable: false },
     cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
   };
@@ -275,7 +257,6 @@ export function getCpiUpdateActiveDisputesInstruction<
   return Object.freeze({
     accounts: [
       getAccountMeta("judge", accounts.judge),
-      getAccountMeta("arbiterProfile", accounts.arbiterProfile),
       getAccountMeta("globalConfig", accounts.globalConfig),
       getAccountMeta("cpiAuthority", accounts.cpiAuthority),
     ],
@@ -286,7 +267,6 @@ export function getCpiUpdateActiveDisputesInstruction<
   } as CpiUpdateActiveDisputesInstruction<
     TProgramAddress,
     TAccountJudge,
-    TAccountArbiterProfile,
     TAccountGlobalConfig,
     TAccountCpiAuthority
   >);
@@ -299,9 +279,8 @@ export type ParsedCpiUpdateActiveDisputesInstruction<
   programAddress: Address<TProgram>;
   accounts: {
     judge?: TAccountMetas[0] | undefined;
-    arbiterProfile?: TAccountMetas[1] | undefined;
-    globalConfig: TAccountMetas[2];
-    cpiAuthority: TAccountMetas[3];
+    globalConfig: TAccountMetas[1];
+    cpiAuthority: TAccountMetas[2];
   };
   data: CpiUpdateActiveDisputesInstructionData;
 };
@@ -314,12 +293,12 @@ export function parseCpiUpdateActiveDisputesInstruction<
     InstructionWithAccounts<TAccountMetas> &
     InstructionWithData<ReadonlyUint8Array>,
 ): ParsedCpiUpdateActiveDisputesInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 4) {
+  if (instruction.accounts.length < 3) {
     throw new SolanaError(
       SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
       {
         actualAccountMetas: instruction.accounts.length,
-        expectedAccountMetas: 4,
+        expectedAccountMetas: 3,
       },
     );
   }
@@ -339,7 +318,6 @@ export function parseCpiUpdateActiveDisputesInstruction<
     programAddress: instruction.programAddress,
     accounts: {
       judge: getNextOptionalAccount(),
-      arbiterProfile: getNextOptionalAccount(),
       globalConfig: getNextAccount(),
       cpiAuthority: getNextAccount(),
     },

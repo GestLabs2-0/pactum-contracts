@@ -14,7 +14,6 @@ pub struct CreateOfferParams {
     pub approval_window_secs: i64,
     pub bond: u64,
     pub jury_fee: u64,
-    pub default_arbiter: Option<Pubkey>,
     pub cancellation_policy: Option<CancellationPolicy>,
     pub content_ref: [u8; 32],
 }
@@ -66,7 +65,7 @@ pub fn handler_create_offer(ctx: Context<CreateOffer>, params: CreateOfferParams
             .ok_or(PactumCoreError::InvalidOfferParams)?;
         require!(price > 0, PactumCoreError::InvalidOfferParams);
     }
-    if ctx.accounts.marketplace.dispute_mode != DisputeMode::ArbiterOnly {
+    if ctx.accounts.marketplace.dispute_mode != DisputeMode::IntegratorOnly {
         require!(
             params.jury_fee >= ctx.accounts.marketplace.min_jury_fee,
             PactumCoreError::InvalidOfferParams
@@ -89,7 +88,6 @@ pub fn handler_create_offer(ctx: Context<CreateOffer>, params: CreateOfferParams
     offer.approval_window_secs = params.approval_window_secs;
     offer.bond = params.bond;
     offer.jury_fee = params.jury_fee;
-    offer.default_arbiter = params.default_arbiter;
     offer.cancellation_policy = params.cancellation_policy;
     offer.content_ref = params.content_ref;
     offer.is_active = true;

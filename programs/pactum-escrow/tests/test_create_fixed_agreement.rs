@@ -70,7 +70,6 @@ fn create_fixed_agreement_deposits_funds_and_sets_pending_without_starting_clock
                 milestone_amounts: vec![40_000_000, 60_000_000],
                 step_duration_secs: 86_400,
                 deal_contract_hash: Some(contract_hash),
-                arbiter: None,
             },
         }
         .data(),
@@ -169,7 +168,6 @@ fn create_fixed_agreement_rejects_non_fixed_offer() {
                 milestone_amounts: vec![100_000_000],
                 step_duration_secs: 86_400,
                 deal_contract_hash: None,
-                arbiter: None,
             },
         }
         .data(),
@@ -245,7 +243,6 @@ fn create_fixed_agreement_rejects_mismatched_milestone_sum() {
                 milestone_amounts: vec![40_000_000, 50_000_000],
                 step_duration_secs: 86_400,
                 deal_contract_hash: None,
-                arbiter: None,
             },
         }
         .data(),
@@ -321,7 +318,6 @@ fn create_fixed_agreement_enforces_min_dispute_bond_floor_when_offer_bonds_are_z
                 milestone_amounts: vec![25_000_000, 25_000_000],
                 step_duration_secs: 86_400,
                 deal_contract_hash: None,
-                arbiter: None,
             },
         }
         .data(),

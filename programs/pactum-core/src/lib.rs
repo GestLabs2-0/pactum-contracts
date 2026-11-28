@@ -90,29 +90,6 @@ pub mod pactum_core {
     }
 
     // -------------------------------------------------------------------------
-    // B2B Arbiters (ArbiterRegistry)
-    // -------------------------------------------------------------------------
-
-    pub fn apply_as_arbiter(
-        ctx: Context<ApplyAsArbiter>,
-        arbiter_fee: u64,
-        sla_secs: i64,
-    ) -> Result<()> {
-        handler_apply_as_arbiter(ctx, arbiter_fee, sla_secs)
-    }
-
-    pub fn review_arbiter_application(
-        ctx: Context<ReviewArbiterApplication>,
-        approve: bool,
-    ) -> Result<()> {
-        handler_review_arbiter_application(ctx, approve)
-    }
-
-    pub fn revoke_arbiter(ctx: Context<RevokeArbiter>) -> Result<()> {
-        handler_revoke_arbiter(ctx)
-    }
-
-    // -------------------------------------------------------------------------
     // Integrators
     // -------------------------------------------------------------------------
 
@@ -160,14 +137,6 @@ pub mod pactum_core {
         handler_cpi_update_judge_freeze_stake(ctx, amount, is_stake)
     }
 
-    pub fn cpi_update_arbiter_stake(
-        ctx: Context<CpiUpdateArbiterStake>,
-        amount: u64,
-        is_stake: bool,
-    ) -> Result<()> {
-        handler_cpi_update_arbiter_stake(ctx, amount, is_stake)
-    }
-
     pub fn cpi_record_agreement_outcome(
         ctx: Context<CpiRecordAgreementOutcome>,
         role: ParticipantRole,
@@ -204,9 +173,5 @@ pub mod pactum_core {
         in_consensus: bool,
     ) -> Result<()> {
         handler_cpi_record_judge_vote(ctx, in_consensus)
-    }
-
-    pub fn cpi_record_arbiter_resolution(ctx: Context<CpiRecordArbiterResolution>) -> Result<()> {
-        handler_cpi_record_arbiter_resolution(ctx)
     }
 }

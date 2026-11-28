@@ -76,7 +76,6 @@ fn approve_milestone_loops_and_settles_final_milestone_with_fees_bonds_and_outco
                 milestone_amounts: vec![40_000_000, 60_000_000],
                 step_duration_secs: 86_400,
                 deal_contract_hash: None,
-                arbiter: None,
             },
         }
         .data(),

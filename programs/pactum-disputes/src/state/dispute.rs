@@ -3,14 +3,14 @@ use pactum_core::state::DisputeParty;
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Debug, PartialEq, Eq, InitSpace)]
 pub enum DisputeMode {
-    Arbiter,
+    Integrator,
     DecentralizedJury,
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Debug, PartialEq, Eq, InitSpace)]
 pub enum DisputeStatus {
     OpenP2P,
-    PendingArbiter,
+    PendingIntegrator,
     VrfPending,
     Voting,
     Resolved,
@@ -41,9 +41,6 @@ pub struct Dispute {
     pub provider: Pubkey,
     pub opened_by: DisputeParty,
     pub mode: DisputeMode,
-    pub assigned_arbiter: Option<Pubkey>,
-    pub proposed_replacement_arbiter: Option<Pubkey>,
-    pub proposed_by: Option<DisputeParty>,
     pub client_evidence: Option<[u8; 32]>,
     pub provider_evidence: Option<[u8; 32]>,
     pub status: DisputeStatus,
@@ -51,7 +48,6 @@ pub struct Dispute {
     pub is_reservation: bool,
     pub created_at: i64,
     pub phase_started_at: i64,
-    pub sla_deadline: i64,
     pub rent_payer: Pubkey,
     pub bump: u8,
 }

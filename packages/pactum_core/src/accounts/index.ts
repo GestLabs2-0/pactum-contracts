@@ -6,8 +6,6 @@
  * @see https://github.com/codama-idl/codama
  */
 
-export * from "./arbiterApplication";
-export * from "./arbiterProfile";
 export * from "./client";
 export * from "./coreConfig";
 export * from "./integratorApplication";

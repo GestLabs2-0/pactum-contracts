@@ -32,7 +32,7 @@ export const PACTUM_DISPUTES_ERROR__INVALID_AGREEMENT_TARGET = 0x1776; // 6006
 export const PACTUM_DISPUTES_ERROR__INVALID_DISPUTE_STATUS = 0x1777; // 6007
 /** InvalidDisputeMode: Invalid dispute mode */
 export const PACTUM_DISPUTES_ERROR__INVALID_DISPUTE_MODE = 0x1778; // 6008
-/** IncompatibleDisputeMode: Incompatible marketplace dispute mode and agreement arbiter */
+/** IncompatibleDisputeMode: Incompatible marketplace dispute mode and agreement dispute configuration */
 export const PACTUM_DISPUTES_ERROR__INCOMPATIBLE_DISPUTE_MODE = 0x1779; // 6009
 /** EvidenceAlreadySubmitted: Evidence already submitted by this party */
 export const PACTUM_DISPUTES_ERROR__EVIDENCE_ALREADY_SUBMITTED = 0x177a; // 6010
@@ -40,41 +40,28 @@ export const PACTUM_DISPUTES_ERROR__EVIDENCE_ALREADY_SUBMITTED = 0x177a; // 6010
 export const PACTUM_DISPUTES_ERROR__INVALID_SETTLEMENT_SPLIT = 0x177b; // 6011
 /** P2pWindowNotElapsed: P2P window has not elapsed */
 export const PACTUM_DISPUTES_ERROR__P2P_WINDOW_NOT_ELAPSED = 0x177c; // 6012
-/** InvalidArbiter: Invalid or missing assigned arbiter */
-export const PACTUM_DISPUTES_ERROR__INVALID_ARBITER = 0x177d; // 6013
-/** ArbiterInactive: Arbiter is inactive */
-export const PACTUM_DISPUTES_ERROR__ARBITER_INACTIVE = 0x177e; // 6014
-/** SlaNotBreached: Arbiter SLA has not been breached */
-export const PACTUM_DISPUTES_ERROR__SLA_NOT_BREACHED = 0x177f; // 6015
-/** NoReplacementProposed: No replacement arbiter proposed */
-export const PACTUM_DISPUTES_ERROR__NO_REPLACEMENT_PROPOSED = 0x1780; // 6016
-/** CounterpartyMustAccept: Counterparty must accept the replacement proposal */
-export const PACTUM_DISPUTES_ERROR__COUNTERPARTY_MUST_ACCEPT = 0x1781; // 6017
 /** InvalidIntegrator: Invalid integrator fallback account */
-export const PACTUM_DISPUTES_ERROR__INVALID_INTEGRATOR = 0x1782; // 6018
+export const PACTUM_DISPUTES_ERROR__INVALID_INTEGRATOR = 0x177d; // 6013
 /** RevealWindowNotElapsed: Reveal window has not elapsed */
-export const PACTUM_DISPUTES_ERROR__REVEAL_WINDOW_NOT_ELAPSED = 0x1783; // 6019
+export const PACTUM_DISPUTES_ERROR__REVEAL_WINDOW_NOT_ELAPSED = 0x177e; // 6014
 /** InvalidJuryAccounts: Invalid jury accounts */
-export const PACTUM_DISPUTES_ERROR__INVALID_JURY_ACCOUNTS = 0x1784; // 6020
+export const PACTUM_DISPUTES_ERROR__INVALID_JURY_ACCOUNTS = 0x177f; // 6015
 /** VoteRecordMismatch: Vote record or pool leaf mismatch */
-export const PACTUM_DISPUTES_ERROR__VOTE_RECORD_MISMATCH = 0x1785; // 6021
+export const PACTUM_DISPUTES_ERROR__VOTE_RECORD_MISMATCH = 0x1780; // 6016
 /** InvalidRentPayer: Invalid rent payer */
-export const PACTUM_DISPUTES_ERROR__INVALID_RENT_PAYER = 0x1786; // 6022
+export const PACTUM_DISPUTES_ERROR__INVALID_RENT_PAYER = 0x1781; // 6017
 /** InvalidTokenAccount: Invalid token account or mint */
-export const PACTUM_DISPUTES_ERROR__INVALID_TOKEN_ACCOUNT = 0x1787; // 6023
+export const PACTUM_DISPUTES_ERROR__INVALID_TOKEN_ACCOUNT = 0x1782; // 6018
 /** InvalidPartyAccount: Invalid party profile account */
-export const PACTUM_DISPUTES_ERROR__INVALID_PARTY_ACCOUNT = 0x1788; // 6024
+export const PACTUM_DISPUTES_ERROR__INVALID_PARTY_ACCOUNT = 0x1783; // 6019
 
 export type PactumDisputesError =
   | typeof PACTUM_DISPUTES_ERROR__ALREADY_INITIALIZED
-  | typeof PACTUM_DISPUTES_ERROR__ARBITER_INACTIVE
   | typeof PACTUM_DISPUTES_ERROR__CONFIG_NOT_INITIALIZED
-  | typeof PACTUM_DISPUTES_ERROR__COUNTERPARTY_MUST_ACCEPT
   | typeof PACTUM_DISPUTES_ERROR__EVIDENCE_ALREADY_SUBMITTED
   | typeof PACTUM_DISPUTES_ERROR__INCOMPATIBLE_DISPUTE_MODE
   | typeof PACTUM_DISPUTES_ERROR__INVALID_AGREEMENT_STATUS
   | typeof PACTUM_DISPUTES_ERROR__INVALID_AGREEMENT_TARGET
-  | typeof PACTUM_DISPUTES_ERROR__INVALID_ARBITER
   | typeof PACTUM_DISPUTES_ERROR__INVALID_CONFIG
   | typeof PACTUM_DISPUTES_ERROR__INVALID_DISPUTE_MODE
   | typeof PACTUM_DISPUTES_ERROR__INVALID_DISPUTE_STATUS
@@ -85,10 +72,8 @@ export type PactumDisputesError =
   | typeof PACTUM_DISPUTES_ERROR__INVALID_SETTLEMENT_SPLIT
   | typeof PACTUM_DISPUTES_ERROR__INVALID_TOKEN_ACCOUNT
   | typeof PACTUM_DISPUTES_ERROR__MATH_OVERFLOW
-  | typeof PACTUM_DISPUTES_ERROR__NO_REPLACEMENT_PROPOSED
   | typeof PACTUM_DISPUTES_ERROR__P2P_WINDOW_NOT_ELAPSED
   | typeof PACTUM_DISPUTES_ERROR__REVEAL_WINDOW_NOT_ELAPSED
-  | typeof PACTUM_DISPUTES_ERROR__SLA_NOT_BREACHED
   | typeof PACTUM_DISPUTES_ERROR__UNAUTHORIZED
   | typeof PACTUM_DISPUTES_ERROR__VOTE_RECORD_MISMATCH;
 
@@ -98,14 +83,11 @@ let pactumDisputesErrorMessages:
 if (process.env["NODE_ENV"] !== "production") {
   pactumDisputesErrorMessages = {
     [PACTUM_DISPUTES_ERROR__ALREADY_INITIALIZED]: `Dispute config is already initialized`,
-    [PACTUM_DISPUTES_ERROR__ARBITER_INACTIVE]: `Arbiter is inactive`,
     [PACTUM_DISPUTES_ERROR__CONFIG_NOT_INITIALIZED]: `Dispute config is not initialized`,
-    [PACTUM_DISPUTES_ERROR__COUNTERPARTY_MUST_ACCEPT]: `Counterparty must accept the replacement proposal`,
     [PACTUM_DISPUTES_ERROR__EVIDENCE_ALREADY_SUBMITTED]: `Evidence already submitted by this party`,
-    [PACTUM_DISPUTES_ERROR__INCOMPATIBLE_DISPUTE_MODE]: `Incompatible marketplace dispute mode and agreement arbiter`,
+    [PACTUM_DISPUTES_ERROR__INCOMPATIBLE_DISPUTE_MODE]: `Incompatible marketplace dispute mode and agreement dispute configuration`,
     [PACTUM_DISPUTES_ERROR__INVALID_AGREEMENT_STATUS]: `Invalid agreement status`,
     [PACTUM_DISPUTES_ERROR__INVALID_AGREEMENT_TARGET]: `Provide exactly one of agreement or reservation`,
-    [PACTUM_DISPUTES_ERROR__INVALID_ARBITER]: `Invalid or missing assigned arbiter`,
     [PACTUM_DISPUTES_ERROR__INVALID_CONFIG]: `Invalid dispute configuration parameter`,
     [PACTUM_DISPUTES_ERROR__INVALID_DISPUTE_MODE]: `Invalid dispute mode`,
     [PACTUM_DISPUTES_ERROR__INVALID_DISPUTE_STATUS]: `Invalid dispute status`,
@@ -116,10 +98,8 @@ if (process.env["NODE_ENV"] !== "production") {
     [PACTUM_DISPUTES_ERROR__INVALID_SETTLEMENT_SPLIT]: `Invalid P2P settlement split`,
     [PACTUM_DISPUTES_ERROR__INVALID_TOKEN_ACCOUNT]: `Invalid token account or mint`,
     [PACTUM_DISPUTES_ERROR__MATH_OVERFLOW]: `Math overflow`,
-    [PACTUM_DISPUTES_ERROR__NO_REPLACEMENT_PROPOSED]: `No replacement arbiter proposed`,
     [PACTUM_DISPUTES_ERROR__P2P_WINDOW_NOT_ELAPSED]: `P2P window has not elapsed`,
     [PACTUM_DISPUTES_ERROR__REVEAL_WINDOW_NOT_ELAPSED]: `Reveal window has not elapsed`,
-    [PACTUM_DISPUTES_ERROR__SLA_NOT_BREACHED]: `Arbiter SLA has not been breached`,
     [PACTUM_DISPUTES_ERROR__UNAUTHORIZED]: `Unauthorized`,
     [PACTUM_DISPUTES_ERROR__VOTE_RECORD_MISMATCH]: `Vote record or pool leaf mismatch`,
   };

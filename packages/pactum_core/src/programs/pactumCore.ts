@@ -34,8 +34,6 @@ import {
   type SelfPlanAndSendFunctions,
 } from "@solana/program-client-core";
 import {
-  getArbiterApplicationCodec,
-  getArbiterProfileCodec,
   getClientCodec,
   getCoreConfigCodec,
   getIntegratorApplicationCodec,
@@ -45,10 +43,6 @@ import {
   getOfferCodec,
   getProviderCodec,
   getUserMainAccCodec,
-  type ArbiterApplication,
-  type ArbiterApplicationArgs,
-  type ArbiterProfile,
-  type ArbiterProfileArgs,
   type Client,
   type ClientArgs,
   type CoreConfig,
@@ -69,15 +63,12 @@ import {
   type UserMainAccArgs,
 } from "../accounts";
 import {
-  getApplyAsArbiterInstructionAsync,
   getApplyAsIntegratorInstructionAsync,
   getCloseOfferInstruction,
   getCpiRecordAgreementOutcomeInstructionAsync,
-  getCpiRecordArbiterResolutionInstructionAsync,
   getCpiRecordDisputeResultInstructionAsync,
   getCpiRecordJudgeVoteInstructionAsync,
   getCpiUpdateActiveDisputesInstructionAsync,
-  getCpiUpdateArbiterStakeInstructionAsync,
   getCpiUpdateFreezeStakeInstructionAsync,
   getCpiUpdateJudgeStakeInstructionAsync,
   getCpiUpdateRoleReviewInstructionAsync,
@@ -90,23 +81,18 @@ import {
   getInitProviderInstructionAsync,
   getInitUserMainInstructionAsync,
   getLinkSasIdentityInstructionAsync,
-  getReviewArbiterApplicationInstruction,
   getReviewIntegratorApplicationInstruction,
-  getRevokeArbiterInstruction,
   getRevokeIntegratorInstruction,
   getSetLocalBanInstructionAsync,
   getUnlinkSasIdentityInstructionAsync,
   getUpdateMarketplaceInstruction,
   getUpdateOfferInstruction,
-  parseApplyAsArbiterInstruction,
   parseApplyAsIntegratorInstruction,
   parseCloseOfferInstruction,
   parseCpiRecordAgreementOutcomeInstruction,
-  parseCpiRecordArbiterResolutionInstruction,
   parseCpiRecordDisputeResultInstruction,
   parseCpiRecordJudgeVoteInstruction,
   parseCpiUpdateActiveDisputesInstruction,
-  parseCpiUpdateArbiterStakeInstruction,
   parseCpiUpdateFreezeStakeInstruction,
   parseCpiUpdateJudgeStakeInstruction,
   parseCpiUpdateRoleReviewInstruction,
@@ -119,23 +105,18 @@ import {
   parseInitProviderInstruction,
   parseInitUserMainInstruction,
   parseLinkSasIdentityInstruction,
-  parseReviewArbiterApplicationInstruction,
   parseReviewIntegratorApplicationInstruction,
-  parseRevokeArbiterInstruction,
   parseRevokeIntegratorInstruction,
   parseSetLocalBanInstruction,
   parseUnlinkSasIdentityInstruction,
   parseUpdateMarketplaceInstruction,
   parseUpdateOfferInstruction,
-  type ApplyAsArbiterAsyncInput,
   type ApplyAsIntegratorAsyncInput,
   type CloseOfferInput,
   type CpiRecordAgreementOutcomeAsyncInput,
-  type CpiRecordArbiterResolutionAsyncInput,
   type CpiRecordDisputeResultAsyncInput,
   type CpiRecordJudgeVoteAsyncInput,
   type CpiUpdateActiveDisputesAsyncInput,
-  type CpiUpdateArbiterStakeAsyncInput,
   type CpiUpdateFreezeStakeAsyncInput,
   type CpiUpdateJudgeStakeAsyncInput,
   type CpiUpdateRoleReviewAsyncInput,
@@ -148,15 +129,12 @@ import {
   type InitProviderAsyncInput,
   type InitUserMainAsyncInput,
   type LinkSasIdentityAsyncInput,
-  type ParsedApplyAsArbiterInstruction,
   type ParsedApplyAsIntegratorInstruction,
   type ParsedCloseOfferInstruction,
   type ParsedCpiRecordAgreementOutcomeInstruction,
-  type ParsedCpiRecordArbiterResolutionInstruction,
   type ParsedCpiRecordDisputeResultInstruction,
   type ParsedCpiRecordJudgeVoteInstruction,
   type ParsedCpiUpdateActiveDisputesInstruction,
-  type ParsedCpiUpdateArbiterStakeInstruction,
   type ParsedCpiUpdateFreezeStakeInstruction,
   type ParsedCpiUpdateJudgeStakeInstruction,
   type ParsedCpiUpdateRoleReviewInstruction,
@@ -169,17 +147,13 @@ import {
   type ParsedInitProviderInstruction,
   type ParsedInitUserMainInstruction,
   type ParsedLinkSasIdentityInstruction,
-  type ParsedReviewArbiterApplicationInstruction,
   type ParsedReviewIntegratorApplicationInstruction,
-  type ParsedRevokeArbiterInstruction,
   type ParsedRevokeIntegratorInstruction,
   type ParsedSetLocalBanInstruction,
   type ParsedUnlinkSasIdentityInstruction,
   type ParsedUpdateMarketplaceInstruction,
   type ParsedUpdateOfferInstruction,
-  type ReviewArbiterApplicationInput,
   type ReviewIntegratorApplicationInput,
-  type RevokeArbiterInput,
   type RevokeIntegratorInput,
   type SetLocalBanAsyncInput,
   type UnlinkSasIdentityAsyncInput,
@@ -187,7 +161,6 @@ import {
   type UpdateOfferInput,
 } from "../instructions";
 import {
-  findArbiterApplicationPda,
   findClientPda,
   findCoreConfigPda,
   findIntegratorApplicationPda,
@@ -206,8 +179,6 @@ export const PACTUM_CORE_PROGRAM_ADDRESS =
   "9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW" as Address<"9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW">;
 
 export enum PactumCoreAccount {
-  ArbiterApplication,
-  ArbiterProfile,
   Client,
   CoreConfig,
   IntegratorApplication,
@@ -223,28 +194,6 @@ export function identifyPactumCoreAccount(
   account: { data: ReadonlyUint8Array } | ReadonlyUint8Array,
 ): PactumCoreAccount {
   const data = "data" in account ? account.data : account;
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([48, 75, 3, 130, 83, 7, 136, 240]),
-      ),
-      0,
-    )
-  ) {
-    return PactumCoreAccount.ArbiterApplication;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([222, 2, 240, 139, 229, 153, 169, 32]),
-      ),
-      0,
-    )
-  ) {
-    return PactumCoreAccount.ArbiterProfile;
-  }
   if (
     containsBytes(
       data,
@@ -351,15 +300,12 @@ export function identifyPactumCoreAccount(
 }
 
 export enum PactumCoreInstruction {
-  ApplyAsArbiter,
   ApplyAsIntegrator,
   CloseOffer,
   CpiRecordAgreementOutcome,
-  CpiRecordArbiterResolution,
   CpiRecordDisputeResult,
   CpiRecordJudgeVote,
   CpiUpdateActiveDisputes,
-  CpiUpdateArbiterStake,
   CpiUpdateFreezeStake,
   CpiUpdateJudgeStake,
   CpiUpdateRoleReview,
@@ -372,9 +318,7 @@ export enum PactumCoreInstruction {
   InitUserMain,
   InitializeCoreConfig,
   LinkSasIdentity,
-  ReviewArbiterApplication,
   ReviewIntegratorApplication,
-  RevokeArbiter,
   RevokeIntegrator,
   SetLocalBan,
   UnlinkSasIdentity,
@@ -386,17 +330,6 @@ export function identifyPactumCoreInstruction(
   instruction: { data: ReadonlyUint8Array } | ReadonlyUint8Array,
 ): PactumCoreInstruction {
   const data = "data" in instruction ? instruction.data : instruction;
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([81, 81, 130, 12, 60, 76, 153, 105]),
-      ),
-      0,
-    )
-  ) {
-    return PactumCoreInstruction.ApplyAsArbiter;
-  }
   if (
     containsBytes(
       data,
@@ -434,17 +367,6 @@ export function identifyPactumCoreInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([101, 74, 241, 22, 6, 226, 32, 221]),
-      ),
-      0,
-    )
-  ) {
-    return PactumCoreInstruction.CpiRecordArbiterResolution;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([99, 48, 8, 29, 62, 253, 55, 223]),
       ),
       0,
@@ -473,17 +395,6 @@ export function identifyPactumCoreInstruction(
     )
   ) {
     return PactumCoreInstruction.CpiUpdateActiveDisputes;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([94, 25, 162, 26, 204, 121, 10, 141]),
-      ),
-      0,
-    )
-  ) {
-    return PactumCoreInstruction.CpiUpdateArbiterStake;
   }
   if (
     containsBytes(
@@ -621,34 +532,12 @@ export function identifyPactumCoreInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([221, 255, 245, 51, 117, 230, 200, 64]),
-      ),
-      0,
-    )
-  ) {
-    return PactumCoreInstruction.ReviewArbiterApplication;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([48, 111, 146, 175, 152, 242, 8, 191]),
       ),
       0,
     )
   ) {
     return PactumCoreInstruction.ReviewIntegratorApplication;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([55, 145, 246, 201, 12, 82, 16, 128]),
-      ),
-      0,
-    )
-  ) {
-    return PactumCoreInstruction.RevokeArbiter;
   }
   if (
     containsBytes(
@@ -715,9 +604,6 @@ export type ParsedPactumCoreInstruction<
   TProgram extends string = "9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW",
 > =
   | ({
-      instructionType: PactumCoreInstruction.ApplyAsArbiter;
-    } & ParsedApplyAsArbiterInstruction<TProgram>)
-  | ({
       instructionType: PactumCoreInstruction.ApplyAsIntegrator;
     } & ParsedApplyAsIntegratorInstruction<TProgram>)
   | ({
@@ -727,9 +613,6 @@ export type ParsedPactumCoreInstruction<
       instructionType: PactumCoreInstruction.CpiRecordAgreementOutcome;
     } & ParsedCpiRecordAgreementOutcomeInstruction<TProgram>)
   | ({
-      instructionType: PactumCoreInstruction.CpiRecordArbiterResolution;
-    } & ParsedCpiRecordArbiterResolutionInstruction<TProgram>)
-  | ({
       instructionType: PactumCoreInstruction.CpiRecordDisputeResult;
     } & ParsedCpiRecordDisputeResultInstruction<TProgram>)
   | ({
@@ -738,9 +621,6 @@ export type ParsedPactumCoreInstruction<
   | ({
       instructionType: PactumCoreInstruction.CpiUpdateActiveDisputes;
     } & ParsedCpiUpdateActiveDisputesInstruction<TProgram>)
-  | ({
-      instructionType: PactumCoreInstruction.CpiUpdateArbiterStake;
-    } & ParsedCpiUpdateArbiterStakeInstruction<TProgram>)
   | ({
       instructionType: PactumCoreInstruction.CpiUpdateFreezeStake;
     } & ParsedCpiUpdateFreezeStakeInstruction<TProgram>)
@@ -778,14 +658,8 @@ export type ParsedPactumCoreInstruction<
       instructionType: PactumCoreInstruction.LinkSasIdentity;
     } & ParsedLinkSasIdentityInstruction<TProgram>)
   | ({
-      instructionType: PactumCoreInstruction.ReviewArbiterApplication;
-    } & ParsedReviewArbiterApplicationInstruction<TProgram>)
-  | ({
       instructionType: PactumCoreInstruction.ReviewIntegratorApplication;
     } & ParsedReviewIntegratorApplicationInstruction<TProgram>)
-  | ({
-      instructionType: PactumCoreInstruction.RevokeArbiter;
-    } & ParsedRevokeArbiterInstruction<TProgram>)
   | ({
       instructionType: PactumCoreInstruction.RevokeIntegrator;
     } & ParsedRevokeIntegratorInstruction<TProgram>)
@@ -807,13 +681,6 @@ export function parsePactumCoreInstruction<TProgram extends string>(
 ): ParsedPactumCoreInstruction<TProgram> {
   const instructionType = identifyPactumCoreInstruction(instruction);
   switch (instructionType) {
-    case PactumCoreInstruction.ApplyAsArbiter: {
-      assertIsInstructionWithAccounts(instruction);
-      return {
-        instructionType: PactumCoreInstruction.ApplyAsArbiter,
-        ...parseApplyAsArbiterInstruction(instruction),
-      };
-    }
     case PactumCoreInstruction.ApplyAsIntegrator: {
       assertIsInstructionWithAccounts(instruction);
       return {
@@ -835,13 +702,6 @@ export function parsePactumCoreInstruction<TProgram extends string>(
         ...parseCpiRecordAgreementOutcomeInstruction(instruction),
       };
     }
-    case PactumCoreInstruction.CpiRecordArbiterResolution: {
-      assertIsInstructionWithAccounts(instruction);
-      return {
-        instructionType: PactumCoreInstruction.CpiRecordArbiterResolution,
-        ...parseCpiRecordArbiterResolutionInstruction(instruction),
-      };
-    }
     case PactumCoreInstruction.CpiRecordDisputeResult: {
       assertIsInstructionWithAccounts(instruction);
       return {
@@ -861,13 +721,6 @@ export function parsePactumCoreInstruction<TProgram extends string>(
       return {
         instructionType: PactumCoreInstruction.CpiUpdateActiveDisputes,
         ...parseCpiUpdateActiveDisputesInstruction(instruction),
-      };
-    }
-    case PactumCoreInstruction.CpiUpdateArbiterStake: {
-      assertIsInstructionWithAccounts(instruction);
-      return {
-        instructionType: PactumCoreInstruction.CpiUpdateArbiterStake,
-        ...parseCpiUpdateArbiterStakeInstruction(instruction),
       };
     }
     case PactumCoreInstruction.CpiUpdateFreezeStake: {
@@ -954,25 +807,11 @@ export function parsePactumCoreInstruction<TProgram extends string>(
         ...parseLinkSasIdentityInstruction(instruction),
       };
     }
-    case PactumCoreInstruction.ReviewArbiterApplication: {
-      assertIsInstructionWithAccounts(instruction);
-      return {
-        instructionType: PactumCoreInstruction.ReviewArbiterApplication,
-        ...parseReviewArbiterApplicationInstruction(instruction),
-      };
-    }
     case PactumCoreInstruction.ReviewIntegratorApplication: {
       assertIsInstructionWithAccounts(instruction);
       return {
         instructionType: PactumCoreInstruction.ReviewIntegratorApplication,
         ...parseReviewIntegratorApplicationInstruction(instruction),
-      };
-    }
-    case PactumCoreInstruction.RevokeArbiter: {
-      assertIsInstructionWithAccounts(instruction);
-      return {
-        instructionType: PactumCoreInstruction.RevokeArbiter,
-        ...parseRevokeArbiterInstruction(instruction),
       };
     }
     case PactumCoreInstruction.RevokeIntegrator: {
@@ -1028,10 +867,6 @@ export type PactumCorePlugin = {
 };
 
 export type PactumCorePluginAccounts = {
-  arbiterApplication: ReturnType<typeof getArbiterApplicationCodec> &
-    SelfFetchFunctions<ArbiterApplicationArgs, ArbiterApplication>;
-  arbiterProfile: ReturnType<typeof getArbiterProfileCodec> &
-    SelfFetchFunctions<ArbiterProfileArgs, ArbiterProfile>;
   client: ReturnType<typeof getClientCodec> &
     SelfFetchFunctions<ClientArgs, Client>;
   coreConfig: ReturnType<typeof getCoreConfigCodec> &
@@ -1053,10 +888,6 @@ export type PactumCorePluginAccounts = {
 };
 
 export type PactumCorePluginInstructions = {
-  applyAsArbiter: (
-    input: MakeOptional<ApplyAsArbiterAsyncInput, "payer">,
-  ) => ReturnType<typeof getApplyAsArbiterInstructionAsync> &
-    SelfPlanAndSendFunctions;
   applyAsIntegrator: (
     input: MakeOptional<ApplyAsIntegratorAsyncInput, "payer">,
   ) => ReturnType<typeof getApplyAsIntegratorInstructionAsync> &
@@ -1067,10 +898,6 @@ export type PactumCorePluginInstructions = {
   cpiRecordAgreementOutcome: (
     input: CpiRecordAgreementOutcomeAsyncInput,
   ) => ReturnType<typeof getCpiRecordAgreementOutcomeInstructionAsync> &
-    SelfPlanAndSendFunctions;
-  cpiRecordArbiterResolution: (
-    input: CpiRecordArbiterResolutionAsyncInput,
-  ) => ReturnType<typeof getCpiRecordArbiterResolutionInstructionAsync> &
     SelfPlanAndSendFunctions;
   cpiRecordDisputeResult: (
     input: CpiRecordDisputeResultAsyncInput,
@@ -1083,10 +910,6 @@ export type PactumCorePluginInstructions = {
   cpiUpdateActiveDisputes: (
     input: CpiUpdateActiveDisputesAsyncInput,
   ) => ReturnType<typeof getCpiUpdateActiveDisputesInstructionAsync> &
-    SelfPlanAndSendFunctions;
-  cpiUpdateArbiterStake: (
-    input: CpiUpdateArbiterStakeAsyncInput,
-  ) => ReturnType<typeof getCpiUpdateArbiterStakeInstructionAsync> &
     SelfPlanAndSendFunctions;
   cpiUpdateFreezeStake: (
     input: CpiUpdateFreezeStakeAsyncInput,
@@ -1136,17 +959,9 @@ export type PactumCorePluginInstructions = {
     input: MakeOptional<LinkSasIdentityAsyncInput, "payer">,
   ) => ReturnType<typeof getLinkSasIdentityInstructionAsync> &
     SelfPlanAndSendFunctions;
-  reviewArbiterApplication: (
-    input: ReviewArbiterApplicationInput,
-  ) => ReturnType<typeof getReviewArbiterApplicationInstruction> &
-    SelfPlanAndSendFunctions;
   reviewIntegratorApplication: (
     input: ReviewIntegratorApplicationInput,
   ) => ReturnType<typeof getReviewIntegratorApplicationInstruction> &
-    SelfPlanAndSendFunctions;
-  revokeArbiter: (
-    input: RevokeArbiterInput,
-  ) => ReturnType<typeof getRevokeArbiterInstruction> &
     SelfPlanAndSendFunctions;
   revokeIntegrator: (
     input: RevokeIntegratorInput,
@@ -1170,7 +985,6 @@ export type PactumCorePluginInstructions = {
 };
 
 export type PactumCorePluginPdas = {
-  arbiterApplication: typeof findArbiterApplicationPda;
   integratorApplication: typeof findIntegratorApplicationPda;
   marketplace: typeof findMarketplacePda;
   provider: typeof findProviderPda;
@@ -1199,14 +1013,6 @@ export function pactumCoreProgram() {
     return extendClient(client, {
       pactumCore: <PactumCorePlugin>{
         accounts: {
-          arbiterApplication: addSelfFetchFunctions(
-            client,
-            getArbiterApplicationCodec(),
-          ),
-          arbiterProfile: addSelfFetchFunctions(
-            client,
-            getArbiterProfileCodec(),
-          ),
           client: addSelfFetchFunctions(client, getClientCodec()),
           coreConfig: addSelfFetchFunctions(client, getCoreConfigCodec()),
           integratorApplication: addSelfFetchFunctions(
@@ -1224,14 +1030,6 @@ export function pactumCoreProgram() {
           userMainAcc: addSelfFetchFunctions(client, getUserMainAccCodec()),
         },
         instructions: {
-          applyAsArbiter: (input) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getApplyAsArbiterInstructionAsync({
-                ...input,
-                payer: input.payer ?? client.payer,
-              }),
-            ),
           applyAsIntegrator: (input) =>
             addSelfPlanAndSendFunctions(
               client,
@@ -1250,11 +1048,6 @@ export function pactumCoreProgram() {
               client,
               getCpiRecordAgreementOutcomeInstructionAsync(input),
             ),
-          cpiRecordArbiterResolution: (input) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getCpiRecordArbiterResolutionInstructionAsync(input),
-            ),
           cpiRecordDisputeResult: (input) =>
             addSelfPlanAndSendFunctions(
               client,
@@ -1269,11 +1062,6 @@ export function pactumCoreProgram() {
             addSelfPlanAndSendFunctions(
               client,
               getCpiUpdateActiveDisputesInstructionAsync(input),
-            ),
-          cpiUpdateArbiterStake: (input) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getCpiUpdateArbiterStakeInstructionAsync(input),
             ),
           cpiUpdateFreezeStake: (input) =>
             addSelfPlanAndSendFunctions(
@@ -1359,20 +1147,10 @@ export function pactumCoreProgram() {
                 payer: input.payer ?? client.payer,
               }),
             ),
-          reviewArbiterApplication: (input) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getReviewArbiterApplicationInstruction(input),
-            ),
           reviewIntegratorApplication: (input) =>
             addSelfPlanAndSendFunctions(
               client,
               getReviewIntegratorApplicationInstruction(input),
-            ),
-          revokeArbiter: (input) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getRevokeArbiterInstruction(input),
             ),
           revokeIntegrator: (input) =>
             addSelfPlanAndSendFunctions(
@@ -1401,7 +1179,6 @@ export function pactumCoreProgram() {
             ),
         },
         pdas: {
-          arbiterApplication: findArbiterApplicationPda,
           integratorApplication: findIntegratorApplicationPda,
           marketplace: findMarketplacePda,
           provider: findProviderPda,

@@ -54,7 +54,6 @@ fn update_offer_changes_base_price() {
             params: UpdateOfferParams {
                 base_price: Some(Some(75_000_000)),
                 bond: None,
-                default_arbiter: None,
                 cancellation_policy: None,
                 content_ref: None,
                 is_active: None,
@@ -119,7 +118,6 @@ fn update_offer_updates_cancellation_policy_and_rejects_pct_over_100() {
             params: UpdateOfferParams {
                 base_price: None,
                 bond: None,
-                default_arbiter: None,
                 cancellation_policy: Some(Some(policy)),
                 content_ref: None,
                 is_active: None,
@@ -145,7 +143,6 @@ fn update_offer_updates_cancellation_policy_and_rejects_pct_over_100() {
             params: UpdateOfferParams {
                 base_price: None,
                 bond: None,
-                default_arbiter: None,
                 cancellation_policy: Some(Some(CancellationPolicy {
                     window_hours: 24,
                     client_refund_pct: 101,

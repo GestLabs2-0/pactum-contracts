@@ -75,7 +75,6 @@ fn create_marketplace_rejects_penalty_pct_over_100() {
                 judge_identity: RoleIdentityConfig::none(),
                 min_judge_stake: 100,
                 max_judge_stake: 1000,
-                min_arbiter_stake: 500,
                 min_jury_fee: 2_000_000,
                 provider_cancellation_penalty_pct: 101,
             },

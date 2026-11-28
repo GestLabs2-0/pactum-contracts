@@ -21,7 +21,6 @@ pub struct Agreement {
     pub provider: Pubkey,
     pub integrator: Option<Pubkey>,
     pub integrator_fee_bps: u16,
-    pub arbiter: Option<Pubkey>,
     pub jury_fee: u64,
     pub total_amount: u64,
     pub provider_bond: u64,
@@ -57,7 +56,6 @@ impl Agreement {
         + 32 // provider
         + 1 + 32 // integrator: Option<Pubkey>
         + 2 // integrator_fee_bps
-        + 1 + 32 // arbiter: Option<Pubkey>
         + 8 // jury_fee
         + 8 // total_amount
         + 8 // provider_bond

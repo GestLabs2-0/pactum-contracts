@@ -72,7 +72,6 @@ fn cancel_proposal_by_client_refunds_provider_bond_and_closes_accounts() {
                 milestone_amounts: vec![40_000_000, 60_000_000],
                 step_duration_secs: 86_400,
                 deal_contract_hash: None,
-                arbiter: None,
             },
         }
         .data(),

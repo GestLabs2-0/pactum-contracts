@@ -7,10 +7,10 @@ use {
         InstructionData, ToAccountMetas,
     },
     common::{
-        deserialize_account, dispute_pda, seed_agreement_with_vault, seed_arbiter, seed_client,
+        deserialize_account, dispute_pda, seed_agreement_with_vault, seed_client, seed_integrator,
         seed_marketplace, seed_offer, seed_provider, send_ix, setup_svm, warp_to_ts,
     },
-    pactum_core::state::{ArbiterProfile, DisputeMode as MarketDisputeMode},
+    pactum_core::state::DisputeMode as MarketDisputeMode,
     pactum_disputes::{
         constants::CPI_AUTHORITY_SEED,
         state::{Dispute, DisputeStatus},
@@ -20,25 +20,17 @@ use {
 };
 
 #[test]
-fn escalate_dispute_transitions_to_pending_arbiter_after_p2p_window() {
+fn escalate_dispute_transitions_to_pending_integrator_after_p2p_window() {
     let mut env = setup_svm(true);
     let client_kp = Keypair::new();
     let provider_kp = Keypair::new();
-    let arbiter_kp = Keypair::new();
+    let integrator_kp = Keypair::new();
     env.svm.airdrop(&client_kp.pubkey(), 1_000_000_000).unwrap();
 
-    let market = seed_marketplace(&mut env.svm, 1, MarketDisputeMode::Hybrid);
+    let market = seed_marketplace(&mut env.svm, 1, MarketDisputeMode::IntegratorOnly);
     let client = seed_client(&mut env.svm, &market, &client_kp.pubkey());
     let provider = seed_provider(&mut env.svm, &market, &provider_kp.pubkey());
-    let arbiter = seed_arbiter(
-        &mut env.svm,
-        &market,
-        &arbiter_kp.pubkey(),
-        1_500_000,
-        10_000_000,
-        86_400,
-        true,
-    );
+    let integrator = seed_integrator(&mut env.svm, &market, &integrator_kp.pubkey(), true);
     let offer = seed_offer(&mut env.svm, &provider, 1);
     let (agreement, _) = seed_agreement_with_vault(
         &mut env.svm,
@@ -46,12 +38,11 @@ fn escalate_dispute_transitions_to_pending_arbiter_after_p2p_window() {
         &offer,
         &client,
         &provider,
-        Some(arbiter_kp.pubkey()),
-        None,
+        Some(integrator),
         1,
         10_000_000,
         1_000_000,
-        2_000_000,
+        0,
         &client_kp.pubkey(),
     );
 
@@ -94,12 +85,8 @@ fn escalate_dispute_transitions_to_pending_arbiter_after_p2p_window() {
             dispute_config: env.dispute_config,
             client,
             provider,
-            arbiter_profile: Some(arbiter),
-            global_config: env.global_config,
-            cpi_authority,
             signer: client_kp.pubkey(),
             counterparty_signer: None,
-            core_program: pactum_core::id(),
         }
         .to_account_metas(None),
     );
@@ -115,21 +102,13 @@ fn escalate_dispute_transitions_to_pending_arbiter_after_p2p_window() {
             dispute_config: env.dispute_config,
             client,
             provider,
-            arbiter_profile: Some(arbiter),
-            global_config: env.global_config,
-            cpi_authority,
             signer: client_kp.pubkey(),
             counterparty_signer: None,
-            core_program: pactum_core::id(),
         }
         .to_account_metas(None),
     );
     send_ix(&mut env.svm, esc_ix, &client_kp, &[&client_kp]).unwrap();
 
     let d: Dispute = deserialize_account(&env.svm, &dispute);
-    assert_eq!(d.status, DisputeStatus::PendingArbiter);
-    assert_eq!(d.sla_deadline, 1_000 + 172_800 + 86_400);
-
-    let arb: ArbiterProfile = deserialize_account(&env.svm, &arbiter);
-    assert_eq!(arb.active_disputes, 1);
+    assert_eq!(d.status, DisputeStatus::PendingIntegrator);
 }

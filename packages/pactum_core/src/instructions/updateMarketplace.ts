@@ -99,7 +99,6 @@ export type UpdateMarketplaceInstructionData = {
   name: Option<string>;
   minJudgeStake: Option<bigint>;
   maxJudgeStake: Option<bigint>;
-  minArbiterStake: Option<bigint>;
   minJuryFee: Option<bigint>;
   providerCancellationPenaltyPct: Option<number>;
   integratorPolicy: Option<IntegratorPolicy>;
@@ -114,7 +113,6 @@ export type UpdateMarketplaceInstructionDataArgs = {
   name: OptionOrNullable<string>;
   minJudgeStake: OptionOrNullable<number | bigint>;
   maxJudgeStake: OptionOrNullable<number | bigint>;
-  minArbiterStake: OptionOrNullable<number | bigint>;
   minJuryFee: OptionOrNullable<number | bigint>;
   providerCancellationPenaltyPct: OptionOrNullable<number>;
   integratorPolicy: OptionOrNullable<IntegratorPolicyArgs>;
@@ -137,7 +135,6 @@ export function getUpdateMarketplaceInstructionDataEncoder(): Encoder<UpdateMark
       ],
       ["minJudgeStake", getOptionEncoder(getU64Encoder())],
       ["maxJudgeStake", getOptionEncoder(getU64Encoder())],
-      ["minArbiterStake", getOptionEncoder(getU64Encoder())],
       ["minJuryFee", getOptionEncoder(getU64Encoder())],
       ["providerCancellationPenaltyPct", getOptionEncoder(getU8Encoder())],
       ["integratorPolicy", getOptionEncoder(getIntegratorPolicyEncoder())],
@@ -163,7 +160,6 @@ export function getUpdateMarketplaceInstructionDataDecoder(): Decoder<UpdateMark
     ],
     ["minJudgeStake", getOptionDecoder(getU64Decoder())],
     ["maxJudgeStake", getOptionDecoder(getU64Decoder())],
-    ["minArbiterStake", getOptionDecoder(getU64Decoder())],
     ["minJuryFee", getOptionDecoder(getU64Decoder())],
     ["providerCancellationPenaltyPct", getOptionDecoder(getU8Decoder())],
     ["integratorPolicy", getOptionDecoder(getIntegratorPolicyDecoder())],
@@ -194,7 +190,6 @@ export type UpdateMarketplaceInput<
   name: UpdateMarketplaceInstructionDataArgs["name"];
   minJudgeStake: UpdateMarketplaceInstructionDataArgs["minJudgeStake"];
   maxJudgeStake: UpdateMarketplaceInstructionDataArgs["maxJudgeStake"];
-  minArbiterStake: UpdateMarketplaceInstructionDataArgs["minArbiterStake"];
   minJuryFee: UpdateMarketplaceInstructionDataArgs["minJuryFee"];
   providerCancellationPenaltyPct: UpdateMarketplaceInstructionDataArgs["providerCancellationPenaltyPct"];
   integratorPolicy: UpdateMarketplaceInstructionDataArgs["integratorPolicy"];

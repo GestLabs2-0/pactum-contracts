@@ -60,7 +60,6 @@ export type DisputeConfig = {
   p2pWindowSecs: bigint;
   voteWindowSecs: bigint;
   revealWindowSecs: bigint;
-  arbiterSlaSlashBps: number;
   noFaultFeeBps: number;
   isInitialized: boolean;
   bump: number;
@@ -72,7 +71,6 @@ export type DisputeConfigArgs = {
   p2pWindowSecs: number | bigint;
   voteWindowSecs: number | bigint;
   revealWindowSecs: number | bigint;
-  arbiterSlaSlashBps: number;
   noFaultFeeBps: number;
   isInitialized: boolean;
   bump: number;
@@ -88,7 +86,6 @@ export function getDisputeConfigEncoder(): FixedSizeEncoder<DisputeConfigArgs> {
       ["p2pWindowSecs", getI64Encoder()],
       ["voteWindowSecs", getI64Encoder()],
       ["revealWindowSecs", getI64Encoder()],
-      ["arbiterSlaSlashBps", getU16Encoder()],
       ["noFaultFeeBps", getU16Encoder()],
       ["isInitialized", getBooleanEncoder()],
       ["bump", getU8Encoder()],
@@ -106,7 +103,6 @@ export function getDisputeConfigDecoder(): FixedSizeDecoder<DisputeConfig> {
     ["p2pWindowSecs", getI64Decoder()],
     ["voteWindowSecs", getI64Decoder()],
     ["revealWindowSecs", getI64Decoder()],
-    ["arbiterSlaSlashBps", getU16Decoder()],
     ["noFaultFeeBps", getU16Decoder()],
     ["isInitialized", getBooleanDecoder()],
     ["bump", getU8Decoder()],
@@ -179,5 +175,5 @@ export async function fetchAllMaybeDisputeConfig(
 }
 
 export function getDisputeConfigSize(): number {
-  return 102;
+  return 100;
 }

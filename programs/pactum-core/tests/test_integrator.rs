@@ -46,7 +46,6 @@ fn create_market_with_policy(
                 judge_identity: pactum_core::state::RoleIdentityConfig::none(),
                 min_judge_stake: 100,
                 max_judge_stake: 1000,
-                min_arbiter_stake: 500,
                 min_jury_fee: 2_000_000,
                 provider_cancellation_penalty_pct: 10,
             },
