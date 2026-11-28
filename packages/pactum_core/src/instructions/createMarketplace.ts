@@ -39,7 +39,6 @@ import {
   type Codec,
   type Decoder,
   type Encoder,
-  type HasAddress,
   type Instruction,
   type InstructionWithAccounts,
   type InstructionWithData,
@@ -47,17 +46,14 @@ import {
   type OptionOrNullable,
   type ReadonlyAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
   type WritableSignerAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
   getNonNullResolvedInstructionInput,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { findMarketplacePda } from "../pdas";
 import { PACTUM_CORE_PROGRAM_ADDRESS } from "../programs";
@@ -128,7 +124,6 @@ export type CreateMarketplaceInstructionData = {
   judgeIdentity: RoleIdentityConfig;
   minJudgeStake: bigint;
   maxJudgeStake: bigint;
-  minArbiterStake: bigint;
   minJuryFee: bigint;
   providerCancellationPenaltyPct: number;
 };
@@ -136,17 +131,16 @@ export type CreateMarketplaceInstructionData = {
 export type CreateMarketplaceInstructionDataArgs = {
   marketId: number | bigint;
   name: string;
-  committee: Address | HasAddress;
+  committee: Address;
   disputeMode: DisputeModeArgs;
   storageBackend: StorageBackendArgs;
   integratorPolicy: IntegratorPolicyArgs;
-  kybCredential: OptionOrNullable<Address | HasAddress>;
+  kybCredential: OptionOrNullable<Address>;
   clientRequiresKyc: boolean;
   providerIdentity: RoleIdentityConfigArgs;
   judgeIdentity: RoleIdentityConfigArgs;
   minJudgeStake: number | bigint;
   maxJudgeStake: number | bigint;
-  minArbiterStake: number | bigint;
   minJuryFee: number | bigint;
   providerCancellationPenaltyPct: number;
 };
@@ -167,7 +161,6 @@ export function getCreateMarketplaceInstructionDataEncoder(): Encoder<CreateMark
       ["judgeIdentity", getRoleIdentityConfigEncoder()],
       ["minJudgeStake", getU64Encoder()],
       ["maxJudgeStake", getU64Encoder()],
-      ["minArbiterStake", getU64Encoder()],
       ["minJuryFee", getU64Encoder()],
       ["providerCancellationPenaltyPct", getU8Encoder()],
     ]),
@@ -190,7 +183,6 @@ export function getCreateMarketplaceInstructionDataDecoder(): Decoder<CreateMark
     ["judgeIdentity", getRoleIdentityConfigDecoder()],
     ["minJudgeStake", getU64Decoder()],
     ["maxJudgeStake", getU64Decoder()],
-    ["minArbiterStake", getU64Decoder()],
     ["minJuryFee", getU64Decoder()],
     ["providerCancellationPenaltyPct", getU8Decoder()],
   ]);
@@ -207,14 +199,13 @@ export function getCreateMarketplaceInstructionDataCodec(): Codec<
 }
 
 export type CreateMarketplaceAsyncInput<
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountPayer extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountMarketplace extends string = string,
+  TAccountPayer extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  marketplace?: TAccountMarketplace;
-  payer: TAccountPayer;
-  systemProgram?: TAccountSystemProgram;
+  marketplace?: Address<TAccountMarketplace>;
+  payer: TransactionSigner<TAccountPayer>;
+  systemProgram?: Address<TAccountSystemProgram>;
   marketId: CreateMarketplaceInstructionDataArgs["marketId"];
   name: CreateMarketplaceInstructionDataArgs["name"];
   committee: CreateMarketplaceInstructionDataArgs["committee"];
@@ -227,15 +218,14 @@ export type CreateMarketplaceAsyncInput<
   judgeIdentity: CreateMarketplaceInstructionDataArgs["judgeIdentity"];
   minJudgeStake: CreateMarketplaceInstructionDataArgs["minJudgeStake"];
   maxJudgeStake: CreateMarketplaceInstructionDataArgs["maxJudgeStake"];
-  minArbiterStake: CreateMarketplaceInstructionDataArgs["minArbiterStake"];
   minJuryFee: CreateMarketplaceInstructionDataArgs["minJuryFee"];
   providerCancellationPenaltyPct: CreateMarketplaceInstructionDataArgs["providerCancellationPenaltyPct"];
 };
 
 export async function getCreateMarketplaceInstructionAsync<
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountPayer extends InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountMarketplace extends string,
+  TAccountPayer extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: CreateMarketplaceAsyncInput<
@@ -243,50 +233,23 @@ export async function getCreateMarketplaceInstructionAsync<
     TAccountPayer,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   CreateMarketplaceInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPayer,
-      InstructionAccountInputAddress<TAccountPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountMarketplace,
+    TAccountPayer,
+    TAccountSystemProgram
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    payer: { value: input.payer ?? null, isSigner: true, isWritable: true },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    marketplace: { value: input.marketplace ?? null, isWritable: true },
+    payer: { value: input.payer ?? null, isWritable: true },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -298,18 +261,16 @@ export async function getCreateMarketplaceInstructionAsync<
 
   // Resolve default values.
   if (!accounts.marketplace.value) {
-    accounts.marketplace.value = await findMarketplacePda(
-      {
-        marketId: getNonNullResolvedInstructionInput("marketId", args.marketId),
-      },
-      { programAddress },
-    );
+    accounts.marketplace.value = await findMarketplacePda({
+      marketId: getNonNullResolvedInstructionInput("marketId", args.marketId),
+    });
   }
   if (!accounts.systemProgram.value) {
     accounts.systemProgram.value =
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("marketplace", accounts.marketplace),
@@ -322,30 +283,20 @@ export async function getCreateMarketplaceInstructionAsync<
     programAddress,
   } as CreateMarketplaceInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPayer,
-      InstructionAccountInputAddress<TAccountPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountMarketplace,
+    TAccountPayer,
+    TAccountSystemProgram
   >);
 }
 
 export type CreateMarketplaceInput<
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountPayer extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountMarketplace extends string = string,
+  TAccountPayer extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  marketplace: TAccountMarketplace;
-  payer: TAccountPayer;
-  systemProgram?: TAccountSystemProgram;
+  marketplace: Address<TAccountMarketplace>;
+  payer: TransactionSigner<TAccountPayer>;
+  systemProgram?: Address<TAccountSystemProgram>;
   marketId: CreateMarketplaceInstructionDataArgs["marketId"];
   name: CreateMarketplaceInstructionDataArgs["name"];
   committee: CreateMarketplaceInstructionDataArgs["committee"];
@@ -358,15 +309,14 @@ export type CreateMarketplaceInput<
   judgeIdentity: CreateMarketplaceInstructionDataArgs["judgeIdentity"];
   minJudgeStake: CreateMarketplaceInstructionDataArgs["minJudgeStake"];
   maxJudgeStake: CreateMarketplaceInstructionDataArgs["maxJudgeStake"];
-  minArbiterStake: CreateMarketplaceInstructionDataArgs["minArbiterStake"];
   minJuryFee: CreateMarketplaceInstructionDataArgs["minJuryFee"];
   providerCancellationPenaltyPct: CreateMarketplaceInstructionDataArgs["providerCancellationPenaltyPct"];
 };
 
 export function getCreateMarketplaceInstruction<
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountPayer extends InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountMarketplace extends string,
+  TAccountPayer extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: CreateMarketplaceInput<
@@ -374,48 +324,21 @@ export function getCreateMarketplaceInstruction<
     TAccountPayer,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): CreateMarketplaceInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountMarketplace,
-    InstructionAccountInputAddress<TAccountMarketplace>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountPayer,
-    InstructionAccountInputAddress<TAccountPayer>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSystemProgram,
-    InstructionAccountInputAddress<TAccountSystemProgram>
-  >
+  TAccountMarketplace,
+  TAccountPayer,
+  TAccountSystemProgram
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    payer: { value: input.payer ?? null, isSigner: true, isWritable: true },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    marketplace: { value: input.marketplace ?? null, isWritable: true },
+    payer: { value: input.payer ?? null, isWritable: true },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -431,6 +354,7 @@ export function getCreateMarketplaceInstruction<
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("marketplace", accounts.marketplace),
@@ -443,18 +367,9 @@ export function getCreateMarketplaceInstruction<
     programAddress,
   } as CreateMarketplaceInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPayer,
-      InstructionAccountInputAddress<TAccountPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountMarketplace,
+    TAccountPayer,
+    TAccountSystemProgram
   >);
 }
 

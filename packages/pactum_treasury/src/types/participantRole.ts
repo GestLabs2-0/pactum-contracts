@@ -19,7 +19,6 @@ export enum ParticipantRole {
   Client,
   Provider,
   Judge,
-  Arbiter,
   Integrator,
 }
 

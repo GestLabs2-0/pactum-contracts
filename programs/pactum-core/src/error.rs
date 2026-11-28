@@ -42,12 +42,6 @@ pub enum PactumCoreError {
     #[msg("Offer count overflow")]
     OfferCountOverflow,
 
-    #[msg("Invalid arbiter parameters")]
-    InvalidArbiterParams,
-
-    #[msg("Arbiter profile is not active")]
-    ArbiterInactive,
-
     #[msg("Invalid review score: must be between 1 and 5")]
     InvalidScore,
 

@@ -28,15 +28,12 @@ import {
   type InstructionWithData,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { PACTUM_ESCROW_PROGRAM_ADDRESS } from "../programs";
 
@@ -99,58 +96,40 @@ export function getReservationStartsInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type ReservationStartsInput<
-  TAccountCaller extends InstructionSignerInput = InstructionSignerInput,
-  TAccountReservation extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCaller extends string = string,
+  TAccountReservation extends string = string,
 > = {
-  caller: TAccountCaller;
-  reservation: TAccountReservation;
+  caller: TransactionSigner<TAccountCaller>;
+  reservation: Address<TAccountReservation>;
 };
 
 export function getReservationStartsInstruction<
-  TAccountCaller extends InstructionSignerInput,
-  TAccountReservation extends InstructionAccountInput,
+  TAccountCaller extends string,
+  TAccountReservation extends string,
   TProgramAddress extends Address = typeof PACTUM_ESCROW_PROGRAM_ADDRESS,
 >(
   input: ReservationStartsInput<TAccountCaller, TAccountReservation>,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): ReservationStartsInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountCaller,
-    InstructionAccountInputAddress<TAccountCaller>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountReservation,
-    InstructionAccountInputAddress<TAccountReservation>
-  >
+  TAccountCaller,
+  TAccountReservation
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    caller: { value: input.caller ?? null, isSigner: true, isWritable: false },
-    reservation: {
-      value: input.reservation ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    caller: { value: input.caller ?? null, isWritable: false },
+    reservation: { value: input.reservation ?? null, isWritable: true },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
     ResolvedInstructionAccount
   >;
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("caller", accounts.caller),
@@ -160,14 +139,8 @@ export function getReservationStartsInstruction<
     programAddress,
   } as ReservationStartsInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountCaller,
-      InstructionAccountInputAddress<TAccountCaller>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountReservation,
-      InstructionAccountInputAddress<TAccountReservation>
-    >
+    TAccountCaller,
+    TAccountReservation
   >);
 }
 

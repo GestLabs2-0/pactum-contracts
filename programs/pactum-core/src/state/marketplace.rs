@@ -2,7 +2,7 @@ use anchor_lang::prelude::*;
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Debug, PartialEq, Eq, InitSpace)]
 pub enum DisputeMode {
-    ArbiterOnly,
+    IntegratorOnly,
     DecentralizedJury,
     Hybrid,
 }
@@ -88,8 +88,6 @@ pub struct Marketplace {
     pub min_judge_stake: u64,
     /// Max judge stake has the purpose to avoid 51% attacks
     pub max_judge_stake: u64,
-    /// Min stake per arbiter
-    pub min_arbiter_stake: u64,
     /// Min jury fee to stablish for an agreement which requires a jury
     pub min_jury_fee: u64,
     /// Percentage (0..=100) of provider bond slashed on late provider cancellation

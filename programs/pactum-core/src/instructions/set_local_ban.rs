@@ -88,7 +88,6 @@ pub fn handler_set_local_ban(
                 .ok_or(PactumCoreError::MissingRoleAccount)?;
             integrator.is_banned = banned;
         }
-        ParticipantRole::Arbiter => return err!(PactumCoreError::InvalidRole),
     }
 
     emit!(LocalBanUpdated {

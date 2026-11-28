@@ -102,7 +102,6 @@ fn client_cancel_reservation_cross_year_outside_window_refunds_100_pct() {
             params: CreateReservationParams {
                 check_in,
                 check_out,
-                arbiter: None,
             },
         }
         .data(),

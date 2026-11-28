@@ -19,7 +19,6 @@ fn default_update_params() -> UpdateMarketplaceParams {
         name: None,
         min_judge_stake: None,
         max_judge_stake: None,
-        min_arbiter_stake: None,
         min_jury_fee: None,
         provider_cancellation_penalty_pct: None,
         integrator_policy: None,

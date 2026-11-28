@@ -101,7 +101,6 @@ fn provider_cancel_reservation_cross_year_outside_window_returns_full_bonds() {
             params: CreateReservationParams {
                 check_in,
                 check_out,
-                arbiter: None,
             },
         }
         .data(),

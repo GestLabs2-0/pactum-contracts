@@ -12,7 +12,6 @@ export type CLIArgs = {
 	p2pWindowSecs?: number;
 	voteWindowSecs?: number;
 	revealWindowSecs?: number;
-	arbiterSlaSlashBps?: number;
 	noFaultFeeBps?: number;
 };
 
@@ -36,7 +35,6 @@ export function parseArgs(): CLIArgs {
 	const p2pWindowSecs = getArg("--p2p-window-secs");
 	const voteWindowSecs = getArg("--vote-window-secs");
 	const revealWindowSecs = getArg("--reveal-window-secs");
-	const arbiterSlaSlashBps = getArg("--arbiter-sla-slash-bps");
 	const noFaultFeeBps = getArg("--no-fault-fee-bps");
 
 	return {
@@ -56,9 +54,6 @@ export function parseArgs(): CLIArgs {
 		voteWindowSecs: voteWindowSecs ? parseInt(voteWindowSecs, 10) : undefined,
 		revealWindowSecs: revealWindowSecs
 			? parseInt(revealWindowSecs, 10)
-			: undefined,
-		arbiterSlaSlashBps: arbiterSlaSlashBps
-			? parseInt(arbiterSlaSlashBps, 10)
 			: undefined,
 		noFaultFeeBps: noFaultFeeBps ? parseInt(noFaultFeeBps, 10) : undefined,
 	};

@@ -29,15 +29,12 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { PACTUM_CORE_PROGRAM_ADDRESS } from "../programs";
 
@@ -105,22 +102,22 @@ export function getCloseOfferInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type CloseOfferInput<
-  TAccountOffer extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountRentPayer extends InstructionAccountInput = InstructionAccountInput,
+  TAccountOffer extends string = string,
+  TAccountProvider extends string = string,
+  TAccountAuthority extends string = string,
+  TAccountRentPayer extends string = string,
 > = {
-  offer: TAccountOffer;
-  provider: TAccountProvider;
-  authority: TAccountAuthority;
-  rentPayer: TAccountRentPayer;
+  offer: Address<TAccountOffer>;
+  provider: Address<TAccountProvider>;
+  authority: TransactionSigner<TAccountAuthority>;
+  rentPayer: Address<TAccountRentPayer>;
 };
 
 export function getCloseOfferInstruction<
-  TAccountOffer extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountRentPayer extends InstructionAccountInput,
+  TAccountOffer extends string,
+  TAccountProvider extends string,
+  TAccountAuthority extends string,
+  TAccountRentPayer extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: CloseOfferInput<
@@ -129,63 +126,30 @@ export function getCloseOfferInstruction<
     TAccountAuthority,
     TAccountRentPayer
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): CloseOfferInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountOffer,
-    InstructionAccountInputAddress<TAccountOffer>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountProvider,
-    InstructionAccountInputAddress<TAccountProvider>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountAuthority,
-    InstructionAccountInputAddress<TAccountAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountRentPayer,
-    InstructionAccountInputAddress<TAccountRentPayer>
-  >
+  TAccountOffer,
+  TAccountProvider,
+  TAccountAuthority,
+  TAccountRentPayer
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    offer: { value: input.offer ?? null, isSigner: false, isWritable: true },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
-    rentPayer: {
-      value: input.rentPayer ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    offer: { value: input.offer ?? null, isWritable: true },
+    provider: { value: input.provider ?? null, isWritable: false },
+    authority: { value: input.authority ?? null, isWritable: false },
+    rentPayer: { value: input.rentPayer ?? null, isWritable: true },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
     ResolvedInstructionAccount
   >;
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("offer", accounts.offer),
@@ -197,22 +161,10 @@ export function getCloseOfferInstruction<
     programAddress,
   } as CloseOfferInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountOffer,
-      InstructionAccountInputAddress<TAccountOffer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRentPayer,
-      InstructionAccountInputAddress<TAccountRentPayer>
-    >
+    TAccountOffer,
+    TAccountProvider,
+    TAccountAuthority,
+    TAccountRentPayer
   >);
 }
 

@@ -174,7 +174,6 @@ pub fn handler_create_reservation_cross_year(
         &ctx.accounts.token_program,
         params.check_in,
         params.check_out,
-        params.arbiter,
         ctx.bumps.escrow_vault,
         ctx.bumps.reservation,
     )

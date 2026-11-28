@@ -86,7 +86,6 @@ fn provider_accept_reservation_deposits_bond_within_24h_and_rejects_expired() {
             params: CreateReservationParams {
                 check_in,
                 check_out,
-                arbiter: None,
             },
         }
         .data(),

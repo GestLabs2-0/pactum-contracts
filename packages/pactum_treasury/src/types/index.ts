@@ -6,7 +6,6 @@
  * @see https://github.com/codama-idl/codama
  */
 
-export * from "./arbiterProfile";
 export * from "./disputeMode";
 export * from "./globalConfig";
 export * from "./identityPolicy";

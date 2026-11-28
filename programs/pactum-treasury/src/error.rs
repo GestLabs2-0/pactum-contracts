@@ -23,9 +23,6 @@ pub enum PactumTreasuryError {
     #[msg("Judge is locally banned in this marketplace")]
     JudgeBanned,
 
-    #[msg("Arbiter profile is not active")]
-    ArbiterInactive,
-
     #[msg("Resulting stake is below the marketplace minimum")]
     StakeBelowMinimum,
 

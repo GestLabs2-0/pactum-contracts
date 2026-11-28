@@ -90,7 +90,6 @@ fn release_reservation_funds_settles_after_24h_and_rejects_early() {
             params: CreateReservationParams {
                 check_in,
                 check_out,
-                arbiter: None,
             },
         }
         .data(),

@@ -7,8 +7,8 @@ use {
         InstructionData, ToAccountMetas,
     },
     common::{
-        deserialize_account, dispute_pda, seed_agreement_with_vault, seed_client, seed_marketplace,
-        seed_offer, seed_provider, send_ix, setup_svm,
+        deserialize_account, dispute_pda, seed_agreement_with_vault, seed_client, seed_integrator,
+        seed_marketplace, seed_offer, seed_provider, send_ix, setup_svm,
     },
     pactum_core::state::{DisputeMode as MarketDisputeMode, DisputeParty},
     pactum_disputes::{
@@ -21,18 +21,17 @@ use {
 };
 
 #[test]
-fn open_dispute_freezes_agreement_and_routes_hybrid_mode() {
+fn open_dispute_freezes_agreement_and_routes_hybrid_to_jury_first() {
     let mut env = setup_svm(true);
     let client_kp = Keypair::new();
     let provider_kp = Keypair::new();
+    let integrator_kp = Keypair::new();
     env.svm.airdrop(&client_kp.pubkey(), 1_000_000_000).unwrap();
-    env.svm
-        .airdrop(&provider_kp.pubkey(), 1_000_000_000)
-        .unwrap();
 
     let market = seed_marketplace(&mut env.svm, 1, MarketDisputeMode::Hybrid);
     let client = seed_client(&mut env.svm, &market, &client_kp.pubkey());
     let provider = seed_provider(&mut env.svm, &market, &provider_kp.pubkey());
+    let integrator = seed_integrator(&mut env.svm, &market, &integrator_kp.pubkey(), true);
     let offer = seed_offer(&mut env.svm, &provider, 1);
     let (agreement, _) = seed_agreement_with_vault(
         &mut env.svm,
@@ -40,8 +39,7 @@ fn open_dispute_freezes_agreement_and_routes_hybrid_mode() {
         &offer,
         &client,
         &provider,
-        None,
-        None,
+        Some(integrator),
         1,
         10_000_000,
         1_000_000,
@@ -89,13 +87,13 @@ fn open_dispute_freezes_agreement_and_routes_hybrid_mode() {
 }
 
 #[test]
-fn open_dispute_rejects_arbiter_only_without_arbiter() {
+fn open_dispute_rejects_integrator_only_without_integrator() {
     let mut env = setup_svm(true);
     let client_kp = Keypair::new();
     let provider_kp = Keypair::new();
     env.svm.airdrop(&client_kp.pubkey(), 1_000_000_000).unwrap();
 
-    let market = seed_marketplace(&mut env.svm, 2, MarketDisputeMode::ArbiterOnly);
+    let market = seed_marketplace(&mut env.svm, 2, MarketDisputeMode::IntegratorOnly);
     let client = seed_client(&mut env.svm, &market, &client_kp.pubkey());
     let provider = seed_provider(&mut env.svm, &market, &provider_kp.pubkey());
     let offer = seed_offer(&mut env.svm, &provider, 1);
@@ -106,11 +104,10 @@ fn open_dispute_rejects_arbiter_only_without_arbiter() {
         &client,
         &provider,
         None,
-        None,
         1,
         10_000_000,
         1_000_000,
-        2_000_000,
+        0,
         &client_kp.pubkey(),
     );
 

@@ -10,8 +10,6 @@ import {
   combineCodec,
   fixDecoderSize,
   fixEncoderSize,
-  getAddressDecoder,
-  getAddressEncoder,
   getBytesDecoder,
   getBytesEncoder,
   getI64Decoder,
@@ -31,7 +29,6 @@ import {
   type Codec,
   type Decoder,
   type Encoder,
-  type HasAddress,
   type Instruction,
   type InstructionWithAccounts,
   type InstructionWithData,
@@ -40,17 +37,14 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
   type WritableSignerAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
   getAddressFromResolvedInstructionAccount,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { findProviderPda } from "../pdas";
 import { PACTUM_CORE_PROGRAM_ADDRESS } from "../programs";
@@ -120,7 +114,6 @@ export type CreateOfferInstructionData = {
   approvalWindowSecs: bigint;
   bond: bigint;
   juryFee: bigint;
-  defaultArbiter: Option<Address>;
   cancellationPolicy: Option<CancellationPolicy>;
   contentRef: ReadonlyUint8Array;
 };
@@ -131,7 +124,6 @@ export type CreateOfferInstructionDataArgs = {
   approvalWindowSecs: number | bigint;
   bond: number | bigint;
   juryFee: number | bigint;
-  defaultArbiter: OptionOrNullable<Address | HasAddress>;
   cancellationPolicy: OptionOrNullable<CancellationPolicyArgs>;
   contentRef: ReadonlyUint8Array;
 };
@@ -145,7 +137,6 @@ export function getCreateOfferInstructionDataEncoder(): Encoder<CreateOfferInstr
       ["approvalWindowSecs", getI64Encoder()],
       ["bond", getU64Encoder()],
       ["juryFee", getU64Encoder()],
-      ["defaultArbiter", getOptionEncoder(getAddressEncoder())],
       ["cancellationPolicy", getOptionEncoder(getCancellationPolicyEncoder())],
       ["contentRef", fixEncoderSize(getBytesEncoder(), 32)],
     ]),
@@ -161,7 +152,6 @@ export function getCreateOfferInstructionDataDecoder(): Decoder<CreateOfferInstr
     ["approvalWindowSecs", getI64Decoder()],
     ["bond", getU64Decoder()],
     ["juryFee", getU64Decoder()],
-    ["defaultArbiter", getOptionDecoder(getAddressDecoder())],
     ["cancellationPolicy", getOptionDecoder(getCancellationPolicyDecoder())],
     ["contentRef", fixDecoderSize(getBytesDecoder(), 32)],
   ]);
@@ -178,37 +168,35 @@ export function getCreateOfferInstructionDataCodec(): Codec<
 }
 
 export type CreateOfferAsyncInput<
-  TAccountOffer extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountPayer extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountOffer extends string = string,
+  TAccountProvider extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountAuthority extends string = string,
+  TAccountPayer extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  offer: TAccountOffer;
-  provider?: TAccountProvider;
-  marketplace: TAccountMarketplace;
-  authority: TAccountAuthority;
-  payer: TAccountPayer;
-  systemProgram?: TAccountSystemProgram;
+  offer: Address<TAccountOffer>;
+  provider?: Address<TAccountProvider>;
+  marketplace: Address<TAccountMarketplace>;
+  authority: TransactionSigner<TAccountAuthority>;
+  payer: TransactionSigner<TAccountPayer>;
+  systemProgram?: Address<TAccountSystemProgram>;
   basePrice: CreateOfferInstructionDataArgs["basePrice"];
   pricingType: CreateOfferInstructionDataArgs["pricingType"];
   approvalWindowSecs: CreateOfferInstructionDataArgs["approvalWindowSecs"];
   bond: CreateOfferInstructionDataArgs["bond"];
   juryFee: CreateOfferInstructionDataArgs["juryFee"];
-  defaultArbiter: CreateOfferInstructionDataArgs["defaultArbiter"];
   cancellationPolicy: CreateOfferInstructionDataArgs["cancellationPolicy"];
   contentRef: CreateOfferInstructionDataArgs["contentRef"];
 };
 
 export async function getCreateOfferInstructionAsync<
-  TAccountOffer extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountPayer extends InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountOffer extends string,
+  TAccountProvider extends string,
+  TAccountMarketplace extends string,
+  TAccountAuthority extends string,
+  TAccountPayer extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: CreateOfferAsyncInput<
@@ -219,73 +207,29 @@ export async function getCreateOfferInstructionAsync<
     TAccountPayer,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   CreateOfferInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountOffer,
-      InstructionAccountInputAddress<TAccountOffer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPayer,
-      InstructionAccountInputAddress<TAccountPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountOffer,
+    TAccountProvider,
+    TAccountMarketplace,
+    TAccountAuthority,
+    TAccountPayer,
+    TAccountSystemProgram
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    offer: { value: input.offer ?? null, isSigner: false, isWritable: true },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
-    payer: { value: input.payer ?? null, isSigner: true, isWritable: true },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    offer: { value: input.offer ?? null, isWritable: true },
+    provider: { value: input.provider ?? null, isWritable: true },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    authority: { value: input.authority ?? null, isWritable: false },
+    payer: { value: input.payer ?? null, isWritable: true },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -297,25 +241,23 @@ export async function getCreateOfferInstructionAsync<
 
   // Resolve default values.
   if (!accounts.provider.value) {
-    accounts.provider.value = await findProviderPda(
-      {
-        marketplace: getAddressFromResolvedInstructionAccount(
-          "marketplace",
-          accounts.marketplace.value,
-        ),
-        authority: getAddressFromResolvedInstructionAccount(
-          "authority",
-          accounts.authority.value,
-        ),
-      },
-      { programAddress },
-    );
+    accounts.provider.value = await findProviderPda({
+      marketplace: getAddressFromResolvedInstructionAccount(
+        "marketplace",
+        accounts.marketplace.value,
+      ),
+      authority: getAddressFromResolvedInstructionAccount(
+        "authority",
+        accounts.authority.value,
+      ),
+    });
   }
   if (!accounts.systemProgram.value) {
     accounts.systemProgram.value =
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("offer", accounts.offer),
@@ -331,65 +273,45 @@ export async function getCreateOfferInstructionAsync<
     programAddress,
   } as CreateOfferInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountOffer,
-      InstructionAccountInputAddress<TAccountOffer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPayer,
-      InstructionAccountInputAddress<TAccountPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountOffer,
+    TAccountProvider,
+    TAccountMarketplace,
+    TAccountAuthority,
+    TAccountPayer,
+    TAccountSystemProgram
   >);
 }
 
 export type CreateOfferInput<
-  TAccountOffer extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountPayer extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountOffer extends string = string,
+  TAccountProvider extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountAuthority extends string = string,
+  TAccountPayer extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  offer: TAccountOffer;
-  provider: TAccountProvider;
-  marketplace: TAccountMarketplace;
-  authority: TAccountAuthority;
-  payer: TAccountPayer;
-  systemProgram?: TAccountSystemProgram;
+  offer: Address<TAccountOffer>;
+  provider: Address<TAccountProvider>;
+  marketplace: Address<TAccountMarketplace>;
+  authority: TransactionSigner<TAccountAuthority>;
+  payer: TransactionSigner<TAccountPayer>;
+  systemProgram?: Address<TAccountSystemProgram>;
   basePrice: CreateOfferInstructionDataArgs["basePrice"];
   pricingType: CreateOfferInstructionDataArgs["pricingType"];
   approvalWindowSecs: CreateOfferInstructionDataArgs["approvalWindowSecs"];
   bond: CreateOfferInstructionDataArgs["bond"];
   juryFee: CreateOfferInstructionDataArgs["juryFee"];
-  defaultArbiter: CreateOfferInstructionDataArgs["defaultArbiter"];
   cancellationPolicy: CreateOfferInstructionDataArgs["cancellationPolicy"];
   contentRef: CreateOfferInstructionDataArgs["contentRef"];
 };
 
 export function getCreateOfferInstruction<
-  TAccountOffer extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountPayer extends InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountOffer extends string,
+  TAccountProvider extends string,
+  TAccountMarketplace extends string,
+  TAccountAuthority extends string,
+  TAccountPayer extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: CreateOfferInput<
@@ -400,71 +322,27 @@ export function getCreateOfferInstruction<
     TAccountPayer,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): CreateOfferInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountOffer,
-    InstructionAccountInputAddress<TAccountOffer>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountProvider,
-    InstructionAccountInputAddress<TAccountProvider>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountMarketplace,
-    InstructionAccountInputAddress<TAccountMarketplace>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountAuthority,
-    InstructionAccountInputAddress<TAccountAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountPayer,
-    InstructionAccountInputAddress<TAccountPayer>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSystemProgram,
-    InstructionAccountInputAddress<TAccountSystemProgram>
-  >
+  TAccountOffer,
+  TAccountProvider,
+  TAccountMarketplace,
+  TAccountAuthority,
+  TAccountPayer,
+  TAccountSystemProgram
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    offer: { value: input.offer ?? null, isSigner: false, isWritable: true },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
-    payer: { value: input.payer ?? null, isSigner: true, isWritable: true },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    offer: { value: input.offer ?? null, isWritable: true },
+    provider: { value: input.provider ?? null, isWritable: true },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    authority: { value: input.authority ?? null, isWritable: false },
+    payer: { value: input.payer ?? null, isWritable: true },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -480,6 +358,7 @@ export function getCreateOfferInstruction<
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("offer", accounts.offer),
@@ -495,30 +374,12 @@ export function getCreateOfferInstruction<
     programAddress,
   } as CreateOfferInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountOffer,
-      InstructionAccountInputAddress<TAccountOffer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPayer,
-      InstructionAccountInputAddress<TAccountPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountOffer,
+    TAccountProvider,
+    TAccountMarketplace,
+    TAccountAuthority,
+    TAccountPayer,
+    TAccountSystemProgram
   >);
 }
 

@@ -12,7 +12,6 @@ pub struct UpdateMarketplaceParams {
     pub name: Option<String>,
     pub min_judge_stake: Option<u64>,
     pub max_judge_stake: Option<u64>,
-    pub min_arbiter_stake: Option<u64>,
     pub min_jury_fee: Option<u64>,
     pub provider_cancellation_penalty_pct: Option<u8>,
     pub integrator_policy: Option<IntegratorPolicy>,
@@ -61,9 +60,6 @@ pub fn handler_update_marketplace(
             marketplace.min_judge_stake <= marketplace.max_judge_stake,
             PactumCoreError::InvalidMarketplaceConfig
         );
-    }
-    if let Some(min_arbiter_stake) = params.min_arbiter_stake {
-        marketplace.min_arbiter_stake = min_arbiter_stake;
     }
     if let Some(min_jury_fee) = params.min_jury_fee {
         marketplace.min_jury_fee = min_jury_fee;

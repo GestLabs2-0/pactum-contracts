@@ -30,15 +30,12 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { findEscrowConfigPda } from "../pdas";
 import { PACTUM_ESCROW_PROGRAM_ADDRESS } from "../programs";
@@ -117,27 +114,25 @@ export function getCpiFreezeAgreementInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type CpiFreezeAgreementAsyncInput<
-  TAccountEscrowConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountAgreement extends InstructionAccountInput = InstructionAccountInput,
-  TAccountReservation extends InstructionAccountInput = InstructionAccountInput,
+  TAccountEscrowConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountCpiAuthority extends string = string,
+  TAccountAgreement extends string = string,
+  TAccountReservation extends string = string,
 > = {
-  escrowConfig?: TAccountEscrowConfig;
-  globalConfig?: TAccountGlobalConfig;
-  cpiAuthority: TAccountCpiAuthority;
-  agreement?: TAccountAgreement;
-  reservation?: TAccountReservation;
+  escrowConfig?: Address<TAccountEscrowConfig>;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  cpiAuthority: TransactionSigner<TAccountCpiAuthority>;
+  agreement?: Address<TAccountAgreement>;
+  reservation?: Address<TAccountReservation>;
 };
 
 export async function getCpiFreezeAgreementInstructionAsync<
-  TAccountEscrowConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionSignerInput,
-  TAccountAgreement extends InstructionAccountInput,
-  TAccountReservation extends InstructionAccountInput,
+  TAccountEscrowConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountCpiAuthority extends string,
+  TAccountAgreement extends string,
+  TAccountReservation extends string,
   TProgramAddress extends Address = typeof PACTUM_ESCROW_PROGRAM_ADDRESS,
 >(
   input: CpiFreezeAgreementAsyncInput<
@@ -147,72 +142,28 @@ export async function getCpiFreezeAgreementInstructionAsync<
     TAccountAgreement,
     TAccountReservation
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   CpiFreezeAgreementInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowConfig,
-      InstructionAccountInputAddress<TAccountEscrowConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAgreement,
-      InstructionAccountInputAddress<TAccountAgreement>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountReservation,
-      InstructionAccountInputAddress<TAccountReservation>
-    >
+    TAccountEscrowConfig,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority,
+    TAccountAgreement,
+    TAccountReservation
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    escrowConfig: {
-      value: input.escrowConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    cpiAuthority: {
-      value: input.cpiAuthority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
-    agreement: {
-      value: input.agreement ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    reservation: {
-      value: input.reservation ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    escrowConfig: { value: input.escrowConfig ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
+    agreement: { value: input.agreement ?? null, isWritable: true },
+    reservation: { value: input.reservation ?? null, isWritable: true },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -221,7 +172,7 @@ export async function getCpiFreezeAgreementInstructionAsync<
 
   // Resolve default values.
   if (!accounts.escrowConfig.value) {
-    accounts.escrowConfig.value = await findEscrowConfigPda({ programAddress });
+    accounts.escrowConfig.value = await findEscrowConfigPda();
   }
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
@@ -237,6 +188,7 @@ export async function getCpiFreezeAgreementInstructionAsync<
     });
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("escrowConfig", accounts.escrowConfig),
@@ -249,51 +201,34 @@ export async function getCpiFreezeAgreementInstructionAsync<
     programAddress,
   } as CpiFreezeAgreementInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowConfig,
-      InstructionAccountInputAddress<TAccountEscrowConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAgreement,
-      InstructionAccountInputAddress<TAccountAgreement>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountReservation,
-      InstructionAccountInputAddress<TAccountReservation>
-    >
+    TAccountEscrowConfig,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority,
+    TAccountAgreement,
+    TAccountReservation
   >);
 }
 
 export type CpiFreezeAgreementInput<
-  TAccountEscrowConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountAgreement extends InstructionAccountInput = InstructionAccountInput,
-  TAccountReservation extends InstructionAccountInput = InstructionAccountInput,
+  TAccountEscrowConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountCpiAuthority extends string = string,
+  TAccountAgreement extends string = string,
+  TAccountReservation extends string = string,
 > = {
-  escrowConfig: TAccountEscrowConfig;
-  globalConfig: TAccountGlobalConfig;
-  cpiAuthority: TAccountCpiAuthority;
-  agreement?: TAccountAgreement;
-  reservation?: TAccountReservation;
+  escrowConfig: Address<TAccountEscrowConfig>;
+  globalConfig: Address<TAccountGlobalConfig>;
+  cpiAuthority: TransactionSigner<TAccountCpiAuthority>;
+  agreement?: Address<TAccountAgreement>;
+  reservation?: Address<TAccountReservation>;
 };
 
 export function getCpiFreezeAgreementInstruction<
-  TAccountEscrowConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionSignerInput,
-  TAccountAgreement extends InstructionAccountInput,
-  TAccountReservation extends InstructionAccountInput,
+  TAccountEscrowConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountCpiAuthority extends string,
+  TAccountAgreement extends string,
+  TAccountReservation extends string,
   TProgramAddress extends Address = typeof PACTUM_ESCROW_PROGRAM_ADDRESS,
 >(
   input: CpiFreezeAgreementInput<
@@ -303,76 +238,33 @@ export function getCpiFreezeAgreementInstruction<
     TAccountAgreement,
     TAccountReservation
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): CpiFreezeAgreementInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountEscrowConfig,
-    InstructionAccountInputAddress<TAccountEscrowConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCpiAuthority,
-    InstructionAccountInputAddress<TAccountCpiAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountAgreement,
-    InstructionAccountInputAddress<TAccountAgreement>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountReservation,
-    InstructionAccountInputAddress<TAccountReservation>
-  >
+  TAccountEscrowConfig,
+  TAccountGlobalConfig,
+  TAccountCpiAuthority,
+  TAccountAgreement,
+  TAccountReservation
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    escrowConfig: {
-      value: input.escrowConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    cpiAuthority: {
-      value: input.cpiAuthority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
-    agreement: {
-      value: input.agreement ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    reservation: {
-      value: input.reservation ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    escrowConfig: { value: input.escrowConfig ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
+    agreement: { value: input.agreement ?? null, isWritable: true },
+    reservation: { value: input.reservation ?? null, isWritable: true },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
     ResolvedInstructionAccount
   >;
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("escrowConfig", accounts.escrowConfig),
@@ -385,26 +277,11 @@ export function getCpiFreezeAgreementInstruction<
     programAddress,
   } as CpiFreezeAgreementInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowConfig,
-      InstructionAccountInputAddress<TAccountEscrowConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAgreement,
-      InstructionAccountInputAddress<TAccountAgreement>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountReservation,
-      InstructionAccountInputAddress<TAccountReservation>
-    >
+    TAccountEscrowConfig,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority,
+    TAccountAgreement,
+    TAccountReservation
   >);
 }
 

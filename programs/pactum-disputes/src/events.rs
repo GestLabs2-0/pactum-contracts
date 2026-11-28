@@ -10,7 +10,6 @@ pub struct DisputeConfigInitialized {
     pub p2p_window_secs: i64,
     pub vote_window_secs: i64,
     pub reveal_window_secs: i64,
-    pub arbiter_sla_slash_bps: u16,
     pub no_fault_fee_bps: u16,
 }
 
@@ -20,7 +19,6 @@ pub struct DisputeConfigUpdated {
     pub p2p_window_secs: i64,
     pub vote_window_secs: i64,
     pub reveal_window_secs: i64,
-    pub arbiter_sla_slash_bps: u16,
     pub no_fault_fee_bps: u16,
 }
 
@@ -54,40 +52,14 @@ pub struct DisputeEscalated {
     pub dispute: Pubkey,
     pub agreement: Pubkey,
     pub mode: DisputeMode,
-    pub sla_deadline: i64,
 }
 
 #[event]
-pub struct DisputeResolvedByArbiter {
+pub struct DisputeResolvedByIntegrator {
     pub dispute: Pubkey,
     pub agreement: Pubkey,
-    pub arbiter: Pubkey,
+    pub integrator: Pubkey,
     pub outcome: DisputeOutcome,
-    pub fee_payout: u64,
-}
-
-#[event]
-pub struct ArbiterReplacementProposed {
-    pub dispute: Pubkey,
-    pub proposed_by: DisputeParty,
-    pub new_arbiter: Pubkey,
-}
-
-#[event]
-pub struct ArbiterReplacementAccepted {
-    pub dispute: Pubkey,
-    pub old_arbiter: Pubkey,
-    pub new_arbiter: Pubkey,
-    pub slash_amount: u64,
-}
-
-#[event]
-pub struct DisputeFallbackToIntegrator {
-    pub dispute: Pubkey,
-    pub old_arbiter: Pubkey,
-    pub integrator: Option<Pubkey>,
-    pub slash_amount: u64,
-    pub fell_back_to_jury: bool,
 }
 
 #[event]
@@ -103,6 +75,12 @@ pub struct JuryTallied {
     pub round: u8,
     pub outcome: DisputeOutcome,
     pub fee_payout: u64,
+}
+
+#[event]
+pub struct JuryBoardSettled {
+    pub dispute: Pubkey,
+    pub settled_mask: u8,
 }
 
 #[event]

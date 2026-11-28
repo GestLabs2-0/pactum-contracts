@@ -20,7 +20,6 @@ import {
   type FixedSizeCodec,
   type FixedSizeDecoder,
   type FixedSizeEncoder,
-  type HasAddress,
 } from "@solana/kit";
 
 /** Seeds: `[ESCROW_CONFIG_SEED.as_bytes()]` (`["escrow_config"]`). */
@@ -31,12 +30,7 @@ export type EscrowConfig = {
   bump: number;
 };
 
-export type EscrowConfigArgs = {
-  authority: Address | HasAddress;
-  globalConfig: Address | HasAddress;
-  isInitialized: boolean;
-  bump: number;
-};
+export type EscrowConfigArgs = EscrowConfig;
 
 export function getEscrowConfigEncoder(): FixedSizeEncoder<EscrowConfigArgs> {
   return getStructEncoder([

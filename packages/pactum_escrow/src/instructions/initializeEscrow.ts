@@ -29,16 +29,13 @@ import {
   type InstructionWithData,
   type ReadonlyAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
   type WritableSignerAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { findEscrowConfigPda } from "../pdas";
 import { PACTUM_ESCROW_PROGRAM_ADDRESS } from "../programs";
@@ -111,24 +108,22 @@ export function getInitializeEscrowInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type InitializeEscrowAsyncInput<
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountAuthority extends string = string,
+  TAccountConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  authority: TAccountAuthority;
-  config?: TAccountConfig;
-  globalConfig?: TAccountGlobalConfig;
-  systemProgram?: TAccountSystemProgram;
+  authority: TransactionSigner<TAccountAuthority>;
+  config?: Address<TAccountConfig>;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  systemProgram?: Address<TAccountSystemProgram>;
 };
 
 export async function getInitializeEscrowInstructionAsync<
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountAuthority extends string,
+  TAccountConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_ESCROW_PROGRAM_ADDRESS,
 >(
   input: InitializeEscrowAsyncInput<
@@ -137,59 +132,26 @@ export async function getInitializeEscrowInstructionAsync<
     TAccountGlobalConfig,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   InitializeEscrowInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountConfig,
-      InstructionAccountInputAddress<TAccountConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountAuthority,
+    TAccountConfig,
+    TAccountGlobalConfig,
+    TAccountSystemProgram
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: true,
-    },
-    config: { value: input.config ?? null, isSigner: false, isWritable: true },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    authority: { value: input.authority ?? null, isWritable: true },
+    config: { value: input.config ?? null, isWritable: true },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -198,7 +160,7 @@ export async function getInitializeEscrowInstructionAsync<
 
   // Resolve default values.
   if (!accounts.config.value) {
-    accounts.config.value = await findEscrowConfigPda({ programAddress });
+    accounts.config.value = await findEscrowConfigPda();
   }
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
@@ -218,6 +180,7 @@ export async function getInitializeEscrowInstructionAsync<
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("authority", accounts.authority),
@@ -229,44 +192,30 @@ export async function getInitializeEscrowInstructionAsync<
     programAddress,
   } as InitializeEscrowInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountConfig,
-      InstructionAccountInputAddress<TAccountConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountAuthority,
+    TAccountConfig,
+    TAccountGlobalConfig,
+    TAccountSystemProgram
   >);
 }
 
 export type InitializeEscrowInput<
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountAuthority extends string = string,
+  TAccountConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  authority: TAccountAuthority;
-  config: TAccountConfig;
-  globalConfig: TAccountGlobalConfig;
-  systemProgram?: TAccountSystemProgram;
+  authority: TransactionSigner<TAccountAuthority>;
+  config: Address<TAccountConfig>;
+  globalConfig: Address<TAccountGlobalConfig>;
+  systemProgram?: Address<TAccountSystemProgram>;
 };
 
 export function getInitializeEscrowInstruction<
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountAuthority extends string,
+  TAccountConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_ESCROW_PROGRAM_ADDRESS,
 >(
   input: InitializeEscrowInput<
@@ -275,57 +224,24 @@ export function getInitializeEscrowInstruction<
     TAccountGlobalConfig,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): InitializeEscrowInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountAuthority,
-    InstructionAccountInputAddress<TAccountAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountConfig,
-    InstructionAccountInputAddress<TAccountConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSystemProgram,
-    InstructionAccountInputAddress<TAccountSystemProgram>
-  >
+  TAccountAuthority,
+  TAccountConfig,
+  TAccountGlobalConfig,
+  TAccountSystemProgram
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: true,
-    },
-    config: { value: input.config ?? null, isSigner: false, isWritable: true },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    authority: { value: input.authority ?? null, isWritable: true },
+    config: { value: input.config ?? null, isWritable: true },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -338,6 +254,7 @@ export function getInitializeEscrowInstruction<
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("authority", accounts.authority),
@@ -349,22 +266,10 @@ export function getInitializeEscrowInstruction<
     programAddress,
   } as InitializeEscrowInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountConfig,
-      InstructionAccountInputAddress<TAccountConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountAuthority,
+    TAccountConfig,
+    TAccountGlobalConfig,
+    TAccountSystemProgram
   >);
 }
 

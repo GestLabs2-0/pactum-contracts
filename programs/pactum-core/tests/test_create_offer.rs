@@ -107,7 +107,6 @@ fn create_offer_sets_cancellation_policy_and_rejects_pct_over_100() {
                 approval_window_secs: 86_400,
                 bond: 0,
                 jury_fee: 2_500_000,
-                default_arbiter: None,
                 cancellation_policy: Some(policy),
                 content_ref: [1u8; 32],
             },
@@ -146,7 +145,6 @@ fn create_offer_sets_cancellation_policy_and_rejects_pct_over_100() {
                 approval_window_secs: 86_400,
                 bond: 0,
                 jury_fee: 2_500_000,
-                default_arbiter: None,
                 cancellation_policy: Some(CancellationPolicy {
                     window_hours: 48,
                     client_refund_pct: 101,

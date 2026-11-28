@@ -17,7 +17,7 @@ import {
 
 export enum DisputeStatus {
   OpenP2P,
-  PendingArbiter,
+  PendingIntegrator,
   VrfPending,
   Voting,
   Resolved,

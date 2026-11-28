@@ -31,7 +31,7 @@ fn init_client_requires_sas_when_marketplace_requires_identity() {
         &mut svm,
         1,
         Pubkey::new_unique(),
-        DisputeMode::ArbiterOnly,
+        DisputeMode::IntegratorOnly,
         true,
         &payer,
     );
@@ -92,7 +92,7 @@ fn init_client_succeeds_after_linking_sas() {
         &mut svm,
         2,
         Pubkey::new_unique(),
-        DisputeMode::ArbiterOnly,
+        DisputeMode::IntegratorOnly,
         true,
         &user,
     );

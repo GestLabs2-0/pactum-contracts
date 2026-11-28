@@ -32,7 +32,6 @@ import {
   type Codec,
   type Decoder,
   type Encoder,
-  type HasAddress,
   type Option,
   type OptionOrNullable,
   type ReadonlyUint8Array,
@@ -59,7 +58,6 @@ export type DateRangeAgreement = {
   provider: Address;
   integrator: Option<Address>;
   integratorFeeBps: number;
-  arbiter: Option<Address>;
   juryFee: bigint;
   checkIn: bigint;
   checkOut: bigint;
@@ -80,13 +78,12 @@ export type DateRangeAgreement = {
 };
 
 export type DateRangeAgreementArgs = {
-  marketplace: Address | HasAddress;
-  offer: Address | HasAddress;
-  client: Address | HasAddress;
-  provider: Address | HasAddress;
-  integrator: OptionOrNullable<Address | HasAddress>;
+  marketplace: Address;
+  offer: Address;
+  client: Address;
+  provider: Address;
+  integrator: OptionOrNullable<Address>;
   integratorFeeBps: number;
-  arbiter: OptionOrNullable<Address | HasAddress>;
   juryFee: number | bigint;
   checkIn: number | bigint;
   checkOut: number | bigint;
@@ -101,7 +98,7 @@ export type DateRangeAgreementArgs = {
   updatedAt: number | bigint;
   clientReviewed: boolean;
   providerReviewed: boolean;
-  rentPayer: Address | HasAddress;
+  rentPayer: Address;
   escrowVaultBump: number;
   bump: number;
 };
@@ -114,7 +111,6 @@ export function getDateRangeAgreementEncoder(): Encoder<DateRangeAgreementArgs> 
     ["provider", getAddressEncoder()],
     ["integrator", getOptionEncoder(getAddressEncoder())],
     ["integratorFeeBps", getU16Encoder()],
-    ["arbiter", getOptionEncoder(getAddressEncoder())],
     ["juryFee", getU64Encoder()],
     ["checkIn", getI64Encoder()],
     ["checkOut", getI64Encoder()],
@@ -143,7 +139,6 @@ export function getDateRangeAgreementDecoder(): Decoder<DateRangeAgreement> {
     ["provider", getAddressDecoder()],
     ["integrator", getOptionDecoder(getAddressDecoder())],
     ["integratorFeeBps", getU16Decoder()],
-    ["arbiter", getOptionDecoder(getAddressDecoder())],
     ["juryFee", getU64Decoder()],
     ["checkIn", getI64Decoder()],
     ["checkOut", getI64Decoder()],

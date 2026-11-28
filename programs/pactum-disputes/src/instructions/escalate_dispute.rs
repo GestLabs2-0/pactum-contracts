@@ -1,15 +1,11 @@
 use anchor_lang::prelude::*;
-use pactum_config::{GlobalConfig, GLOBAL_CONFIG_SEED};
 use pactum_core::{
-    constants::{ARBITER_SEED, CLIENT_SEED, PROVIDER_SEED},
-    cpi::accounts::CpiUpdateActiveDisputes,
-    cpi::cpi_update_active_disputes,
-    program::PactumCore,
-    state::{ArbiterProfile, Client, ParticipantRole, Provider},
+    constants::{CLIENT_SEED, PROVIDER_SEED},
+    state::{Client, Provider},
 };
 
 use crate::{
-    constants::{CPI_AUTHORITY_SEED, DISPUTE_CONFIG_SEED, DISPUTE_SEED, ROUND_INITIAL},
+    constants::{DISPUTE_CONFIG_SEED, DISPUTE_SEED},
     error::PactumDisputesError,
     events::DisputeEscalated,
     state::{Dispute, DisputeConfig, DisputeMode, DisputeStatus},
@@ -48,24 +44,8 @@ pub struct EscalateDispute<'info> {
     )]
     pub provider: Box<Account<'info, Provider>>,
 
-    #[account(mut)]
-    pub arbiter_profile: Option<Box<Account<'info, ArbiterProfile>>>,
-
-    #[account(
-        seeds = [GLOBAL_CONFIG_SEED.as_bytes()],
-        bump = global_config.bump,
-        seeds::program = pactum_config::ID,
-    )]
-    pub global_config: Box<Account<'info, GlobalConfig>>,
-
-    /// CHECK: Disputes CPI authority PDA signing `cpi_update_active_disputes`.
-    #[account(seeds = [CPI_AUTHORITY_SEED.as_bytes()], bump)]
-    pub cpi_authority: UncheckedAccount<'info>,
-
     pub signer: Signer<'info>,
     pub counterparty_signer: Option<Signer<'info>>,
-
-    pub core_program: Program<'info, PactumCore>,
 }
 
 pub fn handler_escalate_dispute(ctx: Context<EscalateDispute>) -> Result<()> {
@@ -100,66 +80,16 @@ pub fn handler_escalate_dispute(ctx: Context<EscalateDispute>) -> Result<()> {
         );
     }
 
-    match dispute.mode {
-        DisputeMode::Arbiter => {
-            let expected_arbiter = dispute
-                .assigned_arbiter
-                .ok_or(PactumDisputesError::InvalidArbiter)?;
-            let arbiter = ctx
-                .accounts
-                .arbiter_profile
-                .as_ref()
-                .ok_or(PactumDisputesError::InvalidArbiter)?;
-            let (expected_pda, _) = Pubkey::find_program_address(
-                &[
-                    ARBITER_SEED.as_bytes(),
-                    dispute.marketplace.as_ref(),
-                    expected_arbiter.as_ref(),
-                ],
-                &pactum_core::ID,
-            );
-            require!(
-                arbiter.key() == expected_pda || arbiter.key() == expected_arbiter,
-                PactumDisputesError::InvalidArbiter
-            );
-            require!(arbiter.is_active, PactumDisputesError::ArbiterInactive);
-
-            let sla_deadline = now
-                .checked_add(arbiter.sla_secs)
-                .ok_or(PactumDisputesError::MathOverflow)?;
-
-            let seeds: &[&[u8]] = &[CPI_AUTHORITY_SEED.as_bytes(), &[ctx.bumps.cpi_authority]];
-            let signer = &[seeds];
-            let cpi_ctx = CpiContext::new_with_signer(
-                ctx.accounts.core_program.key(),
-                CpiUpdateActiveDisputes {
-                    judge: None,
-                    arbiter_profile: Some(arbiter.to_account_info()),
-                    global_config: ctx.accounts.global_config.to_account_info(),
-                    cpi_authority: ctx.accounts.cpi_authority.to_account_info(),
-                },
-                signer,
-            );
-            cpi_update_active_disputes(cpi_ctx, ParticipantRole::Arbiter, 1)?;
-
-            dispute.assigned_arbiter = Some(arbiter.authority);
-            dispute.status = DisputeStatus::PendingArbiter;
-            dispute.phase_started_at = now;
-            dispute.sla_deadline = sla_deadline;
-        }
-        DisputeMode::DecentralizedJury => {
-            dispute.status = DisputeStatus::VrfPending;
-            dispute.round = ROUND_INITIAL;
-            dispute.phase_started_at = now;
-            dispute.sla_deadline = 0;
-        }
-    }
+    dispute.status = match dispute.mode {
+        DisputeMode::Integrator => DisputeStatus::PendingIntegrator,
+        DisputeMode::DecentralizedJury => DisputeStatus::VrfPending,
+    };
+    dispute.phase_started_at = now;
 
     emit!(DisputeEscalated {
         dispute: dispute.key(),
         agreement: dispute.agreement,
         mode: dispute.mode,
-        sla_deadline: dispute.sla_deadline,
     });
     Ok(())
 }

@@ -9,13 +9,13 @@ use {
     litesvm::LiteSVM,
     pactum_config::{constants::GLOBAL_CONFIG_SEED, state::GlobalConfig},
     pactum_core::{
-        constants::{ARBITER_SEED, JUDGE_SEED, MARKETPLACE_SEED, USER_MAIN_SEED},
+        constants::{JUDGE_SEED, MARKETPLACE_SEED, USER_MAIN_SEED},
         state::{
-            ArbiterProfile, DisputeMode, IntegratorPolicy, Judge, Marketplace, RoleIdentityConfig,
-            StorageBackend, UserMainAcc,
+            DisputeMode, IntegratorPolicy, Judge, Marketplace, RoleIdentityConfig, StorageBackend,
+            UserMainAcc,
         },
     },
-    pactum_treasury::constants::{ARBITER_VAULT_SEED, JUDGE_VAULT_SEED, TREASURY_CONFIG_SEED},
+    pactum_treasury::constants::{JUDGE_VAULT_SEED, TREASURY_CONFIG_SEED},
     solana_account::Account,
     solana_keypair::Keypair,
     solana_message::{Message, VersionedMessage},
@@ -127,14 +127,6 @@ pub fn judge_vault_pda(marketplace: &Pubkey) -> Pubkey {
     .0
 }
 
-pub fn arbiter_vault_pda(marketplace: &Pubkey) -> Pubkey {
-    Pubkey::find_program_address(
-        &[ARBITER_VAULT_SEED.as_bytes(), marketplace.as_ref()],
-        &pactum_treasury::id(),
-    )
-    .0
-}
-
 pub fn seed_token_account_at(
     svm: &mut LiteSVM,
     address: &Pubkey,
@@ -196,7 +188,6 @@ pub fn seed_marketplace(
     market_id: u64,
     min_judge_stake: u64,
     max_judge_stake: u64,
-    min_arbiter_stake: u64,
 ) -> Pubkey {
     let core_id = pactum_core::id();
     let (market_pda, bump) = Pubkey::find_program_address(
@@ -219,7 +210,6 @@ pub fn seed_marketplace(
         judge_identity: RoleIdentityConfig::none(),
         min_judge_stake,
         max_judge_stake,
-        min_arbiter_stake,
         min_jury_fee: 0,
         provider_cancellation_penalty_pct: 10,
         pool_count: 1,
@@ -302,46 +292,4 @@ pub fn seed_judge(
     .unwrap();
 
     (user_main_pda, judge_pda)
-}
-
-pub fn seed_arbiter(
-    svm: &mut LiteSVM,
-    authority: &Pubkey,
-    market_pda: &Pubkey,
-    staked_amount: u64,
-    active_disputes: u32,
-) -> Pubkey {
-    let core_id = pactum_core::id();
-    let (arbiter_pda, bump) = Pubkey::find_program_address(
-        &[
-            ARBITER_SEED.as_bytes(),
-            market_pda.as_ref(),
-            authority.as_ref(),
-        ],
-        &core_id,
-    );
-    let profile = ArbiterProfile {
-        marketplace: *market_pda,
-        authority: *authority,
-        sas_kyb_attestation: Pubkey::new_unique(),
-        arbiter_fee: 5_000_000,
-        staked_amount,
-        sla_secs: 86_400,
-        active_disputes,
-        cases_resolved: 0,
-        is_active: true,
-        bump,
-    };
-    svm.set_account(
-        arbiter_pda,
-        Account {
-            lamports: 1_000_000_000,
-            data: serialize_account(&profile),
-            owner: core_id,
-            executable: false,
-            rent_epoch: 0,
-        },
-    )
-    .unwrap();
-    arbiter_pda
 }

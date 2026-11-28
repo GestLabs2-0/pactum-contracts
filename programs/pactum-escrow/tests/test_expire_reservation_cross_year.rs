@@ -94,7 +94,6 @@ fn expire_reservation_cross_year_releases_both_years_and_refunds() {
             params: CreateReservationParams {
                 check_in,
                 check_out,
-                arbiter: None,
             },
         }
         .data(),

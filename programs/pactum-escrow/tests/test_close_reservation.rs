@@ -85,7 +85,6 @@ fn close_reservation_reclaims_rent_after_96h_and_rejects_early() {
             params: CreateReservationParams {
                 check_in,
                 check_out,
-                arbiter: None,
             },
         }
         .data(),

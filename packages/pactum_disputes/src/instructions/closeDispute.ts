@@ -30,11 +30,10 @@ import {
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
+  getAddressFromResolvedInstructionAccount,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
+import { findJuryBoardPda } from "../pdas";
 import { PACTUM_DISPUTES_PROGRAM_ADDRESS } from "../programs";
 
 export const CLOSE_DISPUTE_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
@@ -50,6 +49,8 @@ export function getCloseDisputeDiscriminatorBytes(): ReadonlyUint8Array {
 export type CloseDisputeInstruction<
   TProgram extends string = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
   TAccountDispute extends string | AccountMeta<string> = string,
+  TAccountJuryBoard extends string | AccountMeta<string> = string,
+  TAccountJuryBoardRentPayer extends string | AccountMeta<string> = string,
   TAccountRentPayer extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
@@ -59,6 +60,12 @@ export type CloseDisputeInstruction<
       TAccountDispute extends string
         ? WritableAccount<TAccountDispute>
         : TAccountDispute,
+      TAccountJuryBoard extends string
+        ? WritableAccount<TAccountJuryBoard>
+        : TAccountJuryBoard,
+      TAccountJuryBoardRentPayer extends string
+        ? WritableAccount<TAccountJuryBoardRentPayer>
+        : TAccountJuryBoardRentPayer,
       TAccountRentPayer extends string
         ? WritableAccount<TAccountRentPayer>
         : TAccountRentPayer,
@@ -93,80 +100,157 @@ export function getCloseDisputeInstructionDataCodec(): FixedSizeCodec<
   );
 }
 
-export type CloseDisputeInput<
-  TAccountDispute extends InstructionAccountInput = InstructionAccountInput,
-  TAccountRentPayer extends InstructionAccountInput = InstructionAccountInput,
+export type CloseDisputeAsyncInput<
+  TAccountDispute extends string = string,
+  TAccountJuryBoard extends string = string,
+  TAccountJuryBoardRentPayer extends string = string,
+  TAccountRentPayer extends string = string,
 > = {
-  dispute: TAccountDispute;
-  rentPayer: TAccountRentPayer;
+  dispute: Address<TAccountDispute>;
+  juryBoard?: Address<TAccountJuryBoard>;
+  juryBoardRentPayer?: Address<TAccountJuryBoardRentPayer>;
+  rentPayer: Address<TAccountRentPayer>;
 };
 
-export function getCloseDisputeInstruction<
-  TAccountDispute extends InstructionAccountInput,
-  TAccountRentPayer extends InstructionAccountInput,
+export async function getCloseDisputeInstructionAsync<
+  TAccountDispute extends string,
+  TAccountJuryBoard extends string,
+  TAccountJuryBoardRentPayer extends string,
+  TAccountRentPayer extends string,
   TProgramAddress extends Address = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
 >(
-  input: CloseDisputeInput<TAccountDispute, TAccountRentPayer>,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
-): CloseDisputeInstruction<
-  TProgramAddress,
-  ResolvedInstructionAccountMeta<
+  input: CloseDisputeAsyncInput<
     TAccountDispute,
-    InstructionAccountInputAddress<TAccountDispute>
+    TAccountJuryBoard,
+    TAccountJuryBoardRentPayer,
+    TAccountRentPayer
   >,
-  ResolvedInstructionAccountMeta<
-    TAccountRentPayer,
-    InstructionAccountInputAddress<TAccountRentPayer>
+  config?: { programAddress?: TProgramAddress },
+): Promise<
+  CloseDisputeInstruction<
+    TProgramAddress,
+    TAccountDispute,
+    TAccountJuryBoard,
+    TAccountJuryBoardRentPayer,
+    TAccountRentPayer
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    dispute: {
-      value: input.dispute ?? null,
-      isSigner: false,
+    dispute: { value: input.dispute ?? null, isWritable: true },
+    juryBoard: { value: input.juryBoard ?? null, isWritable: true },
+    juryBoardRentPayer: {
+      value: input.juryBoardRentPayer ?? null,
       isWritable: true,
     },
-    rentPayer: {
-      value: input.rentPayer ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    rentPayer: { value: input.rentPayer ?? null, isWritable: true },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
     ResolvedInstructionAccount
   >;
 
+  // Resolve default values.
+  if (!accounts.juryBoard.value) {
+    accounts.juryBoard.value = await findJuryBoardPda({
+      dispute: getAddressFromResolvedInstructionAccount(
+        "dispute",
+        accounts.dispute.value,
+      ),
+    });
+  }
+
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("dispute", accounts.dispute),
+      getAccountMeta("juryBoard", accounts.juryBoard),
+      getAccountMeta("juryBoardRentPayer", accounts.juryBoardRentPayer),
       getAccountMeta("rentPayer", accounts.rentPayer),
     ],
     data: getCloseDisputeInstructionDataEncoder().encode({}),
     programAddress,
   } as CloseDisputeInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountDispute,
-      InstructionAccountInputAddress<TAccountDispute>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRentPayer,
-      InstructionAccountInputAddress<TAccountRentPayer>
-    >
+    TAccountDispute,
+    TAccountJuryBoard,
+    TAccountJuryBoardRentPayer,
+    TAccountRentPayer
+  >);
+}
+
+export type CloseDisputeInput<
+  TAccountDispute extends string = string,
+  TAccountJuryBoard extends string = string,
+  TAccountJuryBoardRentPayer extends string = string,
+  TAccountRentPayer extends string = string,
+> = {
+  dispute: Address<TAccountDispute>;
+  juryBoard?: Address<TAccountJuryBoard>;
+  juryBoardRentPayer?: Address<TAccountJuryBoardRentPayer>;
+  rentPayer: Address<TAccountRentPayer>;
+};
+
+export function getCloseDisputeInstruction<
+  TAccountDispute extends string,
+  TAccountJuryBoard extends string,
+  TAccountJuryBoardRentPayer extends string,
+  TAccountRentPayer extends string,
+  TProgramAddress extends Address = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
+>(
+  input: CloseDisputeInput<
+    TAccountDispute,
+    TAccountJuryBoard,
+    TAccountJuryBoardRentPayer,
+    TAccountRentPayer
+  >,
+  config?: { programAddress?: TProgramAddress },
+): CloseDisputeInstruction<
+  TProgramAddress,
+  TAccountDispute,
+  TAccountJuryBoard,
+  TAccountJuryBoardRentPayer,
+  TAccountRentPayer
+> {
+  // Program address.
+  const programAddress =
+    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
+
+  // Original accounts.
+  const originalAccounts = {
+    dispute: { value: input.dispute ?? null, isWritable: true },
+    juryBoard: { value: input.juryBoard ?? null, isWritable: true },
+    juryBoardRentPayer: {
+      value: input.juryBoardRentPayer ?? null,
+      isWritable: true,
+    },
+    rentPayer: { value: input.rentPayer ?? null, isWritable: true },
+  };
+  const accounts = originalAccounts as Record<
+    keyof typeof originalAccounts,
+    ResolvedInstructionAccount
+  >;
+
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  return Object.freeze({
+    accounts: [
+      getAccountMeta("dispute", accounts.dispute),
+      getAccountMeta("juryBoard", accounts.juryBoard),
+      getAccountMeta("juryBoardRentPayer", accounts.juryBoardRentPayer),
+      getAccountMeta("rentPayer", accounts.rentPayer),
+    ],
+    data: getCloseDisputeInstructionDataEncoder().encode({}),
+    programAddress,
+  } as CloseDisputeInstruction<
+    TProgramAddress,
+    TAccountDispute,
+    TAccountJuryBoard,
+    TAccountJuryBoardRentPayer,
+    TAccountRentPayer
   >);
 }
 
@@ -177,7 +261,9 @@ export type ParsedCloseDisputeInstruction<
   programAddress: Address<TProgram>;
   accounts: {
     dispute: TAccountMetas[0];
-    rentPayer: TAccountMetas[1];
+    juryBoard?: TAccountMetas[1] | undefined;
+    juryBoardRentPayer?: TAccountMetas[2] | undefined;
+    rentPayer: TAccountMetas[3];
   };
   data: CloseDisputeInstructionData;
 };
@@ -190,12 +276,12 @@ export function parseCloseDisputeInstruction<
     InstructionWithAccounts<TAccountMetas> &
     InstructionWithData<ReadonlyUint8Array>,
 ): ParsedCloseDisputeInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 2) {
+  if (instruction.accounts.length < 4) {
     throw new SolanaError(
       SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
       {
         actualAccountMetas: instruction.accounts.length,
-        expectedAccountMetas: 2,
+        expectedAccountMetas: 4,
       },
     );
   }
@@ -205,9 +291,20 @@ export function parseCloseDisputeInstruction<
     accountIndex += 1;
     return accountMeta;
   };
+  const getNextOptionalAccount = () => {
+    const accountMeta = getNextAccount();
+    return accountMeta.address === PACTUM_DISPUTES_PROGRAM_ADDRESS
+      ? undefined
+      : accountMeta;
+  };
   return {
     programAddress: instruction.programAddress,
-    accounts: { dispute: getNextAccount(), rentPayer: getNextAccount() },
+    accounts: {
+      dispute: getNextAccount(),
+      juryBoard: getNextOptionalAccount(),
+      juryBoardRentPayer: getNextOptionalAccount(),
+      rentPayer: getNextAccount(),
+    },
     data: getCloseDisputeInstructionDataDecoder().decode(instruction.data),
   };
 }

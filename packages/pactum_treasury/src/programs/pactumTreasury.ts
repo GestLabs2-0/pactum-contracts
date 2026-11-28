@@ -20,10 +20,8 @@ import {
   type ClientWithRpc,
   type ClientWithTransactionPlanning,
   type ClientWithTransactionSending,
-  type ExtendedClient,
   type GetAccountInfoApi,
   type GetMultipleAccountsApi,
-  type HasAddress,
   type Instruction,
   type InstructionWithData,
   type ReadonlyUint8Array,
@@ -42,31 +40,22 @@ import {
 import {
   getCpiSlashStakeInstructionAsync,
   getInitializeTreasuryInstructionAsync,
-  getStakeArbiterInstructionAsync,
   getStakeJudgeInstructionAsync,
-  getUnstakeArbiterInstructionAsync,
   getUnstakeJudgeInstructionAsync,
   parseCpiSlashStakeInstruction,
   parseInitializeTreasuryInstruction,
-  parseStakeArbiterInstruction,
   parseStakeJudgeInstruction,
-  parseUnstakeArbiterInstruction,
   parseUnstakeJudgeInstruction,
   type CpiSlashStakeAsyncInput,
   type InitializeTreasuryAsyncInput,
   type ParsedCpiSlashStakeInstruction,
   type ParsedInitializeTreasuryInstruction,
-  type ParsedStakeArbiterInstruction,
   type ParsedStakeJudgeInstruction,
-  type ParsedUnstakeArbiterInstruction,
   type ParsedUnstakeJudgeInstruction,
-  type StakeArbiterAsyncInput,
   type StakeJudgeAsyncInput,
-  type UnstakeArbiterAsyncInput,
   type UnstakeJudgeAsyncInput,
 } from "../instructions";
 import {
-  findArbiterStakeVaultPda,
   findConfigPda,
   findJudgeStakeVaultPda,
   findTreasuryCpiAuthorityPda,
@@ -100,60 +89,10 @@ export function identifyPactumTreasuryAccount(
   );
 }
 
-export enum PactumTreasuryEvent {
-  StakeSlashed,
-  StakeUpdated,
-  TreasuryInitialized,
-}
-
-export function identifyPactumTreasuryEvent(
-  event: { data: ReadonlyUint8Array } | ReadonlyUint8Array,
-): PactumTreasuryEvent {
-  const data = "data" in event ? event.data : event;
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([43, 41, 196, 25, 218, 235, 244, 35]),
-      ),
-      0,
-    )
-  ) {
-    return PactumTreasuryEvent.StakeSlashed;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([179, 125, 29, 16, 70, 197, 228, 163]),
-      ),
-      0,
-    )
-  ) {
-    return PactumTreasuryEvent.StakeUpdated;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([199, 73, 174, 205, 59, 145, 55, 179]),
-      ),
-      0,
-    )
-  ) {
-    return PactumTreasuryEvent.TreasuryInitialized;
-  }
-  throw new Error(
-    "The provided event could not be identified as a pactumTreasury event.",
-  );
-}
-
 export enum PactumTreasuryInstruction {
   CpiSlashStake,
   InitializeTreasury,
-  StakeArbiter,
   StakeJudge,
-  UnstakeArbiter,
   UnstakeJudge,
 }
 
@@ -187,34 +126,12 @@ export function identifyPactumTreasuryInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([52, 182, 84, 178, 48, 60, 167, 181]),
-      ),
-      0,
-    )
-  ) {
-    return PactumTreasuryInstruction.StakeArbiter;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([160, 40, 11, 160, 199, 21, 148, 168]),
       ),
       0,
     )
   ) {
     return PactumTreasuryInstruction.StakeJudge;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([102, 156, 76, 28, 203, 244, 125, 62]),
-      ),
-      0,
-    )
-  ) {
-    return PactumTreasuryInstruction.UnstakeArbiter;
   }
   if (
     containsBytes(
@@ -243,14 +160,8 @@ export type ParsedPactumTreasuryInstruction<
       instructionType: PactumTreasuryInstruction.InitializeTreasury;
     } & ParsedInitializeTreasuryInstruction<TProgram>)
   | ({
-      instructionType: PactumTreasuryInstruction.StakeArbiter;
-    } & ParsedStakeArbiterInstruction<TProgram>)
-  | ({
       instructionType: PactumTreasuryInstruction.StakeJudge;
     } & ParsedStakeJudgeInstruction<TProgram>)
-  | ({
-      instructionType: PactumTreasuryInstruction.UnstakeArbiter;
-    } & ParsedUnstakeArbiterInstruction<TProgram>)
   | ({
       instructionType: PactumTreasuryInstruction.UnstakeJudge;
     } & ParsedUnstakeJudgeInstruction<TProgram>);
@@ -274,25 +185,11 @@ export function parsePactumTreasuryInstruction<TProgram extends string>(
         ...parseInitializeTreasuryInstruction(instruction),
       };
     }
-    case PactumTreasuryInstruction.StakeArbiter: {
-      assertIsInstructionWithAccounts(instruction);
-      return {
-        instructionType: PactumTreasuryInstruction.StakeArbiter,
-        ...parseStakeArbiterInstruction(instruction),
-      };
-    }
     case PactumTreasuryInstruction.StakeJudge: {
       assertIsInstructionWithAccounts(instruction);
       return {
         instructionType: PactumTreasuryInstruction.StakeJudge,
         ...parseStakeJudgeInstruction(instruction),
-      };
-    }
-    case PactumTreasuryInstruction.UnstakeArbiter: {
-      assertIsInstructionWithAccounts(instruction);
-      return {
-        instructionType: PactumTreasuryInstruction.UnstakeArbiter,
-        ...parseUnstakeArbiterInstruction(instruction),
       };
     }
     case PactumTreasuryInstruction.UnstakeJudge: {
@@ -317,9 +214,6 @@ export type PactumTreasuryPlugin = {
   accounts: PactumTreasuryPluginAccounts;
   instructions: PactumTreasuryPluginInstructions;
   pdas: PactumTreasuryPluginPdas;
-  identifyAccount: typeof identifyPactumTreasuryAccount;
-  identifyInstruction: typeof identifyPactumTreasuryInstruction;
-  parseInstruction: typeof parsePactumTreasuryInstruction;
 };
 
 export type PactumTreasuryPluginAccounts = {
@@ -330,32 +224,18 @@ export type PactumTreasuryPluginAccounts = {
 export type PactumTreasuryPluginInstructions = {
   cpiSlashStake: (
     input: CpiSlashStakeAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCpiSlashStakeInstructionAsync> &
     SelfPlanAndSendFunctions;
   initializeTreasury: (
     input: InitializeTreasuryAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getInitializeTreasuryInstructionAsync> &
-    SelfPlanAndSendFunctions;
-  stakeArbiter: (
-    input: StakeArbiterAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getStakeArbiterInstructionAsync> &
     SelfPlanAndSendFunctions;
   stakeJudge: (
     input: StakeJudgeAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getStakeJudgeInstructionAsync> &
-    SelfPlanAndSendFunctions;
-  unstakeArbiter: (
-    input: UnstakeArbiterAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getUnstakeArbiterInstructionAsync> &
     SelfPlanAndSendFunctions;
   unstakeJudge: (
     input: UnstakeJudgeAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getUnstakeJudgeInstructionAsync> &
     SelfPlanAndSendFunctions;
 };
@@ -363,7 +243,6 @@ export type PactumTreasuryPluginInstructions = {
 export type PactumTreasuryPluginPdas = {
   config: typeof findConfigPda;
   treasuryCpiAuthority: typeof findTreasuryCpiAuthorityPda;
-  arbiterStakeVault: typeof findArbiterStakeVaultPda;
   judgeStakeVault: typeof findJudgeStakeVaultPda;
 };
 
@@ -373,12 +252,10 @@ export type PactumTreasuryPluginRequirements = ClientWithRpc<
   ClientWithTransactionPlanning &
   ClientWithTransactionSending;
 
-export function pactumTreasuryProgram(
-  config: { programAddress?: Address | HasAddress } = {},
-) {
+export function pactumTreasuryProgram() {
   return <T extends PactumTreasuryPluginRequirements>(
     client: T,
-  ): ExtendedClient<T, { pactumTreasury: PactumTreasuryPlugin }> => {
+  ): Omit<T, "pactumTreasury"> & { pactumTreasury: PactumTreasuryPlugin } => {
     return extendClient(client, {
       pactumTreasury: <PactumTreasuryPlugin>{
         accounts: {
@@ -388,80 +265,32 @@ export function pactumTreasuryProgram(
           ),
         },
         instructions: {
-          cpiSlashStake: (input, instructionConfig) =>
+          cpiSlashStake: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCpiSlashStakeInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getCpiSlashStakeInstructionAsync(input),
             ),
-          initializeTreasury: (input, instructionConfig) =>
+          initializeTreasury: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getInitializeTreasuryInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getInitializeTreasuryInstructionAsync(input),
             ),
-          stakeArbiter: (input, instructionConfig) =>
+          stakeJudge: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getStakeArbiterInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getStakeJudgeInstructionAsync(input),
             ),
-          stakeJudge: (input, instructionConfig) =>
+          unstakeJudge: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getStakeJudgeInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          unstakeArbiter: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getUnstakeArbiterInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          unstakeJudge: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getUnstakeJudgeInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getUnstakeJudgeInstructionAsync(input),
             ),
         },
         pdas: {
-          config: (pdaConfig) =>
-            findConfigPda({
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          treasuryCpiAuthority: (pdaConfig) =>
-            findTreasuryCpiAuthorityPda({
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          arbiterStakeVault: (seeds, pdaConfig) =>
-            findArbiterStakeVaultPda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          judgeStakeVault: (seeds, pdaConfig) =>
-            findJudgeStakeVaultPda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
+          config: findConfigPda,
+          treasuryCpiAuthority: findTreasuryCpiAuthorityPda,
+          judgeStakeVault: findJudgeStakeVaultPda,
         },
-        identifyAccount: identifyPactumTreasuryAccount,
-        identifyInstruction: identifyPactumTreasuryInstruction,
-        parseInstruction: parsePactumTreasuryInstruction,
       },
     });
   };

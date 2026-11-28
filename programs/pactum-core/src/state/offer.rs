@@ -35,7 +35,6 @@ pub struct Offer {
     pub approval_window_secs: i64,
     pub bond: u64,
     pub jury_fee: u64,
-    pub default_arbiter: Option<Pubkey>,
     pub cancellation_policy: Option<CancellationPolicy>,
     pub content_ref: [u8; 32],
     pub is_active: bool,

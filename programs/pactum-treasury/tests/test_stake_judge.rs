@@ -19,7 +19,7 @@ fn stake_judge_transfers_usdc_and_updates_core_via_cpi() {
     let (mut svm, global_config_pda, treasury_config_pda, usdc_mint) = common::setup_svm(&admin);
     svm.airdrop(&judge_auth.pubkey(), 10_000_000_000).unwrap();
 
-    let market_pda = common::seed_marketplace(&mut svm, 1, 100_000, 1_000_000, 500_000);
+    let market_pda = common::seed_marketplace(&mut svm, 1, 100_000, 1_000_000);
     let judge_vault_pda = common::judge_vault_pda(&market_pda);
     let (_, judge_pda) = common::seed_judge(&mut svm, &judge_auth.pubkey(), &market_pda, 0, 0);
     let user_token =
@@ -73,7 +73,7 @@ fn stake_judge_rejects_above_max_judge_stake() {
     let (mut svm, global_config_pda, treasury_config_pda, usdc_mint) = common::setup_svm(&admin);
     svm.airdrop(&judge_auth.pubkey(), 10_000_000_000).unwrap();
 
-    let market_pda = common::seed_marketplace(&mut svm, 1, 100_000, 500_000, 500_000);
+    let market_pda = common::seed_marketplace(&mut svm, 1, 100_000, 500_000);
     let judge_vault_pda = common::judge_vault_pda(&market_pda);
     let (_, judge_pda) = common::seed_judge(&mut svm, &judge_auth.pubkey(), &market_pda, 0, 0);
     let user_token =

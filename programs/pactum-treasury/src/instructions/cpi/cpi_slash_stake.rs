@@ -6,11 +6,11 @@ use pactum_config::{assert_cpi_authority, AllowedCaller, GlobalConfig, GLOBAL_CO
 use pactum_core::{
     constants::MARKETPLACE_SEED,
     program::PactumCore,
-    state::{ArbiterProfile, Judge, Marketplace, ParticipantRole},
+    state::{Judge, Marketplace, ParticipantRole},
 };
 
 use crate::{
-    constants::{ARBITER_VAULT_SEED, CPI_AUTHORITY_SEED, JUDGE_VAULT_SEED, TREASURY_CONFIG_SEED},
+    constants::{CPI_AUTHORITY_SEED, JUDGE_VAULT_SEED, TREASURY_CONFIG_SEED},
     error::PactumTreasuryError,
     events::StakeSlashed,
     state::TreasuryConfig,
@@ -43,9 +43,6 @@ pub struct CpiSlashStake<'info> {
 
     #[account(mut)]
     pub judge: Option<Box<Account<'info, Judge>>>,
-
-    #[account(mut)]
-    pub arbiter_profile: Option<Box<Account<'info, ArbiterProfile>>>,
 
     #[account(mut)]
     pub stake_vault: Box<InterfaceAccount<'info, TokenAccount>>,
@@ -89,7 +86,6 @@ pub fn handler_cpi_slash_stake(
     let marketplace_key = ctx.accounts.marketplace.key();
     let expected_vault_seed = match target_role {
         ParticipantRole::Judge => JUDGE_VAULT_SEED.as_bytes(),
-        ParticipantRole::Arbiter => ARBITER_VAULT_SEED.as_bytes(),
         ParticipantRole::Client | ParticipantRole::Provider | ParticipantRole::Integrator => {
             return err!(PactumTreasuryError::InvalidTargetRole);
         }
@@ -147,35 +143,6 @@ pub fn handler_cpi_slash_stake(
             );
 
             pactum_core::cpi::cpi_update_freeze_stake(cpi_core, amount, false)?;
-            key
-        }
-        ParticipantRole::Arbiter => {
-            let arbiter = ctx
-                .accounts
-                .arbiter_profile
-                .as_ref()
-                .ok_or(PactumTreasuryError::MissingTargetAccount)?;
-            require_keys_eq!(
-                arbiter.marketplace,
-                marketplace_key,
-                PactumTreasuryError::InvalidMarketplace
-            );
-            require!(
-                arbiter.staked_amount >= amount,
-                PactumTreasuryError::InsufficientStake
-            );
-            let key = arbiter.key();
-
-            let cpi_core = CpiContext::new_with_signer(
-                ctx.accounts.core_program.key(),
-                pactum_core::cpi::accounts::CpiUpdateArbiterStake {
-                    arbiter_profile: arbiter.to_account_info(),
-                    global_config: ctx.accounts.global_config.to_account_info(),
-                    cpi_authority: ctx.accounts.treasury_cpi_authority.to_account_info(),
-                },
-                cpi_seeds,
-            );
-            pactum_core::cpi::cpi_update_arbiter_stake(cpi_core, amount, false)?;
             key
         }
         ParticipantRole::Client | ParticipantRole::Provider | ParticipantRole::Integrator => {

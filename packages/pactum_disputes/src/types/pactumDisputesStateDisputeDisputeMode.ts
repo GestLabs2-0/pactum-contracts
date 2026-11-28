@@ -16,7 +16,7 @@ import {
 } from "@solana/kit";
 
 export enum PactumDisputesStateDisputeDisputeMode {
-  Arbiter,
+  Integrator,
   DecentralizedJury,
 }
 

@@ -21,10 +21,8 @@ import {
   type ClientWithRpc,
   type ClientWithTransactionPlanning,
   type ClientWithTransactionSending,
-  type ExtendedClient,
   type GetAccountInfoApi,
   type GetMultipleAccountsApi,
-  type HasAddress,
   type Instruction,
   type InstructionWithData,
   type ReadonlyUint8Array,
@@ -38,57 +36,52 @@ import {
 import {
   getDisputeCodec,
   getDisputeConfigCodec,
+  getJuryBoardCodec,
   type Dispute,
   type DisputeArgs,
   type DisputeConfig,
   type DisputeConfigArgs,
+  type JuryBoard,
+  type JuryBoardArgs,
 } from "../accounts";
 import {
-  getAcceptArbiterReplacementInstructionAsync,
-  getCloseDisputeInstruction,
+  getCloseDisputeInstructionAsync,
   getEscalateDisputeInstructionAsync,
-  getFallbackToIntegratorInstructionAsync,
   getInitializeDisputeConfigInstructionAsync,
   getLinkEvidenceInstruction,
   getOpenDisputeInstructionAsync,
-  getProposeArbiterReplacementInstruction,
-  getResolveByArbiterInstructionAsync,
+  getResolveByIntegratorInstructionAsync,
+  getSettleJuryBoardInstructionAsync,
   getSolveP2pAgreementInstructionAsync,
   getTallyOrTriggerRunoffInstructionAsync,
   getUpdateDisputeConfigInstructionAsync,
-  parseAcceptArbiterReplacementInstruction,
   parseCloseDisputeInstruction,
   parseEscalateDisputeInstruction,
-  parseFallbackToIntegratorInstruction,
   parseInitializeDisputeConfigInstruction,
   parseLinkEvidenceInstruction,
   parseOpenDisputeInstruction,
-  parseProposeArbiterReplacementInstruction,
-  parseResolveByArbiterInstruction,
+  parseResolveByIntegratorInstruction,
+  parseSettleJuryBoardInstruction,
   parseSolveP2pAgreementInstruction,
   parseTallyOrTriggerRunoffInstruction,
   parseUpdateDisputeConfigInstruction,
-  type AcceptArbiterReplacementAsyncInput,
-  type CloseDisputeInput,
+  type CloseDisputeAsyncInput,
   type EscalateDisputeAsyncInput,
-  type FallbackToIntegratorAsyncInput,
   type InitializeDisputeConfigAsyncInput,
   type LinkEvidenceInput,
   type OpenDisputeAsyncInput,
-  type ParsedAcceptArbiterReplacementInstruction,
   type ParsedCloseDisputeInstruction,
   type ParsedEscalateDisputeInstruction,
-  type ParsedFallbackToIntegratorInstruction,
   type ParsedInitializeDisputeConfigInstruction,
   type ParsedLinkEvidenceInstruction,
   type ParsedOpenDisputeInstruction,
-  type ParsedProposeArbiterReplacementInstruction,
-  type ParsedResolveByArbiterInstruction,
+  type ParsedResolveByIntegratorInstruction,
+  type ParsedSettleJuryBoardInstruction,
   type ParsedSolveP2pAgreementInstruction,
   type ParsedTallyOrTriggerRunoffInstruction,
   type ParsedUpdateDisputeConfigInstruction,
-  type ProposeArbiterReplacementInput,
-  type ResolveByArbiterAsyncInput,
+  type ResolveByIntegratorAsyncInput,
+  type SettleJuryBoardAsyncInput,
   type SolveP2pAgreementAsyncInput,
   type TallyOrTriggerRunoffAsyncInput,
   type UpdateDisputeConfigAsyncInput,
@@ -97,6 +90,7 @@ import {
   findCpiAuthorityPda,
   findDisputeConfigPda,
   findDisputePda,
+  findJuryBoardPda,
 } from "../pdas";
 
 export const PACTUM_DISPUTES_PROGRAM_ADDRESS =
@@ -105,6 +99,7 @@ export const PACTUM_DISPUTES_PROGRAM_ADDRESS =
 export enum PactumDisputesAccount {
   Dispute,
   DisputeConfig,
+  JuryBoard,
 }
 
 export function identifyPactumDisputesAccount(
@@ -133,190 +128,31 @@ export function identifyPactumDisputesAccount(
   ) {
     return PactumDisputesAccount.DisputeConfig;
   }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([179, 144, 52, 185, 121, 47, 147, 224]),
+      ),
+      0,
+    )
+  ) {
+    return PactumDisputesAccount.JuryBoard;
+  }
   throw new SolanaError(
     SOLANA_ERROR__PROGRAM_CLIENTS__FAILED_TO_IDENTIFY_ACCOUNT,
     { accountData: data, programName: "pactumDisputes" },
   );
 }
 
-export enum PactumDisputesEvent {
-  ArbiterReplacementAccepted,
-  ArbiterReplacementProposed,
-  DisputeClosed,
-  DisputeConfigInitialized,
-  DisputeConfigUpdated,
-  DisputeEscalated,
-  DisputeFallbackToIntegrator,
-  DisputeOpened,
-  DisputeResolvedByArbiter,
-  EvidenceLinked,
-  JuryRunoffTriggered,
-  JuryTallied,
-  P2pAgreementSolved,
-}
-
-export function identifyPactumDisputesEvent(
-  event: { data: ReadonlyUint8Array } | ReadonlyUint8Array,
-): PactumDisputesEvent {
-  const data = "data" in event ? event.data : event;
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([94, 181, 199, 128, 42, 170, 202, 252]),
-      ),
-      0,
-    )
-  ) {
-    return PactumDisputesEvent.ArbiterReplacementAccepted;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([56, 205, 60, 161, 154, 77, 62, 129]),
-      ),
-      0,
-    )
-  ) {
-    return PactumDisputesEvent.ArbiterReplacementProposed;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([171, 46, 157, 35, 78, 224, 13, 173]),
-      ),
-      0,
-    )
-  ) {
-    return PactumDisputesEvent.DisputeClosed;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([234, 204, 168, 253, 33, 206, 35, 172]),
-      ),
-      0,
-    )
-  ) {
-    return PactumDisputesEvent.DisputeConfigInitialized;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([231, 168, 142, 115, 107, 235, 60, 4]),
-      ),
-      0,
-    )
-  ) {
-    return PactumDisputesEvent.DisputeConfigUpdated;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([118, 176, 240, 103, 220, 243, 199, 13]),
-      ),
-      0,
-    )
-  ) {
-    return PactumDisputesEvent.DisputeEscalated;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([130, 110, 134, 32, 73, 8, 25, 16]),
-      ),
-      0,
-    )
-  ) {
-    return PactumDisputesEvent.DisputeFallbackToIntegrator;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([239, 222, 102, 235, 193, 85, 1, 214]),
-      ),
-      0,
-    )
-  ) {
-    return PactumDisputesEvent.DisputeOpened;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([239, 131, 213, 122, 43, 148, 185, 124]),
-      ),
-      0,
-    )
-  ) {
-    return PactumDisputesEvent.DisputeResolvedByArbiter;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([152, 173, 145, 114, 163, 176, 74, 179]),
-      ),
-      0,
-    )
-  ) {
-    return PactumDisputesEvent.EvidenceLinked;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([53, 72, 205, 143, 184, 73, 18, 0]),
-      ),
-      0,
-    )
-  ) {
-    return PactumDisputesEvent.JuryRunoffTriggered;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([192, 123, 93, 122, 54, 54, 198, 72]),
-      ),
-      0,
-    )
-  ) {
-    return PactumDisputesEvent.JuryTallied;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([64, 34, 237, 121, 117, 21, 156, 92]),
-      ),
-      0,
-    )
-  ) {
-    return PactumDisputesEvent.P2pAgreementSolved;
-  }
-  throw new Error(
-    "The provided event could not be identified as a pactumDisputes event.",
-  );
-}
-
 export enum PactumDisputesInstruction {
-  AcceptArbiterReplacement,
   CloseDispute,
   EscalateDispute,
-  FallbackToIntegrator,
   InitializeDisputeConfig,
   LinkEvidence,
   OpenDispute,
-  ProposeArbiterReplacement,
-  ResolveByArbiter,
+  ResolveByIntegrator,
+  SettleJuryBoard,
   SolveP2pAgreement,
   TallyOrTriggerRunoff,
   UpdateDisputeConfig,
@@ -326,17 +162,6 @@ export function identifyPactumDisputesInstruction(
   instruction: { data: ReadonlyUint8Array } | ReadonlyUint8Array,
 ): PactumDisputesInstruction {
   const data = "data" in instruction ? instruction.data : instruction;
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([60, 88, 14, 231, 173, 249, 10, 240]),
-      ),
-      0,
-    )
-  ) {
-    return PactumDisputesInstruction.AcceptArbiterReplacement;
-  }
   if (
     containsBytes(
       data,
@@ -358,17 +183,6 @@ export function identifyPactumDisputesInstruction(
     )
   ) {
     return PactumDisputesInstruction.EscalateDispute;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([219, 231, 3, 209, 131, 231, 62, 234]),
-      ),
-      0,
-    )
-  ) {
-    return PactumDisputesInstruction.FallbackToIntegrator;
   }
   if (
     containsBytes(
@@ -407,23 +221,23 @@ export function identifyPactumDisputesInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([228, 106, 34, 158, 115, 99, 120, 126]),
+        new Uint8Array([198, 42, 18, 253, 45, 99, 240, 35]),
       ),
       0,
     )
   ) {
-    return PactumDisputesInstruction.ProposeArbiterReplacement;
+    return PactumDisputesInstruction.ResolveByIntegrator;
   }
   if (
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([41, 117, 15, 114, 104, 19, 73, 249]),
+        new Uint8Array([174, 198, 61, 121, 184, 55, 255, 139]),
       ),
       0,
     )
   ) {
-    return PactumDisputesInstruction.ResolveByArbiter;
+    return PactumDisputesInstruction.SettleJuryBoard;
   }
   if (
     containsBytes(
@@ -468,17 +282,11 @@ export type ParsedPactumDisputesInstruction<
   TProgram extends string = "8vgDvWkdqhpGBPAczpmZ3DJahVgNN36soRnyw6MbfMCJ",
 > =
   | ({
-      instructionType: PactumDisputesInstruction.AcceptArbiterReplacement;
-    } & ParsedAcceptArbiterReplacementInstruction<TProgram>)
-  | ({
       instructionType: PactumDisputesInstruction.CloseDispute;
     } & ParsedCloseDisputeInstruction<TProgram>)
   | ({
       instructionType: PactumDisputesInstruction.EscalateDispute;
     } & ParsedEscalateDisputeInstruction<TProgram>)
-  | ({
-      instructionType: PactumDisputesInstruction.FallbackToIntegrator;
-    } & ParsedFallbackToIntegratorInstruction<TProgram>)
   | ({
       instructionType: PactumDisputesInstruction.InitializeDisputeConfig;
     } & ParsedInitializeDisputeConfigInstruction<TProgram>)
@@ -489,11 +297,11 @@ export type ParsedPactumDisputesInstruction<
       instructionType: PactumDisputesInstruction.OpenDispute;
     } & ParsedOpenDisputeInstruction<TProgram>)
   | ({
-      instructionType: PactumDisputesInstruction.ProposeArbiterReplacement;
-    } & ParsedProposeArbiterReplacementInstruction<TProgram>)
+      instructionType: PactumDisputesInstruction.ResolveByIntegrator;
+    } & ParsedResolveByIntegratorInstruction<TProgram>)
   | ({
-      instructionType: PactumDisputesInstruction.ResolveByArbiter;
-    } & ParsedResolveByArbiterInstruction<TProgram>)
+      instructionType: PactumDisputesInstruction.SettleJuryBoard;
+    } & ParsedSettleJuryBoardInstruction<TProgram>)
   | ({
       instructionType: PactumDisputesInstruction.SolveP2pAgreement;
     } & ParsedSolveP2pAgreementInstruction<TProgram>)
@@ -509,13 +317,6 @@ export function parsePactumDisputesInstruction<TProgram extends string>(
 ): ParsedPactumDisputesInstruction<TProgram> {
   const instructionType = identifyPactumDisputesInstruction(instruction);
   switch (instructionType) {
-    case PactumDisputesInstruction.AcceptArbiterReplacement: {
-      assertIsInstructionWithAccounts(instruction);
-      return {
-        instructionType: PactumDisputesInstruction.AcceptArbiterReplacement,
-        ...parseAcceptArbiterReplacementInstruction(instruction),
-      };
-    }
     case PactumDisputesInstruction.CloseDispute: {
       assertIsInstructionWithAccounts(instruction);
       return {
@@ -528,13 +329,6 @@ export function parsePactumDisputesInstruction<TProgram extends string>(
       return {
         instructionType: PactumDisputesInstruction.EscalateDispute,
         ...parseEscalateDisputeInstruction(instruction),
-      };
-    }
-    case PactumDisputesInstruction.FallbackToIntegrator: {
-      assertIsInstructionWithAccounts(instruction);
-      return {
-        instructionType: PactumDisputesInstruction.FallbackToIntegrator,
-        ...parseFallbackToIntegratorInstruction(instruction),
       };
     }
     case PactumDisputesInstruction.InitializeDisputeConfig: {
@@ -558,18 +352,18 @@ export function parsePactumDisputesInstruction<TProgram extends string>(
         ...parseOpenDisputeInstruction(instruction),
       };
     }
-    case PactumDisputesInstruction.ProposeArbiterReplacement: {
+    case PactumDisputesInstruction.ResolveByIntegrator: {
       assertIsInstructionWithAccounts(instruction);
       return {
-        instructionType: PactumDisputesInstruction.ProposeArbiterReplacement,
-        ...parseProposeArbiterReplacementInstruction(instruction),
+        instructionType: PactumDisputesInstruction.ResolveByIntegrator,
+        ...parseResolveByIntegratorInstruction(instruction),
       };
     }
-    case PactumDisputesInstruction.ResolveByArbiter: {
+    case PactumDisputesInstruction.SettleJuryBoard: {
       assertIsInstructionWithAccounts(instruction);
       return {
-        instructionType: PactumDisputesInstruction.ResolveByArbiter,
-        ...parseResolveByArbiterInstruction(instruction),
+        instructionType: PactumDisputesInstruction.SettleJuryBoard,
+        ...parseSettleJuryBoardInstruction(instruction),
       };
     }
     case PactumDisputesInstruction.SolveP2pAgreement: {
@@ -608,9 +402,6 @@ export type PactumDisputesPlugin = {
   accounts: PactumDisputesPluginAccounts;
   instructions: PactumDisputesPluginInstructions;
   pdas: PactumDisputesPluginPdas;
-  identifyAccount: typeof identifyPactumDisputesAccount;
-  identifyInstruction: typeof identifyPactumDisputesInstruction;
-  parseInstruction: typeof parsePactumDisputesInstruction;
 };
 
 export type PactumDisputesPluginAccounts = {
@@ -618,73 +409,57 @@ export type PactumDisputesPluginAccounts = {
     SelfFetchFunctions<DisputeArgs, Dispute>;
   disputeConfig: ReturnType<typeof getDisputeConfigCodec> &
     SelfFetchFunctions<DisputeConfigArgs, DisputeConfig>;
+  juryBoard: ReturnType<typeof getJuryBoardCodec> &
+    SelfFetchFunctions<JuryBoardArgs, JuryBoard>;
 };
 
 export type PactumDisputesPluginInstructions = {
-  acceptArbiterReplacement: (
-    input: AcceptArbiterReplacementAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getAcceptArbiterReplacementInstructionAsync> &
-    SelfPlanAndSendFunctions;
   closeDispute: (
-    input: CloseDisputeInput,
-    config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getCloseDisputeInstruction> & SelfPlanAndSendFunctions;
+    input: CloseDisputeAsyncInput,
+  ) => ReturnType<typeof getCloseDisputeInstructionAsync> &
+    SelfPlanAndSendFunctions;
   escalateDispute: (
     input: EscalateDisputeAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getEscalateDisputeInstructionAsync> &
-    SelfPlanAndSendFunctions;
-  fallbackToIntegrator: (
-    input: FallbackToIntegratorAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getFallbackToIntegratorInstructionAsync> &
     SelfPlanAndSendFunctions;
   initializeDisputeConfig: (
     input: InitializeDisputeConfigAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getInitializeDisputeConfigInstructionAsync> &
     SelfPlanAndSendFunctions;
   linkEvidence: (
     input: LinkEvidenceInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getLinkEvidenceInstruction> & SelfPlanAndSendFunctions;
   openDispute: (
     input: MakeOptional<OpenDisputeAsyncInput, "payer">,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getOpenDisputeInstructionAsync> &
     SelfPlanAndSendFunctions;
-  proposeArbiterReplacement: (
-    input: ProposeArbiterReplacementInput,
-    config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getProposeArbiterReplacementInstruction> &
+  resolveByIntegrator: (
+    input: ResolveByIntegratorAsyncInput,
+  ) => ReturnType<typeof getResolveByIntegratorInstructionAsync> &
     SelfPlanAndSendFunctions;
-  resolveByArbiter: (
-    input: ResolveByArbiterAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getResolveByArbiterInstructionAsync> &
+  settleJuryBoard: (
+    input: SettleJuryBoardAsyncInput,
+  ) => ReturnType<typeof getSettleJuryBoardInstructionAsync> &
     SelfPlanAndSendFunctions;
   solveP2pAgreement: (
     input: SolveP2pAgreementAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getSolveP2pAgreementInstructionAsync> &
     SelfPlanAndSendFunctions;
   tallyOrTriggerRunoff: (
     input: TallyOrTriggerRunoffAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getTallyOrTriggerRunoffInstructionAsync> &
     SelfPlanAndSendFunctions;
   updateDisputeConfig: (
     input: UpdateDisputeConfigAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getUpdateDisputeConfigInstructionAsync> &
     SelfPlanAndSendFunctions;
 };
 
 export type PactumDisputesPluginPdas = {
+  juryBoard: typeof findJuryBoardPda;
   disputeConfig: typeof findDisputeConfigPda;
-  cpiAuthority: typeof findCpiAuthorityPda;
   dispute: typeof findDisputePda;
+  cpiAuthority: typeof findCpiAuthorityPda;
 };
 
 export type PactumDisputesPluginRequirements = ClientWithRpc<
@@ -694,139 +469,78 @@ export type PactumDisputesPluginRequirements = ClientWithRpc<
   ClientWithTransactionPlanning &
   ClientWithTransactionSending;
 
-export function pactumDisputesProgram(
-  config: { programAddress?: Address | HasAddress } = {},
-) {
+export function pactumDisputesProgram() {
   return <T extends PactumDisputesPluginRequirements>(
     client: T,
-  ): ExtendedClient<T, { pactumDisputes: PactumDisputesPlugin }> => {
+  ): Omit<T, "pactumDisputes"> & { pactumDisputes: PactumDisputesPlugin } => {
     return extendClient(client, {
       pactumDisputes: <PactumDisputesPlugin>{
         accounts: {
           dispute: addSelfFetchFunctions(client, getDisputeCodec()),
           disputeConfig: addSelfFetchFunctions(client, getDisputeConfigCodec()),
+          juryBoard: addSelfFetchFunctions(client, getJuryBoardCodec()),
         },
         instructions: {
-          acceptArbiterReplacement: (input, instructionConfig) =>
+          closeDispute: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getAcceptArbiterReplacementInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
+              getCloseDisputeInstructionAsync(input),
+            ),
+          escalateDispute: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getEscalateDisputeInstructionAsync(input),
+            ),
+          initializeDisputeConfig: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getInitializeDisputeConfigInstructionAsync(input),
+            ),
+          linkEvidence: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getLinkEvidenceInstruction(input),
+            ),
+          openDispute: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getOpenDisputeInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
               }),
             ),
-          closeDispute: (input, instructionConfig) =>
+          resolveByIntegrator: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCloseDisputeInstruction(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getResolveByIntegratorInstructionAsync(input),
             ),
-          escalateDispute: (input, instructionConfig) =>
+          settleJuryBoard: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getEscalateDisputeInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getSettleJuryBoardInstructionAsync(input),
             ),
-          fallbackToIntegrator: (input, instructionConfig) =>
+          solveP2pAgreement: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getFallbackToIntegratorInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getSolveP2pAgreementInstructionAsync(input),
             ),
-          initializeDisputeConfig: (input, instructionConfig) =>
+          tallyOrTriggerRunoff: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getInitializeDisputeConfigInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getTallyOrTriggerRunoffInstructionAsync(input),
             ),
-          linkEvidence: (input, instructionConfig) =>
+          updateDisputeConfig: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getLinkEvidenceInstruction(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          openDispute: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getOpenDisputeInstructionAsync(
-                { ...input, payer: input.payer ?? client.payer },
-                {
-                  programAddress:
-                    instructionConfig?.programAddress ?? config.programAddress,
-                },
-              ),
-            ),
-          proposeArbiterReplacement: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getProposeArbiterReplacementInstruction(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          resolveByArbiter: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getResolveByArbiterInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          solveP2pAgreement: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getSolveP2pAgreementInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          tallyOrTriggerRunoff: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getTallyOrTriggerRunoffInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          updateDisputeConfig: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getUpdateDisputeConfigInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getUpdateDisputeConfigInstructionAsync(input),
             ),
         },
         pdas: {
-          disputeConfig: (pdaConfig) =>
-            findDisputeConfigPda({
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          cpiAuthority: (pdaConfig) =>
-            findCpiAuthorityPda({
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          dispute: (seeds, pdaConfig) =>
-            findDisputePda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
+          juryBoard: findJuryBoardPda,
+          disputeConfig: findDisputeConfigPda,
+          dispute: findDisputePda,
+          cpiAuthority: findCpiAuthorityPda,
         },
-        identifyAccount: identifyPactumDisputesAccount,
-        identifyInstruction: identifyPactumDisputesInstruction,
-        parseInstruction: parsePactumDisputesInstruction,
       },
     });
   };

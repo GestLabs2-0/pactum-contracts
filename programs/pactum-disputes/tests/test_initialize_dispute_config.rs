@@ -22,7 +22,6 @@ fn initialize_dispute_config_succeeds_for_global_authority() {
                 p2p_window_secs: 86_400,
                 vote_window_secs: 172_800,
                 reveal_window_secs: 43_200,
-                arbiter_sla_slash_bps: 500,
                 no_fault_fee_bps: 5_000,
             },
         }
@@ -44,7 +43,6 @@ fn initialize_dispute_config_succeeds_for_global_authority() {
     assert_eq!(cfg.p2p_window_secs, 86_400);
     assert_eq!(cfg.vote_window_secs, 172_800);
     assert_eq!(cfg.reveal_window_secs, 43_200);
-    assert_eq!(cfg.arbiter_sla_slash_bps, 500);
     assert_eq!(cfg.no_fault_fee_bps, 5_000);
 }
 
@@ -61,7 +59,6 @@ fn initialize_dispute_config_rejects_unauthorized_signer() {
                 p2p_window_secs: 86_400,
                 vote_window_secs: 172_800,
                 reveal_window_secs: 43_200,
-                arbiter_sla_slash_bps: 500,
                 no_fault_fee_bps: 5_000,
             },
         }
@@ -88,8 +85,7 @@ fn initialize_dispute_config_rejects_invalid_bps() {
                 p2p_window_secs: 86_400,
                 vote_window_secs: 172_800,
                 reveal_window_secs: 43_200,
-                arbiter_sla_slash_bps: 10_001,
-                no_fault_fee_bps: 5_000,
+                no_fault_fee_bps: 10_001,
             },
         }
         .data(),

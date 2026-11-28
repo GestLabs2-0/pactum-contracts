@@ -9,7 +9,6 @@
 import {
   isProgramError,
   type Address,
-  type HasAddress,
   type SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
   type SolanaError,
 } from "@solana/kit";
@@ -29,29 +28,26 @@ export const PACTUM_TREASURY_ERROR__INVALID_TOKEN_MINT = 0x1774; // 6004
 export const PACTUM_TREASURY_ERROR__ZERO_AMOUNT = 0x1775; // 6005
 /** JudgeBanned: Judge is locally banned in this marketplace */
 export const PACTUM_TREASURY_ERROR__JUDGE_BANNED = 0x1776; // 6006
-/** ArbiterInactive: Arbiter profile is not active */
-export const PACTUM_TREASURY_ERROR__ARBITER_INACTIVE = 0x1777; // 6007
 /** StakeBelowMinimum: Resulting stake is below the marketplace minimum */
-export const PACTUM_TREASURY_ERROR__STAKE_BELOW_MINIMUM = 0x1778; // 6008
+export const PACTUM_TREASURY_ERROR__STAKE_BELOW_MINIMUM = 0x1777; // 6007
 /** StakeAboveMaximum: Resulting stake exceeds the marketplace maximum */
-export const PACTUM_TREASURY_ERROR__STAKE_ABOVE_MAXIMUM = 0x1779; // 6009
+export const PACTUM_TREASURY_ERROR__STAKE_ABOVE_MAXIMUM = 0x1778; // 6008
 /** InsufficientStake: Insufficient staked balance */
-export const PACTUM_TREASURY_ERROR__INSUFFICIENT_STAKE = 0x177a; // 6010
+export const PACTUM_TREASURY_ERROR__INSUFFICIENT_STAKE = 0x1779; // 6009
 /** ActiveDisputesExist: Cannot unstake while active disputes are assigned */
-export const PACTUM_TREASURY_ERROR__ACTIVE_DISPUTES_EXIST = 0x177b; // 6011
+export const PACTUM_TREASURY_ERROR__ACTIVE_DISPUTES_EXIST = 0x177a; // 6010
 /** InvalidTargetRole: Invalid target role for slashing */
-export const PACTUM_TREASURY_ERROR__INVALID_TARGET_ROLE = 0x177c; // 6012
+export const PACTUM_TREASURY_ERROR__INVALID_TARGET_ROLE = 0x177b; // 6011
 /** MissingTargetAccount: Missing target role account */
-export const PACTUM_TREASURY_ERROR__MISSING_TARGET_ACCOUNT = 0x177d; // 6013
+export const PACTUM_TREASURY_ERROR__MISSING_TARGET_ACCOUNT = 0x177c; // 6012
 /** InvalidMarketplace: Target account does not belong to the provided marketplace */
-export const PACTUM_TREASURY_ERROR__INVALID_MARKETPLACE = 0x177e; // 6014
+export const PACTUM_TREASURY_ERROR__INVALID_MARKETPLACE = 0x177d; // 6013
 /** MathOverflow: Arithmetic overflow or underflow */
-export const PACTUM_TREASURY_ERROR__MATH_OVERFLOW = 0x177f; // 6015
+export const PACTUM_TREASURY_ERROR__MATH_OVERFLOW = 0x177e; // 6014
 
 export type PactumTreasuryError =
   | typeof PACTUM_TREASURY_ERROR__ACTIVE_DISPUTES_EXIST
   | typeof PACTUM_TREASURY_ERROR__ALREADY_INITIALIZED
-  | typeof PACTUM_TREASURY_ERROR__ARBITER_INACTIVE
   | typeof PACTUM_TREASURY_ERROR__INSUFFICIENT_STAKE
   | typeof PACTUM_TREASURY_ERROR__INVALID_MARKETPLACE
   | typeof PACTUM_TREASURY_ERROR__INVALID_STAKE_VAULT
@@ -67,12 +63,12 @@ export type PactumTreasuryError =
   | typeof PACTUM_TREASURY_ERROR__ZERO_AMOUNT;
 
 let pactumTreasuryErrorMessages:
-  Record<PactumTreasuryError, string> | undefined;
+  | Record<PactumTreasuryError, string>
+  | undefined;
 if (process.env["NODE_ENV"] !== "production") {
   pactumTreasuryErrorMessages = {
     [PACTUM_TREASURY_ERROR__ACTIVE_DISPUTES_EXIST]: `Cannot unstake while active disputes are assigned`,
     [PACTUM_TREASURY_ERROR__ALREADY_INITIALIZED]: `Treasury is already initialized`,
-    [PACTUM_TREASURY_ERROR__ARBITER_INACTIVE]: `Arbiter profile is not active`,
     [PACTUM_TREASURY_ERROR__INSUFFICIENT_STAKE]: `Insufficient staked balance`,
     [PACTUM_TREASURY_ERROR__INVALID_MARKETPLACE]: `Target account does not belong to the provided marketplace`,
     [PACTUM_TREASURY_ERROR__INVALID_STAKE_VAULT]: `The stake vault account does not match the configured vault`,
@@ -109,19 +105,12 @@ export function isPactumTreasuryError<
     instructions: Record<number, { programAddress: Address }>;
   },
   code?: TProgramErrorCode,
-  config: { programAddress?: Address | HasAddress } = {},
 ): error is SolanaError<typeof SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM> &
   Readonly<{ context: Readonly<{ code: TProgramErrorCode }> }> {
-  const programAddressInput =
-    config.programAddress ?? PACTUM_TREASURY_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
   return isProgramError<TProgramErrorCode>(
     error,
     transactionMessage,
-    programAddress,
+    PACTUM_TREASURY_PROGRAM_ADDRESS,
     code,
   );
 }

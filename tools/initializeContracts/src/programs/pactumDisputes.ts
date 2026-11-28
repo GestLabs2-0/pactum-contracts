@@ -31,7 +31,6 @@ export async function initializePactumDisputes(
 		p2pWindowSecs: args.p2pWindowSecs ?? 172_800,
 		voteWindowSecs: args.voteWindowSecs ?? 172_800,
 		revealWindowSecs: args.revealWindowSecs ?? 86_400,
-		arbiterSlaSlashBps: args.arbiterSlaSlashBps ?? 500,
 		noFaultFeeBps: args.noFaultFeeBps ?? 5_000,
 	});
 

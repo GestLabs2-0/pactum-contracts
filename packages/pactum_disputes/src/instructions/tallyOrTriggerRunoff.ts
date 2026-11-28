@@ -32,12 +32,14 @@ import {
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
+  getAddressFromResolvedInstructionAccount,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
-import { findCpiAuthorityPda, findDisputeConfigPda } from "../pdas";
+import {
+  findCpiAuthorityPda,
+  findDisputeConfigPda,
+  findJuryBoardPda,
+} from "../pdas";
 import { PACTUM_DISPUTES_PROGRAM_ADDRESS } from "../programs";
 
 export const TALLY_OR_TRIGGER_RUNOFF_DISCRIMINATOR: ReadonlyUint8Array =
@@ -52,8 +54,8 @@ export function getTallyOrTriggerRunoffDiscriminatorBytes(): ReadonlyUint8Array 
 export type TallyOrTriggerRunoffInstruction<
   TProgram extends string = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
   TAccountDispute extends string | AccountMeta<string> = string,
+  TAccountJuryBoard extends string | AccountMeta<string> = string,
   TAccountDisputeConfig extends string | AccountMeta<string> = string,
-  TAccountMarketplace extends string | AccountMeta<string> = string,
   TAccountClient extends string | AccountMeta<string> = string,
   TAccountProvider extends string | AccountMeta<string> = string,
   TAccountAgreement extends string | AccountMeta<string> = string,
@@ -63,19 +65,14 @@ export type TallyOrTriggerRunoffInstruction<
   TAccountProviderTokenAccount extends string | AccountMeta<string> = string,
   TAccountPlatformVault extends string | AccountMeta<string> = string,
   TAccountFeeDestination extends string | AccountMeta<string> = string,
-  TAccountJudgeStakeVault extends string | AccountMeta<string> = string,
   TAccountUsdcMint extends string | AccountMeta<string> = string,
   TAccountRentPayer extends string | AccountMeta<string> = string,
   TAccountEscrowConfig extends string | AccountMeta<string> = string,
-  TAccountTreasuryConfig extends string | AccountMeta<string> = string,
   TAccountGlobalConfig extends string | AccountMeta<string> = string,
   TAccountCpiAuthority extends string | AccountMeta<string> = string,
   TAccountEscrowCpiAuthority extends string | AccountMeta<string> = string,
-  TAccountTreasuryCpiAuthority extends string | AccountMeta<string> = string,
   TAccountEscrowProgram extends string | AccountMeta<string> =
     "68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a",
-  TAccountTreasuryProgram extends string | AccountMeta<string> =
-    "HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY",
   TAccountCoreProgram extends string | AccountMeta<string> =
     "9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW",
   TAccountTokenProgram extends string | AccountMeta<string> =
@@ -88,12 +85,12 @@ export type TallyOrTriggerRunoffInstruction<
       TAccountDispute extends string
         ? WritableAccount<TAccountDispute>
         : TAccountDispute,
+      TAccountJuryBoard extends string
+        ? WritableAccount<TAccountJuryBoard>
+        : TAccountJuryBoard,
       TAccountDisputeConfig extends string
         ? ReadonlyAccount<TAccountDisputeConfig>
         : TAccountDisputeConfig,
-      TAccountMarketplace extends string
-        ? ReadonlyAccount<TAccountMarketplace>
-        : TAccountMarketplace,
       TAccountClient extends string
         ? WritableAccount<TAccountClient>
         : TAccountClient,
@@ -121,9 +118,6 @@ export type TallyOrTriggerRunoffInstruction<
       TAccountFeeDestination extends string
         ? WritableAccount<TAccountFeeDestination>
         : TAccountFeeDestination,
-      TAccountJudgeStakeVault extends string
-        ? WritableAccount<TAccountJudgeStakeVault>
-        : TAccountJudgeStakeVault,
       TAccountUsdcMint extends string
         ? ReadonlyAccount<TAccountUsdcMint>
         : TAccountUsdcMint,
@@ -133,9 +127,6 @@ export type TallyOrTriggerRunoffInstruction<
       TAccountEscrowConfig extends string
         ? ReadonlyAccount<TAccountEscrowConfig>
         : TAccountEscrowConfig,
-      TAccountTreasuryConfig extends string
-        ? ReadonlyAccount<TAccountTreasuryConfig>
-        : TAccountTreasuryConfig,
       TAccountGlobalConfig extends string
         ? ReadonlyAccount<TAccountGlobalConfig>
         : TAccountGlobalConfig,
@@ -145,15 +136,9 @@ export type TallyOrTriggerRunoffInstruction<
       TAccountEscrowCpiAuthority extends string
         ? ReadonlyAccount<TAccountEscrowCpiAuthority>
         : TAccountEscrowCpiAuthority,
-      TAccountTreasuryCpiAuthority extends string
-        ? ReadonlyAccount<TAccountTreasuryCpiAuthority>
-        : TAccountTreasuryCpiAuthority,
       TAccountEscrowProgram extends string
         ? ReadonlyAccount<TAccountEscrowProgram>
         : TAccountEscrowProgram,
-      TAccountTreasuryProgram extends string
-        ? ReadonlyAccount<TAccountTreasuryProgram>
-        : TAccountTreasuryProgram,
       TAccountCoreProgram extends string
         ? ReadonlyAccount<TAccountCoreProgram>
         : TAccountCoreProgram,
@@ -197,106 +182,79 @@ export function getTallyOrTriggerRunoffInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type TallyOrTriggerRunoffAsyncInput<
-  TAccountDispute extends InstructionAccountInput = InstructionAccountInput,
-  TAccountDisputeConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountAgreement extends InstructionAccountInput = InstructionAccountInput,
-  TAccountReservation extends InstructionAccountInput = InstructionAccountInput,
-  TAccountEscrowVault extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClientTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountProviderTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountPlatformVault extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountFeeDestination extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountJudgeStakeVault extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput = InstructionAccountInput,
-  TAccountRentPayer extends InstructionAccountInput = InstructionAccountInput,
-  TAccountEscrowConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountTreasuryConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountEscrowCpiAuthority extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountTreasuryCpiAuthority extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountEscrowProgram extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountTreasuryProgram extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCoreProgram extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountDispute extends string = string,
+  TAccountJuryBoard extends string = string,
+  TAccountDisputeConfig extends string = string,
+  TAccountClient extends string = string,
+  TAccountProvider extends string = string,
+  TAccountAgreement extends string = string,
+  TAccountReservation extends string = string,
+  TAccountEscrowVault extends string = string,
+  TAccountClientTokenAccount extends string = string,
+  TAccountProviderTokenAccount extends string = string,
+  TAccountPlatformVault extends string = string,
+  TAccountFeeDestination extends string = string,
+  TAccountUsdcMint extends string = string,
+  TAccountRentPayer extends string = string,
+  TAccountEscrowConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountCpiAuthority extends string = string,
+  TAccountEscrowCpiAuthority extends string = string,
+  TAccountEscrowProgram extends string = string,
+  TAccountCoreProgram extends string = string,
+  TAccountTokenProgram extends string = string,
 > = {
-  dispute: TAccountDispute;
-  disputeConfig?: TAccountDisputeConfig;
-  marketplace: TAccountMarketplace;
-  client: TAccountClient;
-  provider: TAccountProvider;
-  agreement?: TAccountAgreement;
-  reservation?: TAccountReservation;
-  escrowVault: TAccountEscrowVault;
-  clientTokenAccount: TAccountClientTokenAccount;
-  providerTokenAccount: TAccountProviderTokenAccount;
-  platformVault: TAccountPlatformVault;
-  feeDestination: TAccountFeeDestination;
-  judgeStakeVault: TAccountJudgeStakeVault;
-  usdcMint: TAccountUsdcMint;
-  rentPayer: TAccountRentPayer;
-  escrowConfig: TAccountEscrowConfig;
-  treasuryConfig: TAccountTreasuryConfig;
-  globalConfig?: TAccountGlobalConfig;
-  cpiAuthority?: TAccountCpiAuthority;
-  escrowCpiAuthority: TAccountEscrowCpiAuthority;
-  treasuryCpiAuthority: TAccountTreasuryCpiAuthority;
-  escrowProgram?: TAccountEscrowProgram;
-  treasuryProgram?: TAccountTreasuryProgram;
-  coreProgram?: TAccountCoreProgram;
-  tokenProgram?: TAccountTokenProgram;
+  dispute: Address<TAccountDispute>;
+  juryBoard?: Address<TAccountJuryBoard>;
+  disputeConfig?: Address<TAccountDisputeConfig>;
+  client: Address<TAccountClient>;
+  provider: Address<TAccountProvider>;
+  agreement?: Address<TAccountAgreement>;
+  reservation?: Address<TAccountReservation>;
+  escrowVault: Address<TAccountEscrowVault>;
+  clientTokenAccount: Address<TAccountClientTokenAccount>;
+  providerTokenAccount: Address<TAccountProviderTokenAccount>;
+  platformVault: Address<TAccountPlatformVault>;
+  feeDestination: Address<TAccountFeeDestination>;
+  usdcMint: Address<TAccountUsdcMint>;
+  rentPayer: Address<TAccountRentPayer>;
+  escrowConfig: Address<TAccountEscrowConfig>;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  cpiAuthority?: Address<TAccountCpiAuthority>;
+  escrowCpiAuthority: Address<TAccountEscrowCpiAuthority>;
+  escrowProgram?: Address<TAccountEscrowProgram>;
+  coreProgram?: Address<TAccountCoreProgram>;
+  tokenProgram?: Address<TAccountTokenProgram>;
 };
 
 export async function getTallyOrTriggerRunoffInstructionAsync<
-  TAccountDispute extends InstructionAccountInput,
-  TAccountDisputeConfig extends InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountAgreement extends InstructionAccountInput,
-  TAccountReservation extends InstructionAccountInput,
-  TAccountEscrowVault extends InstructionAccountInput,
-  TAccountClientTokenAccount extends InstructionAccountInput,
-  TAccountProviderTokenAccount extends InstructionAccountInput,
-  TAccountPlatformVault extends InstructionAccountInput,
-  TAccountFeeDestination extends InstructionAccountInput,
-  TAccountJudgeStakeVault extends InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput,
-  TAccountRentPayer extends InstructionAccountInput,
-  TAccountEscrowConfig extends InstructionAccountInput,
-  TAccountTreasuryConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput,
-  TAccountEscrowCpiAuthority extends InstructionAccountInput,
-  TAccountTreasuryCpiAuthority extends InstructionAccountInput,
-  TAccountEscrowProgram extends InstructionAccountInput,
-  TAccountTreasuryProgram extends InstructionAccountInput,
-  TAccountCoreProgram extends InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput,
+  TAccountDispute extends string,
+  TAccountJuryBoard extends string,
+  TAccountDisputeConfig extends string,
+  TAccountClient extends string,
+  TAccountProvider extends string,
+  TAccountAgreement extends string,
+  TAccountReservation extends string,
+  TAccountEscrowVault extends string,
+  TAccountClientTokenAccount extends string,
+  TAccountProviderTokenAccount extends string,
+  TAccountPlatformVault extends string,
+  TAccountFeeDestination extends string,
+  TAccountUsdcMint extends string,
+  TAccountRentPayer extends string,
+  TAccountEscrowConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountCpiAuthority extends string,
+  TAccountEscrowCpiAuthority extends string,
+  TAccountEscrowProgram extends string,
+  TAccountCoreProgram extends string,
+  TAccountTokenProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
 >(
   input: TallyOrTriggerRunoffAsyncInput<
     TAccountDispute,
+    TAccountJuryBoard,
     TAccountDisputeConfig,
-    TAccountMarketplace,
     TAccountClient,
     TAccountProvider,
     TAccountAgreement,
@@ -306,262 +264,79 @@ export async function getTallyOrTriggerRunoffInstructionAsync<
     TAccountProviderTokenAccount,
     TAccountPlatformVault,
     TAccountFeeDestination,
-    TAccountJudgeStakeVault,
     TAccountUsdcMint,
     TAccountRentPayer,
     TAccountEscrowConfig,
-    TAccountTreasuryConfig,
     TAccountGlobalConfig,
     TAccountCpiAuthority,
     TAccountEscrowCpiAuthority,
-    TAccountTreasuryCpiAuthority,
     TAccountEscrowProgram,
-    TAccountTreasuryProgram,
     TAccountCoreProgram,
     TAccountTokenProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   TallyOrTriggerRunoffInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountDispute,
-      InstructionAccountInputAddress<TAccountDispute>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountDisputeConfig,
-      InstructionAccountInputAddress<TAccountDisputeConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAgreement,
-      InstructionAccountInputAddress<TAccountAgreement>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountReservation,
-      InstructionAccountInputAddress<TAccountReservation>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowVault,
-      InstructionAccountInputAddress<TAccountEscrowVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClientTokenAccount,
-      InstructionAccountInputAddress<TAccountClientTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProviderTokenAccount,
-      InstructionAccountInputAddress<TAccountProviderTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPlatformVault,
-      InstructionAccountInputAddress<TAccountPlatformVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountFeeDestination,
-      InstructionAccountInputAddress<TAccountFeeDestination>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJudgeStakeVault,
-      InstructionAccountInputAddress<TAccountJudgeStakeVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRentPayer,
-      InstructionAccountInputAddress<TAccountRentPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowConfig,
-      InstructionAccountInputAddress<TAccountEscrowConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryConfig,
-      InstructionAccountInputAddress<TAccountTreasuryConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowCpiAuthority,
-      InstructionAccountInputAddress<TAccountEscrowCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryCpiAuthority,
-      InstructionAccountInputAddress<TAccountTreasuryCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowProgram,
-      InstructionAccountInputAddress<TAccountEscrowProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryProgram,
-      InstructionAccountInputAddress<TAccountTreasuryProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreProgram,
-      InstructionAccountInputAddress<TAccountCoreProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountDispute,
+    TAccountJuryBoard,
+    TAccountDisputeConfig,
+    TAccountClient,
+    TAccountProvider,
+    TAccountAgreement,
+    TAccountReservation,
+    TAccountEscrowVault,
+    TAccountClientTokenAccount,
+    TAccountProviderTokenAccount,
+    TAccountPlatformVault,
+    TAccountFeeDestination,
+    TAccountUsdcMint,
+    TAccountRentPayer,
+    TAccountEscrowConfig,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority,
+    TAccountEscrowCpiAuthority,
+    TAccountEscrowProgram,
+    TAccountCoreProgram,
+    TAccountTokenProgram
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    dispute: {
-      value: input.dispute ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    disputeConfig: {
-      value: input.disputeConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    client: { value: input.client ?? null, isSigner: false, isWritable: true },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    agreement: {
-      value: input.agreement ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    reservation: {
-      value: input.reservation ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    escrowVault: {
-      value: input.escrowVault ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    dispute: { value: input.dispute ?? null, isWritable: true },
+    juryBoard: { value: input.juryBoard ?? null, isWritable: true },
+    disputeConfig: { value: input.disputeConfig ?? null, isWritable: false },
+    client: { value: input.client ?? null, isWritable: true },
+    provider: { value: input.provider ?? null, isWritable: true },
+    agreement: { value: input.agreement ?? null, isWritable: true },
+    reservation: { value: input.reservation ?? null, isWritable: true },
+    escrowVault: { value: input.escrowVault ?? null, isWritable: true },
     clientTokenAccount: {
       value: input.clientTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
     providerTokenAccount: {
       value: input.providerTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    platformVault: {
-      value: input.platformVault ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    feeDestination: {
-      value: input.feeDestination ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    judgeStakeVault: {
-      value: input.judgeStakeVault ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    usdcMint: {
-      value: input.usdcMint ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    rentPayer: {
-      value: input.rentPayer ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    escrowConfig: {
-      value: input.escrowConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    treasuryConfig: {
-      value: input.treasuryConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    cpiAuthority: {
-      value: input.cpiAuthority ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    platformVault: { value: input.platformVault ?? null, isWritable: true },
+    feeDestination: { value: input.feeDestination ?? null, isWritable: true },
+    usdcMint: { value: input.usdcMint ?? null, isWritable: false },
+    rentPayer: { value: input.rentPayer ?? null, isWritable: true },
+    escrowConfig: { value: input.escrowConfig ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
     escrowCpiAuthority: {
       value: input.escrowCpiAuthority ?? null,
-      isSigner: false,
       isWritable: false,
     },
-    treasuryCpiAuthority: {
-      value: input.treasuryCpiAuthority ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    escrowProgram: {
-      value: input.escrowProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    treasuryProgram: {
-      value: input.treasuryProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    coreProgram: {
-      value: input.coreProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    tokenProgram: {
-      value: input.tokenProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    escrowProgram: { value: input.escrowProgram ?? null, isWritable: false },
+    coreProgram: { value: input.coreProgram ?? null, isWritable: false },
+    tokenProgram: { value: input.tokenProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -569,10 +344,16 @@ export async function getTallyOrTriggerRunoffInstructionAsync<
   >;
 
   // Resolve default values.
-  if (!accounts.disputeConfig.value) {
-    accounts.disputeConfig.value = await findDisputeConfigPda({
-      programAddress,
+  if (!accounts.juryBoard.value) {
+    accounts.juryBoard.value = await findJuryBoardPda({
+      dispute: getAddressFromResolvedInstructionAccount(
+        "dispute",
+        accounts.dispute.value,
+      ),
     });
+  }
+  if (!accounts.disputeConfig.value) {
+    accounts.disputeConfig.value = await findDisputeConfigPda();
   }
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
@@ -588,15 +369,11 @@ export async function getTallyOrTriggerRunoffInstructionAsync<
     });
   }
   if (!accounts.cpiAuthority.value) {
-    accounts.cpiAuthority.value = await findCpiAuthorityPda({ programAddress });
+    accounts.cpiAuthority.value = await findCpiAuthorityPda();
   }
   if (!accounts.escrowProgram.value) {
     accounts.escrowProgram.value =
       "68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a" as Address<"68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a">;
-  }
-  if (!accounts.treasuryProgram.value) {
-    accounts.treasuryProgram.value =
-      "HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY" as Address<"HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY">;
   }
   if (!accounts.coreProgram.value) {
     accounts.coreProgram.value =
@@ -607,11 +384,12 @@ export async function getTallyOrTriggerRunoffInstructionAsync<
       "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" as Address<"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("dispute", accounts.dispute),
+      getAccountMeta("juryBoard", accounts.juryBoard),
       getAccountMeta("disputeConfig", accounts.disputeConfig),
-      getAccountMeta("marketplace", accounts.marketplace),
       getAccountMeta("client", accounts.client),
       getAccountMeta("provider", accounts.provider),
       getAccountMeta("agreement", accounts.agreement),
@@ -621,17 +399,13 @@ export async function getTallyOrTriggerRunoffInstructionAsync<
       getAccountMeta("providerTokenAccount", accounts.providerTokenAccount),
       getAccountMeta("platformVault", accounts.platformVault),
       getAccountMeta("feeDestination", accounts.feeDestination),
-      getAccountMeta("judgeStakeVault", accounts.judgeStakeVault),
       getAccountMeta("usdcMint", accounts.usdcMint),
       getAccountMeta("rentPayer", accounts.rentPayer),
       getAccountMeta("escrowConfig", accounts.escrowConfig),
-      getAccountMeta("treasuryConfig", accounts.treasuryConfig),
       getAccountMeta("globalConfig", accounts.globalConfig),
       getAccountMeta("cpiAuthority", accounts.cpiAuthority),
       getAccountMeta("escrowCpiAuthority", accounts.escrowCpiAuthority),
-      getAccountMeta("treasuryCpiAuthority", accounts.treasuryCpiAuthority),
       getAccountMeta("escrowProgram", accounts.escrowProgram),
-      getAccountMeta("treasuryProgram", accounts.treasuryProgram),
       getAccountMeta("coreProgram", accounts.coreProgram),
       getAccountMeta("tokenProgram", accounts.tokenProgram),
     ],
@@ -639,210 +413,104 @@ export async function getTallyOrTriggerRunoffInstructionAsync<
     programAddress,
   } as TallyOrTriggerRunoffInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountDispute,
-      InstructionAccountInputAddress<TAccountDispute>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountDisputeConfig,
-      InstructionAccountInputAddress<TAccountDisputeConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAgreement,
-      InstructionAccountInputAddress<TAccountAgreement>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountReservation,
-      InstructionAccountInputAddress<TAccountReservation>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowVault,
-      InstructionAccountInputAddress<TAccountEscrowVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClientTokenAccount,
-      InstructionAccountInputAddress<TAccountClientTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProviderTokenAccount,
-      InstructionAccountInputAddress<TAccountProviderTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPlatformVault,
-      InstructionAccountInputAddress<TAccountPlatformVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountFeeDestination,
-      InstructionAccountInputAddress<TAccountFeeDestination>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJudgeStakeVault,
-      InstructionAccountInputAddress<TAccountJudgeStakeVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRentPayer,
-      InstructionAccountInputAddress<TAccountRentPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowConfig,
-      InstructionAccountInputAddress<TAccountEscrowConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryConfig,
-      InstructionAccountInputAddress<TAccountTreasuryConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowCpiAuthority,
-      InstructionAccountInputAddress<TAccountEscrowCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryCpiAuthority,
-      InstructionAccountInputAddress<TAccountTreasuryCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowProgram,
-      InstructionAccountInputAddress<TAccountEscrowProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryProgram,
-      InstructionAccountInputAddress<TAccountTreasuryProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreProgram,
-      InstructionAccountInputAddress<TAccountCoreProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountDispute,
+    TAccountJuryBoard,
+    TAccountDisputeConfig,
+    TAccountClient,
+    TAccountProvider,
+    TAccountAgreement,
+    TAccountReservation,
+    TAccountEscrowVault,
+    TAccountClientTokenAccount,
+    TAccountProviderTokenAccount,
+    TAccountPlatformVault,
+    TAccountFeeDestination,
+    TAccountUsdcMint,
+    TAccountRentPayer,
+    TAccountEscrowConfig,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority,
+    TAccountEscrowCpiAuthority,
+    TAccountEscrowProgram,
+    TAccountCoreProgram,
+    TAccountTokenProgram
   >);
 }
 
 export type TallyOrTriggerRunoffInput<
-  TAccountDispute extends InstructionAccountInput = InstructionAccountInput,
-  TAccountDisputeConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountAgreement extends InstructionAccountInput = InstructionAccountInput,
-  TAccountReservation extends InstructionAccountInput = InstructionAccountInput,
-  TAccountEscrowVault extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClientTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountProviderTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountPlatformVault extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountFeeDestination extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountJudgeStakeVault extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput = InstructionAccountInput,
-  TAccountRentPayer extends InstructionAccountInput = InstructionAccountInput,
-  TAccountEscrowConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountTreasuryConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountEscrowCpiAuthority extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountTreasuryCpiAuthority extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountEscrowProgram extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountTreasuryProgram extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCoreProgram extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountDispute extends string = string,
+  TAccountJuryBoard extends string = string,
+  TAccountDisputeConfig extends string = string,
+  TAccountClient extends string = string,
+  TAccountProvider extends string = string,
+  TAccountAgreement extends string = string,
+  TAccountReservation extends string = string,
+  TAccountEscrowVault extends string = string,
+  TAccountClientTokenAccount extends string = string,
+  TAccountProviderTokenAccount extends string = string,
+  TAccountPlatformVault extends string = string,
+  TAccountFeeDestination extends string = string,
+  TAccountUsdcMint extends string = string,
+  TAccountRentPayer extends string = string,
+  TAccountEscrowConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountCpiAuthority extends string = string,
+  TAccountEscrowCpiAuthority extends string = string,
+  TAccountEscrowProgram extends string = string,
+  TAccountCoreProgram extends string = string,
+  TAccountTokenProgram extends string = string,
 > = {
-  dispute: TAccountDispute;
-  disputeConfig: TAccountDisputeConfig;
-  marketplace: TAccountMarketplace;
-  client: TAccountClient;
-  provider: TAccountProvider;
-  agreement?: TAccountAgreement;
-  reservation?: TAccountReservation;
-  escrowVault: TAccountEscrowVault;
-  clientTokenAccount: TAccountClientTokenAccount;
-  providerTokenAccount: TAccountProviderTokenAccount;
-  platformVault: TAccountPlatformVault;
-  feeDestination: TAccountFeeDestination;
-  judgeStakeVault: TAccountJudgeStakeVault;
-  usdcMint: TAccountUsdcMint;
-  rentPayer: TAccountRentPayer;
-  escrowConfig: TAccountEscrowConfig;
-  treasuryConfig: TAccountTreasuryConfig;
-  globalConfig: TAccountGlobalConfig;
-  cpiAuthority: TAccountCpiAuthority;
-  escrowCpiAuthority: TAccountEscrowCpiAuthority;
-  treasuryCpiAuthority: TAccountTreasuryCpiAuthority;
-  escrowProgram?: TAccountEscrowProgram;
-  treasuryProgram?: TAccountTreasuryProgram;
-  coreProgram?: TAccountCoreProgram;
-  tokenProgram?: TAccountTokenProgram;
+  dispute: Address<TAccountDispute>;
+  juryBoard: Address<TAccountJuryBoard>;
+  disputeConfig: Address<TAccountDisputeConfig>;
+  client: Address<TAccountClient>;
+  provider: Address<TAccountProvider>;
+  agreement?: Address<TAccountAgreement>;
+  reservation?: Address<TAccountReservation>;
+  escrowVault: Address<TAccountEscrowVault>;
+  clientTokenAccount: Address<TAccountClientTokenAccount>;
+  providerTokenAccount: Address<TAccountProviderTokenAccount>;
+  platformVault: Address<TAccountPlatformVault>;
+  feeDestination: Address<TAccountFeeDestination>;
+  usdcMint: Address<TAccountUsdcMint>;
+  rentPayer: Address<TAccountRentPayer>;
+  escrowConfig: Address<TAccountEscrowConfig>;
+  globalConfig: Address<TAccountGlobalConfig>;
+  cpiAuthority: Address<TAccountCpiAuthority>;
+  escrowCpiAuthority: Address<TAccountEscrowCpiAuthority>;
+  escrowProgram?: Address<TAccountEscrowProgram>;
+  coreProgram?: Address<TAccountCoreProgram>;
+  tokenProgram?: Address<TAccountTokenProgram>;
 };
 
 export function getTallyOrTriggerRunoffInstruction<
-  TAccountDispute extends InstructionAccountInput,
-  TAccountDisputeConfig extends InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountAgreement extends InstructionAccountInput,
-  TAccountReservation extends InstructionAccountInput,
-  TAccountEscrowVault extends InstructionAccountInput,
-  TAccountClientTokenAccount extends InstructionAccountInput,
-  TAccountProviderTokenAccount extends InstructionAccountInput,
-  TAccountPlatformVault extends InstructionAccountInput,
-  TAccountFeeDestination extends InstructionAccountInput,
-  TAccountJudgeStakeVault extends InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput,
-  TAccountRentPayer extends InstructionAccountInput,
-  TAccountEscrowConfig extends InstructionAccountInput,
-  TAccountTreasuryConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput,
-  TAccountEscrowCpiAuthority extends InstructionAccountInput,
-  TAccountTreasuryCpiAuthority extends InstructionAccountInput,
-  TAccountEscrowProgram extends InstructionAccountInput,
-  TAccountTreasuryProgram extends InstructionAccountInput,
-  TAccountCoreProgram extends InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput,
+  TAccountDispute extends string,
+  TAccountJuryBoard extends string,
+  TAccountDisputeConfig extends string,
+  TAccountClient extends string,
+  TAccountProvider extends string,
+  TAccountAgreement extends string,
+  TAccountReservation extends string,
+  TAccountEscrowVault extends string,
+  TAccountClientTokenAccount extends string,
+  TAccountProviderTokenAccount extends string,
+  TAccountPlatformVault extends string,
+  TAccountFeeDestination extends string,
+  TAccountUsdcMint extends string,
+  TAccountRentPayer extends string,
+  TAccountEscrowConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountCpiAuthority extends string,
+  TAccountEscrowCpiAuthority extends string,
+  TAccountEscrowProgram extends string,
+  TAccountCoreProgram extends string,
+  TAccountTokenProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
 >(
   input: TallyOrTriggerRunoffInput<
     TAccountDispute,
+    TAccountJuryBoard,
     TAccountDisputeConfig,
-    TAccountMarketplace,
     TAccountClient,
     TAccountProvider,
     TAccountAgreement,
@@ -852,260 +520,77 @@ export function getTallyOrTriggerRunoffInstruction<
     TAccountProviderTokenAccount,
     TAccountPlatformVault,
     TAccountFeeDestination,
-    TAccountJudgeStakeVault,
     TAccountUsdcMint,
     TAccountRentPayer,
     TAccountEscrowConfig,
-    TAccountTreasuryConfig,
     TAccountGlobalConfig,
     TAccountCpiAuthority,
     TAccountEscrowCpiAuthority,
-    TAccountTreasuryCpiAuthority,
     TAccountEscrowProgram,
-    TAccountTreasuryProgram,
     TAccountCoreProgram,
     TAccountTokenProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): TallyOrTriggerRunoffInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountDispute,
-    InstructionAccountInputAddress<TAccountDispute>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountDisputeConfig,
-    InstructionAccountInputAddress<TAccountDisputeConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountMarketplace,
-    InstructionAccountInputAddress<TAccountMarketplace>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountClient,
-    InstructionAccountInputAddress<TAccountClient>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountProvider,
-    InstructionAccountInputAddress<TAccountProvider>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountAgreement,
-    InstructionAccountInputAddress<TAccountAgreement>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountReservation,
-    InstructionAccountInputAddress<TAccountReservation>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountEscrowVault,
-    InstructionAccountInputAddress<TAccountEscrowVault>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountClientTokenAccount,
-    InstructionAccountInputAddress<TAccountClientTokenAccount>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountProviderTokenAccount,
-    InstructionAccountInputAddress<TAccountProviderTokenAccount>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountPlatformVault,
-    InstructionAccountInputAddress<TAccountPlatformVault>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountFeeDestination,
-    InstructionAccountInputAddress<TAccountFeeDestination>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountJudgeStakeVault,
-    InstructionAccountInputAddress<TAccountJudgeStakeVault>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountUsdcMint,
-    InstructionAccountInputAddress<TAccountUsdcMint>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountRentPayer,
-    InstructionAccountInputAddress<TAccountRentPayer>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountEscrowConfig,
-    InstructionAccountInputAddress<TAccountEscrowConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountTreasuryConfig,
-    InstructionAccountInputAddress<TAccountTreasuryConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCpiAuthority,
-    InstructionAccountInputAddress<TAccountCpiAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountEscrowCpiAuthority,
-    InstructionAccountInputAddress<TAccountEscrowCpiAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountTreasuryCpiAuthority,
-    InstructionAccountInputAddress<TAccountTreasuryCpiAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountEscrowProgram,
-    InstructionAccountInputAddress<TAccountEscrowProgram>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountTreasuryProgram,
-    InstructionAccountInputAddress<TAccountTreasuryProgram>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCoreProgram,
-    InstructionAccountInputAddress<TAccountCoreProgram>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountTokenProgram,
-    InstructionAccountInputAddress<TAccountTokenProgram>
-  >
+  TAccountDispute,
+  TAccountJuryBoard,
+  TAccountDisputeConfig,
+  TAccountClient,
+  TAccountProvider,
+  TAccountAgreement,
+  TAccountReservation,
+  TAccountEscrowVault,
+  TAccountClientTokenAccount,
+  TAccountProviderTokenAccount,
+  TAccountPlatformVault,
+  TAccountFeeDestination,
+  TAccountUsdcMint,
+  TAccountRentPayer,
+  TAccountEscrowConfig,
+  TAccountGlobalConfig,
+  TAccountCpiAuthority,
+  TAccountEscrowCpiAuthority,
+  TAccountEscrowProgram,
+  TAccountCoreProgram,
+  TAccountTokenProgram
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    dispute: {
-      value: input.dispute ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    disputeConfig: {
-      value: input.disputeConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    client: { value: input.client ?? null, isSigner: false, isWritable: true },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    agreement: {
-      value: input.agreement ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    reservation: {
-      value: input.reservation ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    escrowVault: {
-      value: input.escrowVault ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    dispute: { value: input.dispute ?? null, isWritable: true },
+    juryBoard: { value: input.juryBoard ?? null, isWritable: true },
+    disputeConfig: { value: input.disputeConfig ?? null, isWritable: false },
+    client: { value: input.client ?? null, isWritable: true },
+    provider: { value: input.provider ?? null, isWritable: true },
+    agreement: { value: input.agreement ?? null, isWritable: true },
+    reservation: { value: input.reservation ?? null, isWritable: true },
+    escrowVault: { value: input.escrowVault ?? null, isWritable: true },
     clientTokenAccount: {
       value: input.clientTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
     providerTokenAccount: {
       value: input.providerTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    platformVault: {
-      value: input.platformVault ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    feeDestination: {
-      value: input.feeDestination ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    judgeStakeVault: {
-      value: input.judgeStakeVault ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    usdcMint: {
-      value: input.usdcMint ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    rentPayer: {
-      value: input.rentPayer ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    escrowConfig: {
-      value: input.escrowConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    treasuryConfig: {
-      value: input.treasuryConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    cpiAuthority: {
-      value: input.cpiAuthority ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    platformVault: { value: input.platformVault ?? null, isWritable: true },
+    feeDestination: { value: input.feeDestination ?? null, isWritable: true },
+    usdcMint: { value: input.usdcMint ?? null, isWritable: false },
+    rentPayer: { value: input.rentPayer ?? null, isWritable: true },
+    escrowConfig: { value: input.escrowConfig ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
     escrowCpiAuthority: {
       value: input.escrowCpiAuthority ?? null,
-      isSigner: false,
       isWritable: false,
     },
-    treasuryCpiAuthority: {
-      value: input.treasuryCpiAuthority ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    escrowProgram: {
-      value: input.escrowProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    treasuryProgram: {
-      value: input.treasuryProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    coreProgram: {
-      value: input.coreProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    tokenProgram: {
-      value: input.tokenProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    escrowProgram: { value: input.escrowProgram ?? null, isWritable: false },
+    coreProgram: { value: input.coreProgram ?? null, isWritable: false },
+    tokenProgram: { value: input.tokenProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -1117,10 +602,6 @@ export function getTallyOrTriggerRunoffInstruction<
     accounts.escrowProgram.value =
       "68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a" as Address<"68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a">;
   }
-  if (!accounts.treasuryProgram.value) {
-    accounts.treasuryProgram.value =
-      "HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY" as Address<"HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY">;
-  }
   if (!accounts.coreProgram.value) {
     accounts.coreProgram.value =
       "9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW" as Address<"9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW">;
@@ -1130,11 +611,12 @@ export function getTallyOrTriggerRunoffInstruction<
       "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" as Address<"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("dispute", accounts.dispute),
+      getAccountMeta("juryBoard", accounts.juryBoard),
       getAccountMeta("disputeConfig", accounts.disputeConfig),
-      getAccountMeta("marketplace", accounts.marketplace),
       getAccountMeta("client", accounts.client),
       getAccountMeta("provider", accounts.provider),
       getAccountMeta("agreement", accounts.agreement),
@@ -1144,17 +626,13 @@ export function getTallyOrTriggerRunoffInstruction<
       getAccountMeta("providerTokenAccount", accounts.providerTokenAccount),
       getAccountMeta("platformVault", accounts.platformVault),
       getAccountMeta("feeDestination", accounts.feeDestination),
-      getAccountMeta("judgeStakeVault", accounts.judgeStakeVault),
       getAccountMeta("usdcMint", accounts.usdcMint),
       getAccountMeta("rentPayer", accounts.rentPayer),
       getAccountMeta("escrowConfig", accounts.escrowConfig),
-      getAccountMeta("treasuryConfig", accounts.treasuryConfig),
       getAccountMeta("globalConfig", accounts.globalConfig),
       getAccountMeta("cpiAuthority", accounts.cpiAuthority),
       getAccountMeta("escrowCpiAuthority", accounts.escrowCpiAuthority),
-      getAccountMeta("treasuryCpiAuthority", accounts.treasuryCpiAuthority),
       getAccountMeta("escrowProgram", accounts.escrowProgram),
-      getAccountMeta("treasuryProgram", accounts.treasuryProgram),
       getAccountMeta("coreProgram", accounts.coreProgram),
       getAccountMeta("tokenProgram", accounts.tokenProgram),
     ],
@@ -1162,106 +640,27 @@ export function getTallyOrTriggerRunoffInstruction<
     programAddress,
   } as TallyOrTriggerRunoffInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountDispute,
-      InstructionAccountInputAddress<TAccountDispute>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountDisputeConfig,
-      InstructionAccountInputAddress<TAccountDisputeConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAgreement,
-      InstructionAccountInputAddress<TAccountAgreement>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountReservation,
-      InstructionAccountInputAddress<TAccountReservation>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowVault,
-      InstructionAccountInputAddress<TAccountEscrowVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClientTokenAccount,
-      InstructionAccountInputAddress<TAccountClientTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProviderTokenAccount,
-      InstructionAccountInputAddress<TAccountProviderTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPlatformVault,
-      InstructionAccountInputAddress<TAccountPlatformVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountFeeDestination,
-      InstructionAccountInputAddress<TAccountFeeDestination>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJudgeStakeVault,
-      InstructionAccountInputAddress<TAccountJudgeStakeVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRentPayer,
-      InstructionAccountInputAddress<TAccountRentPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowConfig,
-      InstructionAccountInputAddress<TAccountEscrowConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryConfig,
-      InstructionAccountInputAddress<TAccountTreasuryConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowCpiAuthority,
-      InstructionAccountInputAddress<TAccountEscrowCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryCpiAuthority,
-      InstructionAccountInputAddress<TAccountTreasuryCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowProgram,
-      InstructionAccountInputAddress<TAccountEscrowProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryProgram,
-      InstructionAccountInputAddress<TAccountTreasuryProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreProgram,
-      InstructionAccountInputAddress<TAccountCoreProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountDispute,
+    TAccountJuryBoard,
+    TAccountDisputeConfig,
+    TAccountClient,
+    TAccountProvider,
+    TAccountAgreement,
+    TAccountReservation,
+    TAccountEscrowVault,
+    TAccountClientTokenAccount,
+    TAccountProviderTokenAccount,
+    TAccountPlatformVault,
+    TAccountFeeDestination,
+    TAccountUsdcMint,
+    TAccountRentPayer,
+    TAccountEscrowConfig,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority,
+    TAccountEscrowCpiAuthority,
+    TAccountEscrowProgram,
+    TAccountCoreProgram,
+    TAccountTokenProgram
   >);
 }
 
@@ -1272,8 +671,8 @@ export type ParsedTallyOrTriggerRunoffInstruction<
   programAddress: Address<TProgram>;
   accounts: {
     dispute: TAccountMetas[0];
-    disputeConfig: TAccountMetas[1];
-    marketplace: TAccountMetas[2];
+    juryBoard: TAccountMetas[1];
+    disputeConfig: TAccountMetas[2];
     client: TAccountMetas[3];
     provider: TAccountMetas[4];
     agreement?: TAccountMetas[5] | undefined;
@@ -1283,19 +682,15 @@ export type ParsedTallyOrTriggerRunoffInstruction<
     providerTokenAccount: TAccountMetas[9];
     platformVault: TAccountMetas[10];
     feeDestination: TAccountMetas[11];
-    judgeStakeVault: TAccountMetas[12];
-    usdcMint: TAccountMetas[13];
-    rentPayer: TAccountMetas[14];
-    escrowConfig: TAccountMetas[15];
-    treasuryConfig: TAccountMetas[16];
-    globalConfig: TAccountMetas[17];
-    cpiAuthority: TAccountMetas[18];
-    escrowCpiAuthority: TAccountMetas[19];
-    treasuryCpiAuthority: TAccountMetas[20];
-    escrowProgram: TAccountMetas[21];
-    treasuryProgram: TAccountMetas[22];
-    coreProgram: TAccountMetas[23];
-    tokenProgram: TAccountMetas[24];
+    usdcMint: TAccountMetas[12];
+    rentPayer: TAccountMetas[13];
+    escrowConfig: TAccountMetas[14];
+    globalConfig: TAccountMetas[15];
+    cpiAuthority: TAccountMetas[16];
+    escrowCpiAuthority: TAccountMetas[17];
+    escrowProgram: TAccountMetas[18];
+    coreProgram: TAccountMetas[19];
+    tokenProgram: TAccountMetas[20];
   };
   data: TallyOrTriggerRunoffInstructionData;
 };
@@ -1308,12 +703,12 @@ export function parseTallyOrTriggerRunoffInstruction<
     InstructionWithAccounts<TAccountMetas> &
     InstructionWithData<ReadonlyUint8Array>,
 ): ParsedTallyOrTriggerRunoffInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 25) {
+  if (instruction.accounts.length < 21) {
     throw new SolanaError(
       SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
       {
         actualAccountMetas: instruction.accounts.length,
-        expectedAccountMetas: 25,
+        expectedAccountMetas: 21,
       },
     );
   }
@@ -1333,8 +728,8 @@ export function parseTallyOrTriggerRunoffInstruction<
     programAddress: instruction.programAddress,
     accounts: {
       dispute: getNextAccount(),
+      juryBoard: getNextAccount(),
       disputeConfig: getNextAccount(),
-      marketplace: getNextAccount(),
       client: getNextAccount(),
       provider: getNextAccount(),
       agreement: getNextOptionalAccount(),
@@ -1344,17 +739,13 @@ export function parseTallyOrTriggerRunoffInstruction<
       providerTokenAccount: getNextAccount(),
       platformVault: getNextAccount(),
       feeDestination: getNextAccount(),
-      judgeStakeVault: getNextAccount(),
       usdcMint: getNextAccount(),
       rentPayer: getNextAccount(),
       escrowConfig: getNextAccount(),
-      treasuryConfig: getNextAccount(),
       globalConfig: getNextAccount(),
       cpiAuthority: getNextAccount(),
       escrowCpiAuthority: getNextAccount(),
-      treasuryCpiAuthority: getNextAccount(),
       escrowProgram: getNextAccount(),
-      treasuryProgram: getNextAccount(),
       coreProgram: getNextAccount(),
       tokenProgram: getNextAccount(),
     },

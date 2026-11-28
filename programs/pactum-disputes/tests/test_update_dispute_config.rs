@@ -19,7 +19,6 @@ fn update_dispute_config_updates_fields_for_authority() {
                 p2p_window_secs: Some(3_600),
                 vote_window_secs: None,
                 reveal_window_secs: Some(7_200),
-                arbiter_sla_slash_bps: Some(1_000),
                 no_fault_fee_bps: None,
             },
         }
@@ -37,7 +36,6 @@ fn update_dispute_config_updates_fields_for_authority() {
     assert_eq!(cfg.p2p_window_secs, 3_600);
     assert_eq!(cfg.vote_window_secs, 172_800);
     assert_eq!(cfg.reveal_window_secs, 7_200);
-    assert_eq!(cfg.arbiter_sla_slash_bps, 1_000);
     assert_eq!(cfg.no_fault_fee_bps, 5_000);
 }
 
@@ -54,7 +52,6 @@ fn update_dispute_config_rejects_unauthorized_signer() {
                 p2p_window_secs: Some(3_600),
                 vote_window_secs: None,
                 reveal_window_secs: None,
-                arbiter_sla_slash_bps: None,
                 no_fault_fee_bps: None,
             },
         }

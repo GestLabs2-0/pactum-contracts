@@ -74,7 +74,6 @@ fn fund_agreement_deposits_client_funds_and_starts_deadline_clock() {
                 milestone_amounts: vec![40_000_000, 60_000_000],
                 step_duration_secs: 86_400,
                 deal_contract_hash: Some(contract_hash),
-                arbiter: None,
             },
         }
         .data(),

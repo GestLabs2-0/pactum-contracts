@@ -32,13 +32,6 @@ pub struct OfferCreated {
 }
 
 #[event]
-pub struct ArbiterReviewed {
-    pub marketplace: Pubkey,
-    pub authority: Pubkey,
-    pub approved: bool,
-}
-
-#[event]
 pub struct IntegratorInitialized {
     pub marketplace: Pubkey,
     pub authority: Pubkey,

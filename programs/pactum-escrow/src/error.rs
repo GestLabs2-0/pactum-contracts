@@ -147,8 +147,6 @@ pub enum PactumEscrowError {
     InvalidRentPayer,
 
     /// Provided arbiter fee destination does not match the agreement's arbiter.
-    #[msg("Invalid arbiter account")]
-    InvalidArbiterAccount,
 
     /// Amount must be strictly positive.
     #[msg("Amount must be greater than zero")]

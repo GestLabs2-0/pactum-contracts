@@ -17,8 +17,6 @@ import {
   fixEncoderSize,
   getAddressDecoder,
   getAddressEncoder,
-  getArrayDecoder,
-  getArrayEncoder,
   getBooleanDecoder,
   getBooleanEncoder,
   getBytesDecoder,
@@ -29,23 +27,17 @@ import {
   getOptionEncoder,
   getStructDecoder,
   getStructEncoder,
-  getU32Decoder,
-  getU32Encoder,
   getU8Decoder,
   getU8Encoder,
   transformEncoder,
   type Account,
   type Address,
-  type ClientWithRpc,
   type Codec,
   type Decoder,
   type EncodedAccount,
   type Encoder,
   type FetchAccountConfig,
   type FetchAccountsConfig,
-  type GetAccountInfoApi,
-  type GetMultipleAccountsApi,
-  type HasAddress,
   type MaybeAccount,
   type MaybeEncodedAccount,
   type Option,
@@ -61,8 +53,6 @@ import {
   getDisputeStatusEncoder,
   getPactumDisputesStateDisputeDisputeModeDecoder,
   getPactumDisputesStateDisputeDisputeModeEncoder,
-  getVoteChoiceDecoder,
-  getVoteChoiceEncoder,
   type DisputeOutcome,
   type DisputeOutcomeArgs,
   type DisputeParty,
@@ -71,8 +61,6 @@ import {
   type DisputeStatusArgs,
   type PactumDisputesStateDisputeDisputeMode,
   type PactumDisputesStateDisputeDisputeModeArgs,
-  type VoteChoice,
-  type VoteChoiceArgs,
 } from "../types";
 
 export const DISPUTE_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
@@ -91,13 +79,6 @@ export type Dispute = {
   provider: Address;
   openedBy: DisputeParty;
   mode: PactumDisputesStateDisputeDisputeMode;
-  assignedArbiter: Option<Address>;
-  proposedReplacementArbiter: Option<Address>;
-  proposedBy: Option<DisputeParty>;
-  selectedLeaves: Array<number>;
-  panelSize: number;
-  round: number;
-  runoffChoices: Option<Array<VoteChoice>>;
   clientEvidence: Option<ReadonlyUint8Array>;
   providerEvidence: Option<ReadonlyUint8Array>;
   status: DisputeStatus;
@@ -105,25 +86,17 @@ export type Dispute = {
   isReservation: boolean;
   createdAt: bigint;
   phaseStartedAt: bigint;
-  slaDeadline: bigint;
   rentPayer: Address;
   bump: number;
 };
 
 export type DisputeArgs = {
-  agreement: Address | HasAddress;
-  marketplace: Address | HasAddress;
-  client: Address | HasAddress;
-  provider: Address | HasAddress;
+  agreement: Address;
+  marketplace: Address;
+  client: Address;
+  provider: Address;
   openedBy: DisputePartyArgs;
   mode: PactumDisputesStateDisputeDisputeModeArgs;
-  assignedArbiter: OptionOrNullable<Address | HasAddress>;
-  proposedReplacementArbiter: OptionOrNullable<Address | HasAddress>;
-  proposedBy: OptionOrNullable<DisputePartyArgs>;
-  selectedLeaves: Array<number>;
-  panelSize: number;
-  round: number;
-  runoffChoices: OptionOrNullable<Array<VoteChoiceArgs>>;
   clientEvidence: OptionOrNullable<ReadonlyUint8Array>;
   providerEvidence: OptionOrNullable<ReadonlyUint8Array>;
   status: DisputeStatusArgs;
@@ -131,8 +104,7 @@ export type DisputeArgs = {
   isReservation: boolean;
   createdAt: number | bigint;
   phaseStartedAt: number | bigint;
-  slaDeadline: number | bigint;
-  rentPayer: Address | HasAddress;
+  rentPayer: Address;
   bump: number;
 };
 
@@ -147,16 +119,6 @@ export function getDisputeEncoder(): Encoder<DisputeArgs> {
       ["provider", getAddressEncoder()],
       ["openedBy", getDisputePartyEncoder()],
       ["mode", getPactumDisputesStateDisputeDisputeModeEncoder()],
-      ["assignedArbiter", getOptionEncoder(getAddressEncoder())],
-      ["proposedReplacementArbiter", getOptionEncoder(getAddressEncoder())],
-      ["proposedBy", getOptionEncoder(getDisputePartyEncoder())],
-      ["selectedLeaves", getArrayEncoder(getU32Encoder(), { size: 5 })],
-      ["panelSize", getU8Encoder()],
-      ["round", getU8Encoder()],
-      [
-        "runoffChoices",
-        getOptionEncoder(getArrayEncoder(getVoteChoiceEncoder(), { size: 2 })),
-      ],
       [
         "clientEvidence",
         getOptionEncoder(fixEncoderSize(getBytesEncoder(), 32)),
@@ -170,7 +132,6 @@ export function getDisputeEncoder(): Encoder<DisputeArgs> {
       ["isReservation", getBooleanEncoder()],
       ["createdAt", getI64Encoder()],
       ["phaseStartedAt", getI64Encoder()],
-      ["slaDeadline", getI64Encoder()],
       ["rentPayer", getAddressEncoder()],
       ["bump", getU8Encoder()],
     ]),
@@ -188,16 +149,6 @@ export function getDisputeDecoder(): Decoder<Dispute> {
     ["provider", getAddressDecoder()],
     ["openedBy", getDisputePartyDecoder()],
     ["mode", getPactumDisputesStateDisputeDisputeModeDecoder()],
-    ["assignedArbiter", getOptionDecoder(getAddressDecoder())],
-    ["proposedReplacementArbiter", getOptionDecoder(getAddressDecoder())],
-    ["proposedBy", getOptionDecoder(getDisputePartyDecoder())],
-    ["selectedLeaves", getArrayDecoder(getU32Decoder(), { size: 5 })],
-    ["panelSize", getU8Decoder()],
-    ["round", getU8Decoder()],
-    [
-      "runoffChoices",
-      getOptionDecoder(getArrayDecoder(getVoteChoiceDecoder(), { size: 2 })),
-    ],
     ["clientEvidence", getOptionDecoder(fixDecoderSize(getBytesDecoder(), 32))],
     [
       "providerEvidence",
@@ -208,7 +159,6 @@ export function getDisputeDecoder(): Decoder<Dispute> {
     ["isReservation", getBooleanDecoder()],
     ["createdAt", getI64Decoder()],
     ["phaseStartedAt", getI64Decoder()],
-    ["slaDeadline", getI64Decoder()],
     ["rentPayer", getAddressDecoder()],
     ["bump", getU8Decoder()],
   ]);
@@ -235,10 +185,8 @@ export function decodeDispute<TAddress extends string = string>(
 }
 
 export async function fetchDispute<TAddress extends string = string>(
-  rpc:
-    | Parameters<typeof fetchEncodedAccount>[0]
-    | ClientWithRpc<GetAccountInfoApi>,
-  address: Address<TAddress> | HasAddress<TAddress>,
+  rpc: Parameters<typeof fetchEncodedAccount>[0],
+  address: Address<TAddress>,
   config?: FetchAccountConfig,
 ): Promise<Account<Dispute, TAddress>> {
   const maybeAccount = await fetchMaybeDispute(rpc, address, config);
@@ -247,25 +195,17 @@ export async function fetchDispute<TAddress extends string = string>(
 }
 
 export async function fetchMaybeDispute<TAddress extends string = string>(
-  rpc:
-    | Parameters<typeof fetchEncodedAccount>[0]
-    | ClientWithRpc<GetAccountInfoApi>,
-  address: Address<TAddress> | HasAddress<TAddress>,
+  rpc: Parameters<typeof fetchEncodedAccount>[0],
+  address: Address<TAddress>,
   config?: FetchAccountConfig,
 ): Promise<MaybeAccount<Dispute, TAddress>> {
-  const maybeAccount = await fetchEncodedAccount(
-    "rpc" in rpc ? rpc.rpc : rpc,
-    typeof address === "string" ? address : address.address,
-    config,
-  );
+  const maybeAccount = await fetchEncodedAccount(rpc, address, config);
   return decodeDispute(maybeAccount);
 }
 
 export async function fetchAllDispute(
-  rpc:
-    | Parameters<typeof fetchEncodedAccounts>[0]
-    | ClientWithRpc<GetMultipleAccountsApi>,
-  addresses: Array<Address | HasAddress>,
+  rpc: Parameters<typeof fetchEncodedAccounts>[0],
+  addresses: Array<Address>,
   config?: FetchAccountsConfig,
 ): Promise<Account<Dispute>[]> {
   const maybeAccounts = await fetchAllMaybeDispute(rpc, addresses, config);
@@ -274,16 +214,10 @@ export async function fetchAllDispute(
 }
 
 export async function fetchAllMaybeDispute(
-  rpc:
-    | Parameters<typeof fetchEncodedAccounts>[0]
-    | ClientWithRpc<GetMultipleAccountsApi>,
-  addresses: Array<Address | HasAddress>,
+  rpc: Parameters<typeof fetchEncodedAccounts>[0],
+  addresses: Array<Address>,
   config?: FetchAccountsConfig,
 ): Promise<MaybeAccount<Dispute>[]> {
-  const maybeAccounts = await fetchEncodedAccounts(
-    "rpc" in rpc ? rpc.rpc : rpc,
-    addresses.map((a) => (typeof a === "string" ? a : a.address)),
-    config,
-  );
+  const maybeAccounts = await fetchEncodedAccounts(rpc, addresses, config);
   return maybeAccounts.map((maybeAccount) => decodeDispute(maybeAccount));
 }

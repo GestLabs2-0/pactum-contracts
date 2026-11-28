@@ -369,7 +369,6 @@ pub fn init_reservation_state<'info>(
     token_program: &Interface<'info, TokenInterface>,
     check_in: i64,
     check_out: i64,
-    arbiter: Option<Pubkey>,
     escrow_vault_bump: u8,
     bump: u8,
 ) -> Result<()> {
@@ -413,7 +412,6 @@ pub fn init_reservation_state<'info>(
     reservation.provider = provider.key();
     reservation.integrator = integrator_key;
     reservation.integrator_fee_bps = integrator_fee_bps;
-    reservation.arbiter = arbiter.or(offer.default_arbiter);
     reservation.jury_fee = jury_fee;
     reservation.check_in = check_in;
     reservation.check_out = check_out;
@@ -1133,8 +1131,11 @@ pub fn validate_milestones(milestone_amounts: &[u64], step_duration_secs: i64) -
 }
 
 /// Returns the effective per-party refundable jury fee reserve:
-/// `max(MIN_JURY_FEE, marketplace.min_jury_fee, offer.jury_fee)`.
+/// `0` for `IntegratorOnly` marketplaces, otherwise `max(MIN_JURY_FEE, marketplace.min_jury_fee, offer.jury_fee)`.
 pub fn effective_jury_fee(offer: &Offer, marketplace: &Marketplace) -> u64 {
+    if marketplace.dispute_mode == pactum_core::state::DisputeMode::IntegratorOnly {
+        return 0;
+    }
     MIN_JURY_FEE
         .max(marketplace.min_jury_fee)
         .max(offer.jury_fee)

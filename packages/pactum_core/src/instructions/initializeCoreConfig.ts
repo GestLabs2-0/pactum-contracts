@@ -29,16 +29,13 @@ import {
   type InstructionWithData,
   type ReadonlyAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
   type WritableSignerAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { findCoreConfigPda } from "../pdas";
 import { PACTUM_CORE_PROGRAM_ADDRESS } from "../programs";
@@ -114,24 +111,22 @@ export function getInitializeCoreConfigInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type InitializeCoreConfigAsyncInput<
-  TAccountCoreConfig extends InstructionAccountInput = InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountCoreConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountAuthority extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  coreConfig?: TAccountCoreConfig;
-  globalConfig?: TAccountGlobalConfig;
-  authority: TAccountAuthority;
-  systemProgram?: TAccountSystemProgram;
+  coreConfig?: Address<TAccountCoreConfig>;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  authority: TransactionSigner<TAccountAuthority>;
+  systemProgram?: Address<TAccountSystemProgram>;
 };
 
 export async function getInitializeCoreConfigInstructionAsync<
-  TAccountCoreConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountCoreConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountAuthority extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: InitializeCoreConfigAsyncInput<
@@ -140,63 +135,25 @@ export async function getInitializeCoreConfigInstructionAsync<
     TAccountAuthority,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   InitializeCoreConfigInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreConfig,
-      InstructionAccountInputAddress<TAccountCoreConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountCoreConfig,
+    TAccountGlobalConfig,
+    TAccountAuthority,
+    TAccountSystemProgram
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    coreConfig: {
-      value: input.coreConfig ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: true,
-    },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    coreConfig: { value: input.coreConfig ?? null, isWritable: true },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    authority: { value: input.authority ?? null, isWritable: true },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -205,7 +162,7 @@ export async function getInitializeCoreConfigInstructionAsync<
 
   // Resolve default values.
   if (!accounts.coreConfig.value) {
-    accounts.coreConfig.value = await findCoreConfigPda({ programAddress });
+    accounts.coreConfig.value = await findCoreConfigPda();
   }
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
@@ -225,6 +182,7 @@ export async function getInitializeCoreConfigInstructionAsync<
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("coreConfig", accounts.coreConfig),
@@ -236,44 +194,30 @@ export async function getInitializeCoreConfigInstructionAsync<
     programAddress,
   } as InitializeCoreConfigInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreConfig,
-      InstructionAccountInputAddress<TAccountCoreConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountCoreConfig,
+    TAccountGlobalConfig,
+    TAccountAuthority,
+    TAccountSystemProgram
   >);
 }
 
 export type InitializeCoreConfigInput<
-  TAccountCoreConfig extends InstructionAccountInput = InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountCoreConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountAuthority extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  coreConfig: TAccountCoreConfig;
-  globalConfig: TAccountGlobalConfig;
-  authority: TAccountAuthority;
-  systemProgram?: TAccountSystemProgram;
+  coreConfig: Address<TAccountCoreConfig>;
+  globalConfig: Address<TAccountGlobalConfig>;
+  authority: TransactionSigner<TAccountAuthority>;
+  systemProgram?: Address<TAccountSystemProgram>;
 };
 
 export function getInitializeCoreConfigInstruction<
-  TAccountCoreConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountCoreConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountAuthority extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: InitializeCoreConfigInput<
@@ -282,61 +226,23 @@ export function getInitializeCoreConfigInstruction<
     TAccountAuthority,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): InitializeCoreConfigInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountCoreConfig,
-    InstructionAccountInputAddress<TAccountCoreConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountAuthority,
-    InstructionAccountInputAddress<TAccountAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSystemProgram,
-    InstructionAccountInputAddress<TAccountSystemProgram>
-  >
+  TAccountCoreConfig,
+  TAccountGlobalConfig,
+  TAccountAuthority,
+  TAccountSystemProgram
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    coreConfig: {
-      value: input.coreConfig ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: true,
-    },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    coreConfig: { value: input.coreConfig ?? null, isWritable: true },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    authority: { value: input.authority ?? null, isWritable: true },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -349,6 +255,7 @@ export function getInitializeCoreConfigInstruction<
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("coreConfig", accounts.coreConfig),
@@ -360,22 +267,10 @@ export function getInitializeCoreConfigInstruction<
     programAddress,
   } as InitializeCoreConfigInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreConfig,
-      InstructionAccountInputAddress<TAccountCoreConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountCoreConfig,
+    TAccountGlobalConfig,
+    TAccountAuthority,
+    TAccountSystemProgram
   >);
 }
 

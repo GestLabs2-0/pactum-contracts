@@ -39,7 +39,6 @@ import {
   type Codec,
   type Decoder,
   type Encoder,
-  type HasAddress,
   type Instruction,
   type InstructionWithAccounts,
   type InstructionWithData,
@@ -47,15 +46,12 @@ import {
   type OptionOrNullable,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { PACTUM_CORE_PROGRAM_ADDRESS } from "../programs";
 import {
@@ -103,7 +99,6 @@ export type UpdateMarketplaceInstructionData = {
   name: Option<string>;
   minJudgeStake: Option<bigint>;
   maxJudgeStake: Option<bigint>;
-  minArbiterStake: Option<bigint>;
   minJuryFee: Option<bigint>;
   providerCancellationPenaltyPct: Option<number>;
   integratorPolicy: Option<IntegratorPolicy>;
@@ -118,11 +113,10 @@ export type UpdateMarketplaceInstructionDataArgs = {
   name: OptionOrNullable<string>;
   minJudgeStake: OptionOrNullable<number | bigint>;
   maxJudgeStake: OptionOrNullable<number | bigint>;
-  minArbiterStake: OptionOrNullable<number | bigint>;
   minJuryFee: OptionOrNullable<number | bigint>;
   providerCancellationPenaltyPct: OptionOrNullable<number>;
   integratorPolicy: OptionOrNullable<IntegratorPolicyArgs>;
-  kybCredential: OptionOrNullable<OptionOrNullable<Address | HasAddress>>;
+  kybCredential: OptionOrNullable<OptionOrNullable<Address>>;
   clientRequiresKyc: OptionOrNullable<boolean>;
   providerIdentity: OptionOrNullable<RoleIdentityConfigArgs>;
   judgeIdentity: OptionOrNullable<RoleIdentityConfigArgs>;
@@ -141,7 +135,6 @@ export function getUpdateMarketplaceInstructionDataEncoder(): Encoder<UpdateMark
       ],
       ["minJudgeStake", getOptionEncoder(getU64Encoder())],
       ["maxJudgeStake", getOptionEncoder(getU64Encoder())],
-      ["minArbiterStake", getOptionEncoder(getU64Encoder())],
       ["minJuryFee", getOptionEncoder(getU64Encoder())],
       ["providerCancellationPenaltyPct", getOptionEncoder(getU8Encoder())],
       ["integratorPolicy", getOptionEncoder(getIntegratorPolicyEncoder())],
@@ -167,7 +160,6 @@ export function getUpdateMarketplaceInstructionDataDecoder(): Decoder<UpdateMark
     ],
     ["minJudgeStake", getOptionDecoder(getU64Decoder())],
     ["maxJudgeStake", getOptionDecoder(getU64Decoder())],
-    ["minArbiterStake", getOptionDecoder(getU64Decoder())],
     ["minJuryFee", getOptionDecoder(getU64Decoder())],
     ["providerCancellationPenaltyPct", getOptionDecoder(getU8Decoder())],
     ["integratorPolicy", getOptionDecoder(getIntegratorPolicyDecoder())],
@@ -190,15 +182,14 @@ export function getUpdateMarketplaceInstructionDataCodec(): Codec<
 }
 
 export type UpdateMarketplaceInput<
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountCommittee extends InstructionSignerInput = InstructionSignerInput,
+  TAccountMarketplace extends string = string,
+  TAccountCommittee extends string = string,
 > = {
-  marketplace: TAccountMarketplace;
-  committee: TAccountCommittee;
+  marketplace: Address<TAccountMarketplace>;
+  committee: TransactionSigner<TAccountCommittee>;
   name: UpdateMarketplaceInstructionDataArgs["name"];
   minJudgeStake: UpdateMarketplaceInstructionDataArgs["minJudgeStake"];
   maxJudgeStake: UpdateMarketplaceInstructionDataArgs["maxJudgeStake"];
-  minArbiterStake: UpdateMarketplaceInstructionDataArgs["minArbiterStake"];
   minJuryFee: UpdateMarketplaceInstructionDataArgs["minJuryFee"];
   providerCancellationPenaltyPct: UpdateMarketplaceInstructionDataArgs["providerCancellationPenaltyPct"];
   integratorPolicy: UpdateMarketplaceInstructionDataArgs["integratorPolicy"];
@@ -210,48 +201,24 @@ export type UpdateMarketplaceInput<
 };
 
 export function getUpdateMarketplaceInstruction<
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountCommittee extends InstructionSignerInput,
+  TAccountMarketplace extends string,
+  TAccountCommittee extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: UpdateMarketplaceInput<TAccountMarketplace, TAccountCommittee>,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): UpdateMarketplaceInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountMarketplace,
-    InstructionAccountInputAddress<TAccountMarketplace>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCommittee,
-    InstructionAccountInputAddress<TAccountCommittee>
-  >
+  TAccountMarketplace,
+  TAccountCommittee
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    committee: {
-      value: input.committee ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
+    marketplace: { value: input.marketplace ?? null, isWritable: true },
+    committee: { value: input.committee ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -261,6 +228,7 @@ export function getUpdateMarketplaceInstruction<
   // Original args.
   const args = { ...input };
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("marketplace", accounts.marketplace),
@@ -272,14 +240,8 @@ export function getUpdateMarketplaceInstruction<
     programAddress,
   } as UpdateMarketplaceInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCommittee,
-      InstructionAccountInputAddress<TAccountCommittee>
-    >
+    TAccountMarketplace,
+    TAccountCommittee
   >);
 }
 

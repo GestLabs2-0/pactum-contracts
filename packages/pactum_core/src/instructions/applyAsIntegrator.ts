@@ -32,17 +32,14 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
   type WritableSignerAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
   getAddressFromResolvedInstructionAccount,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { findIntegratorApplicationPda } from "../pdas";
 import { PACTUM_CORE_PROGRAM_ADDRESS } from "../programs";
@@ -141,43 +138,38 @@ export function getApplyAsIntegratorInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type ApplyAsIntegratorAsyncInput<
-  TAccountIntegratorApplication extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountIdentity extends InstructionAccountInput = InstructionAccountInput,
-  TAccountSasKybAttestation extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountSasCredential extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountPayer extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountIntegratorApplication extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountIdentity extends string = string,
+  TAccountSasKybAttestation extends string = string,
+  TAccountSasCredential extends string = string,
+  TAccountAuthority extends string = string,
+  TAccountPayer extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  integratorApplication?: TAccountIntegratorApplication;
-  marketplace: TAccountMarketplace;
-  globalConfig?: TAccountGlobalConfig;
-  identity?: TAccountIdentity;
-  sasKybAttestation?: TAccountSasKybAttestation;
-  sasCredential?: TAccountSasCredential;
-  authority: TAccountAuthority;
-  payer: TAccountPayer;
-  systemProgram?: TAccountSystemProgram;
+  integratorApplication?: Address<TAccountIntegratorApplication>;
+  marketplace: Address<TAccountMarketplace>;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  identity?: Address<TAccountIdentity>;
+  sasKybAttestation?: Address<TAccountSasKybAttestation>;
+  sasCredential?: Address<TAccountSasCredential>;
+  authority: TransactionSigner<TAccountAuthority>;
+  payer: TransactionSigner<TAccountPayer>;
+  systemProgram?: Address<TAccountSystemProgram>;
   defaultFeeBps: ApplyAsIntegratorInstructionDataArgs["defaultFeeBps"];
 };
 
 export async function getApplyAsIntegratorInstructionAsync<
-  TAccountIntegratorApplication extends InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountIdentity extends InstructionAccountInput,
-  TAccountSasKybAttestation extends InstructionAccountInput,
-  TAccountSasCredential extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountPayer extends InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountIntegratorApplication extends string,
+  TAccountMarketplace extends string,
+  TAccountGlobalConfig extends string,
+  TAccountIdentity extends string,
+  TAccountSasKybAttestation extends string,
+  TAccountSasCredential extends string,
+  TAccountAuthority extends string,
+  TAccountPayer extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: ApplyAsIntegratorAsyncInput<
@@ -191,104 +183,41 @@ export async function getApplyAsIntegratorInstructionAsync<
     TAccountPayer,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   ApplyAsIntegratorInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountIntegratorApplication,
-      InstructionAccountInputAddress<TAccountIntegratorApplication>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountIdentity,
-      InstructionAccountInputAddress<TAccountIdentity>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSasKybAttestation,
-      InstructionAccountInputAddress<TAccountSasKybAttestation>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSasCredential,
-      InstructionAccountInputAddress<TAccountSasCredential>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPayer,
-      InstructionAccountInputAddress<TAccountPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountIntegratorApplication,
+    TAccountMarketplace,
+    TAccountGlobalConfig,
+    TAccountIdentity,
+    TAccountSasKybAttestation,
+    TAccountSasCredential,
+    TAccountAuthority,
+    TAccountPayer,
+    TAccountSystemProgram
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
     integratorApplication: {
       value: input.integratorApplication ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    identity: {
-      value: input.identity ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    identity: { value: input.identity ?? null, isWritable: true },
     sasKybAttestation: {
       value: input.sasKybAttestation ?? null,
-      isSigner: false,
       isWritable: false,
     },
-    sasCredential: {
-      value: input.sasCredential ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
-    payer: { value: input.payer ?? null, isSigner: true, isWritable: true },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    sasCredential: { value: input.sasCredential ?? null, isWritable: false },
+    authority: { value: input.authority ?? null, isWritable: false },
+    payer: { value: input.payer ?? null, isWritable: true },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -300,19 +229,16 @@ export async function getApplyAsIntegratorInstructionAsync<
 
   // Resolve default values.
   if (!accounts.integratorApplication.value) {
-    accounts.integratorApplication.value = await findIntegratorApplicationPda(
-      {
-        marketplace: getAddressFromResolvedInstructionAccount(
-          "marketplace",
-          accounts.marketplace.value,
-        ),
-        authority: getAddressFromResolvedInstructionAccount(
-          "authority",
-          accounts.authority.value,
-        ),
-      },
-      { programAddress },
-    );
+    accounts.integratorApplication.value = await findIntegratorApplicationPda({
+      marketplace: getAddressFromResolvedInstructionAccount(
+        "marketplace",
+        accounts.marketplace.value,
+      ),
+      authority: getAddressFromResolvedInstructionAccount(
+        "authority",
+        accounts.authority.value,
+      ),
+    });
   }
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
@@ -332,6 +258,7 @@ export async function getApplyAsIntegratorInstructionAsync<
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("integratorApplication", accounts.integratorApplication),
@@ -350,83 +277,51 @@ export async function getApplyAsIntegratorInstructionAsync<
     programAddress,
   } as ApplyAsIntegratorInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountIntegratorApplication,
-      InstructionAccountInputAddress<TAccountIntegratorApplication>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountIdentity,
-      InstructionAccountInputAddress<TAccountIdentity>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSasKybAttestation,
-      InstructionAccountInputAddress<TAccountSasKybAttestation>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSasCredential,
-      InstructionAccountInputAddress<TAccountSasCredential>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPayer,
-      InstructionAccountInputAddress<TAccountPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountIntegratorApplication,
+    TAccountMarketplace,
+    TAccountGlobalConfig,
+    TAccountIdentity,
+    TAccountSasKybAttestation,
+    TAccountSasCredential,
+    TAccountAuthority,
+    TAccountPayer,
+    TAccountSystemProgram
   >);
 }
 
 export type ApplyAsIntegratorInput<
-  TAccountIntegratorApplication extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountIdentity extends InstructionAccountInput = InstructionAccountInput,
-  TAccountSasKybAttestation extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountSasCredential extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountPayer extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountIntegratorApplication extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountIdentity extends string = string,
+  TAccountSasKybAttestation extends string = string,
+  TAccountSasCredential extends string = string,
+  TAccountAuthority extends string = string,
+  TAccountPayer extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  integratorApplication: TAccountIntegratorApplication;
-  marketplace: TAccountMarketplace;
-  globalConfig: TAccountGlobalConfig;
-  identity?: TAccountIdentity;
-  sasKybAttestation?: TAccountSasKybAttestation;
-  sasCredential?: TAccountSasCredential;
-  authority: TAccountAuthority;
-  payer: TAccountPayer;
-  systemProgram?: TAccountSystemProgram;
+  integratorApplication: Address<TAccountIntegratorApplication>;
+  marketplace: Address<TAccountMarketplace>;
+  globalConfig: Address<TAccountGlobalConfig>;
+  identity?: Address<TAccountIdentity>;
+  sasKybAttestation?: Address<TAccountSasKybAttestation>;
+  sasCredential?: Address<TAccountSasCredential>;
+  authority: TransactionSigner<TAccountAuthority>;
+  payer: TransactionSigner<TAccountPayer>;
+  systemProgram?: Address<TAccountSystemProgram>;
   defaultFeeBps: ApplyAsIntegratorInstructionDataArgs["defaultFeeBps"];
 };
 
 export function getApplyAsIntegratorInstruction<
-  TAccountIntegratorApplication extends InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountIdentity extends InstructionAccountInput,
-  TAccountSasKybAttestation extends InstructionAccountInput,
-  TAccountSasCredential extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountPayer extends InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountIntegratorApplication extends string,
+  TAccountMarketplace extends string,
+  TAccountGlobalConfig extends string,
+  TAccountIdentity extends string,
+  TAccountSasKybAttestation extends string,
+  TAccountSasCredential extends string,
+  TAccountAuthority extends string,
+  TAccountPayer extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: ApplyAsIntegratorInput<
@@ -440,102 +335,39 @@ export function getApplyAsIntegratorInstruction<
     TAccountPayer,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): ApplyAsIntegratorInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountIntegratorApplication,
-    InstructionAccountInputAddress<TAccountIntegratorApplication>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountMarketplace,
-    InstructionAccountInputAddress<TAccountMarketplace>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountIdentity,
-    InstructionAccountInputAddress<TAccountIdentity>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSasKybAttestation,
-    InstructionAccountInputAddress<TAccountSasKybAttestation>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSasCredential,
-    InstructionAccountInputAddress<TAccountSasCredential>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountAuthority,
-    InstructionAccountInputAddress<TAccountAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountPayer,
-    InstructionAccountInputAddress<TAccountPayer>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSystemProgram,
-    InstructionAccountInputAddress<TAccountSystemProgram>
-  >
+  TAccountIntegratorApplication,
+  TAccountMarketplace,
+  TAccountGlobalConfig,
+  TAccountIdentity,
+  TAccountSasKybAttestation,
+  TAccountSasCredential,
+  TAccountAuthority,
+  TAccountPayer,
+  TAccountSystemProgram
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
     integratorApplication: {
       value: input.integratorApplication ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    identity: {
-      value: input.identity ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    identity: { value: input.identity ?? null, isWritable: true },
     sasKybAttestation: {
       value: input.sasKybAttestation ?? null,
-      isSigner: false,
       isWritable: false,
     },
-    sasCredential: {
-      value: input.sasCredential ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
-    payer: { value: input.payer ?? null, isSigner: true, isWritable: true },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    sasCredential: { value: input.sasCredential ?? null, isWritable: false },
+    authority: { value: input.authority ?? null, isWritable: false },
+    payer: { value: input.payer ?? null, isWritable: true },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -551,6 +383,7 @@ export function getApplyAsIntegratorInstruction<
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("integratorApplication", accounts.integratorApplication),
@@ -569,42 +402,15 @@ export function getApplyAsIntegratorInstruction<
     programAddress,
   } as ApplyAsIntegratorInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountIntegratorApplication,
-      InstructionAccountInputAddress<TAccountIntegratorApplication>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountIdentity,
-      InstructionAccountInputAddress<TAccountIdentity>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSasKybAttestation,
-      InstructionAccountInputAddress<TAccountSasKybAttestation>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSasCredential,
-      InstructionAccountInputAddress<TAccountSasCredential>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPayer,
-      InstructionAccountInputAddress<TAccountPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountIntegratorApplication,
+    TAccountMarketplace,
+    TAccountGlobalConfig,
+    TAccountIdentity,
+    TAccountSasKybAttestation,
+    TAccountSasCredential,
+    TAccountAuthority,
+    TAccountPayer,
+    TAccountSystemProgram
   >);
 }
 

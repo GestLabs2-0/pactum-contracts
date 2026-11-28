@@ -24,7 +24,6 @@ import {
   type FixedSizeCodec,
   type FixedSizeDecoder,
   type FixedSizeEncoder,
-  type HasAddress,
 } from "@solana/kit";
 
 /** Seeds: `[CLIENT_SEED.as_bytes(), marketplace.key().as_ref(), authority.key().as_ref()]` (`["client", marketplace, authority]`). */
@@ -42,8 +41,8 @@ export type Client = {
 };
 
 export type ClientArgs = {
-  marketplace: Address | HasAddress;
-  authority: Address | HasAddress;
+  marketplace: Address;
+  authority: Address;
   isBanned: boolean;
   completedAgreements: number;
   cancelledAgreements: number;

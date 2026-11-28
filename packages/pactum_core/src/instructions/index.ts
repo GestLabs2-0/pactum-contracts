@@ -6,15 +6,12 @@
  * @see https://github.com/codama-idl/codama
  */
 
-export * from "./applyAsArbiter";
 export * from "./applyAsIntegrator";
 export * from "./closeOffer";
 export * from "./cpiRecordAgreementOutcome";
-export * from "./cpiRecordArbiterResolution";
 export * from "./cpiRecordDisputeResult";
 export * from "./cpiRecordJudgeVote";
 export * from "./cpiUpdateActiveDisputes";
-export * from "./cpiUpdateArbiterStake";
 export * from "./cpiUpdateFreezeStake";
 export * from "./cpiUpdateJudgeStake";
 export * from "./cpiUpdateRoleReview";
@@ -27,9 +24,7 @@ export * from "./initJudge";
 export * from "./initProvider";
 export * from "./initUserMain";
 export * from "./linkSasIdentity";
-export * from "./reviewArbiterApplication";
 export * from "./reviewIntegratorApplication";
-export * from "./revokeArbiter";
 export * from "./revokeIntegrator";
 export * from "./setLocalBan";
 export * from "./unlinkSasIdentity";

@@ -13,7 +13,7 @@ use pactum_escrow::{
 };
 
 use crate::{
-    constants::{CPI_AUTHORITY_SEED, DISPUTE_CONFIG_SEED, DISPUTE_SEED, JURY_PANEL_SIZE},
+    constants::{CPI_AUTHORITY_SEED, DISPUTE_CONFIG_SEED, DISPUTE_SEED},
     error::PactumDisputesError,
     events::DisputeOpened,
     state::{Dispute, DisputeConfig, DisputeMode, DisputeStatus},
@@ -126,17 +126,14 @@ pub fn handler_open_dispute(ctx: Context<OpenDispute>) -> Result<()> {
         return err!(PactumDisputesError::Unauthorized);
     };
 
-    let mode = match (ctx.accounts.marketplace.dispute_mode, snapshot.arbiter) {
-        (MarketDisputeMode::ArbiterOnly, Some(_)) => DisputeMode::Arbiter,
-        (MarketDisputeMode::ArbiterOnly, None) => {
+    let mode = match (ctx.accounts.marketplace.dispute_mode, snapshot.integrator) {
+        (MarketDisputeMode::IntegratorOnly, Some(_)) => DisputeMode::Integrator,
+        (MarketDisputeMode::IntegratorOnly, None) => {
             return err!(PactumDisputesError::IncompatibleDisputeMode)
         }
-        (MarketDisputeMode::DecentralizedJury, None) => DisputeMode::DecentralizedJury,
-        (MarketDisputeMode::DecentralizedJury, Some(_)) => {
-            return err!(PactumDisputesError::IncompatibleDisputeMode)
+        (MarketDisputeMode::DecentralizedJury | MarketDisputeMode::Hybrid, _) => {
+            DisputeMode::DecentralizedJury
         }
-        (MarketDisputeMode::Hybrid, Some(_)) => DisputeMode::Arbiter,
-        (MarketDisputeMode::Hybrid, None) => DisputeMode::DecentralizedJury,
     };
 
     let seeds: &[&[u8]] = &[CPI_AUTHORITY_SEED.as_bytes(), &[ctx.bumps.cpi_authority]];
@@ -166,13 +163,6 @@ pub fn handler_open_dispute(ctx: Context<OpenDispute>) -> Result<()> {
     dispute.provider = snapshot.provider;
     dispute.opened_by = opened_by;
     dispute.mode = mode;
-    dispute.assigned_arbiter = snapshot.arbiter;
-    dispute.proposed_replacement_arbiter = None;
-    dispute.proposed_by = None;
-    dispute.selected_leaves = [0u32; JURY_PANEL_SIZE];
-    dispute.panel_size = 0;
-    dispute.round = 0;
-    dispute.runoff_choices = None;
     dispute.client_evidence = None;
     dispute.provider_evidence = None;
     dispute.status = DisputeStatus::OpenP2P;
@@ -180,7 +170,6 @@ pub fn handler_open_dispute(ctx: Context<OpenDispute>) -> Result<()> {
     dispute.is_reservation = snapshot.is_reservation;
     dispute.created_at = now;
     dispute.phase_started_at = now;
-    dispute.sla_deadline = 0;
     dispute.rent_payer = ctx.accounts.payer.key();
     dispute.bump = ctx.bumps.dispute;
 

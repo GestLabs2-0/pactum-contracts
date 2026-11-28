@@ -8,52 +8,37 @@
 
 import {
   combineCodec,
-  getAddressDecoder,
-  getAddressEncoder,
   getI64Decoder,
   getI64Encoder,
-  getOptionDecoder,
-  getOptionEncoder,
   getStructDecoder,
   getStructEncoder,
-  type Address,
-  type Codec,
-  type Decoder,
-  type Encoder,
-  type HasAddress,
-  type Option,
-  type OptionOrNullable,
+  type FixedSizeCodec,
+  type FixedSizeDecoder,
+  type FixedSizeEncoder,
 } from "@solana/kit";
 
-export type CreateReservationParams = {
-  checkIn: bigint;
-  checkOut: bigint;
-  arbiter: Option<Address>;
-};
+export type CreateReservationParams = { checkIn: bigint; checkOut: bigint };
 
 export type CreateReservationParamsArgs = {
   checkIn: number | bigint;
   checkOut: number | bigint;
-  arbiter: OptionOrNullable<Address | HasAddress>;
 };
 
-export function getCreateReservationParamsEncoder(): Encoder<CreateReservationParamsArgs> {
+export function getCreateReservationParamsEncoder(): FixedSizeEncoder<CreateReservationParamsArgs> {
   return getStructEncoder([
     ["checkIn", getI64Encoder()],
     ["checkOut", getI64Encoder()],
-    ["arbiter", getOptionEncoder(getAddressEncoder())],
   ]);
 }
 
-export function getCreateReservationParamsDecoder(): Decoder<CreateReservationParams> {
+export function getCreateReservationParamsDecoder(): FixedSizeDecoder<CreateReservationParams> {
   return getStructDecoder([
     ["checkIn", getI64Decoder()],
     ["checkOut", getI64Decoder()],
-    ["arbiter", getOptionDecoder(getAddressDecoder())],
   ]);
 }
 
-export function getCreateReservationParamsCodec(): Codec<
+export function getCreateReservationParamsCodec(): FixedSizeCodec<
   CreateReservationParamsArgs,
   CreateReservationParams
 > {

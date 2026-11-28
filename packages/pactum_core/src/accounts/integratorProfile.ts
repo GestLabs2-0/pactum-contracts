@@ -34,16 +34,12 @@ import {
   transformEncoder,
   type Account,
   type Address,
-  type ClientWithRpc,
   type Codec,
   type Decoder,
   type EncodedAccount,
   type Encoder,
   type FetchAccountConfig,
   type FetchAccountsConfig,
-  type GetAccountInfoApi,
-  type GetMultipleAccountsApi,
-  type HasAddress,
   type MaybeAccount,
   type MaybeEncodedAccount,
   type Option,
@@ -73,9 +69,9 @@ export type IntegratorProfile = {
 };
 
 export type IntegratorProfileArgs = {
-  marketplace: Address | HasAddress;
-  authority: Address | HasAddress;
-  sasKybAttestation: OptionOrNullable<Address | HasAddress>;
+  marketplace: Address;
+  authority: Address;
+  sasKybAttestation: OptionOrNullable<Address>;
   defaultFeeBps: number;
   fallbackResolutions: number;
   isActive: boolean;
@@ -145,10 +141,8 @@ export function decodeIntegratorProfile<TAddress extends string = string>(
 }
 
 export async function fetchIntegratorProfile<TAddress extends string = string>(
-  rpc:
-    | Parameters<typeof fetchEncodedAccount>[0]
-    | ClientWithRpc<GetAccountInfoApi>,
-  address: Address<TAddress> | HasAddress<TAddress>,
+  rpc: Parameters<typeof fetchEncodedAccount>[0],
+  address: Address<TAddress>,
   config?: FetchAccountConfig,
 ): Promise<Account<IntegratorProfile, TAddress>> {
   const maybeAccount = await fetchMaybeIntegratorProfile(rpc, address, config);
@@ -159,25 +153,17 @@ export async function fetchIntegratorProfile<TAddress extends string = string>(
 export async function fetchMaybeIntegratorProfile<
   TAddress extends string = string,
 >(
-  rpc:
-    | Parameters<typeof fetchEncodedAccount>[0]
-    | ClientWithRpc<GetAccountInfoApi>,
-  address: Address<TAddress> | HasAddress<TAddress>,
+  rpc: Parameters<typeof fetchEncodedAccount>[0],
+  address: Address<TAddress>,
   config?: FetchAccountConfig,
 ): Promise<MaybeAccount<IntegratorProfile, TAddress>> {
-  const maybeAccount = await fetchEncodedAccount(
-    "rpc" in rpc ? rpc.rpc : rpc,
-    typeof address === "string" ? address : address.address,
-    config,
-  );
+  const maybeAccount = await fetchEncodedAccount(rpc, address, config);
   return decodeIntegratorProfile(maybeAccount);
 }
 
 export async function fetchAllIntegratorProfile(
-  rpc:
-    | Parameters<typeof fetchEncodedAccounts>[0]
-    | ClientWithRpc<GetMultipleAccountsApi>,
-  addresses: Array<Address | HasAddress>,
+  rpc: Parameters<typeof fetchEncodedAccounts>[0],
+  addresses: Array<Address>,
   config?: FetchAccountsConfig,
 ): Promise<Account<IntegratorProfile>[]> {
   const maybeAccounts = await fetchAllMaybeIntegratorProfile(
@@ -190,17 +176,11 @@ export async function fetchAllIntegratorProfile(
 }
 
 export async function fetchAllMaybeIntegratorProfile(
-  rpc:
-    | Parameters<typeof fetchEncodedAccounts>[0]
-    | ClientWithRpc<GetMultipleAccountsApi>,
-  addresses: Array<Address | HasAddress>,
+  rpc: Parameters<typeof fetchEncodedAccounts>[0],
+  addresses: Array<Address>,
   config?: FetchAccountsConfig,
 ): Promise<MaybeAccount<IntegratorProfile>[]> {
-  const maybeAccounts = await fetchEncodedAccounts(
-    "rpc" in rpc ? rpc.rpc : rpc,
-    addresses.map((a) => (typeof a === "string" ? a : a.address)),
-    config,
-  );
+  const maybeAccounts = await fetchEncodedAccounts(rpc, addresses, config);
   return maybeAccounts.map((maybeAccount) =>
     decodeIntegratorProfile(maybeAccount),
   );

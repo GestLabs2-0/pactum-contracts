@@ -4,16 +4,13 @@ use pactum_config::{assert_cpi_authority, AllowedCaller, GlobalConfig, GLOBAL_CO
 use super::helpers::apply_i8_delta;
 use crate::{
     error::PactumCoreError,
-    state::{ArbiterProfile, Judge, ParticipantRole},
+    state::{Judge, ParticipantRole},
 };
 
 #[derive(Accounts)]
 pub struct CpiUpdateActiveDisputes<'info> {
     #[account(mut)]
     pub judge: Option<Account<'info, Judge>>,
-
-    #[account(mut)]
-    pub arbiter_profile: Option<Account<'info, ArbiterProfile>>,
 
     #[account(
         seeds = [GLOBAL_CONFIG_SEED.as_bytes()],
@@ -44,14 +41,6 @@ pub fn handler_cpi_update_active_disputes(
                 .as_mut()
                 .ok_or(PactumCoreError::MissingRoleAccount)?;
             judge.active_disputes = apply_i8_delta(judge.active_disputes, delta)?;
-        }
-        ParticipantRole::Arbiter => {
-            let arbiter = ctx
-                .accounts
-                .arbiter_profile
-                .as_mut()
-                .ok_or(PactumCoreError::MissingRoleAccount)?;
-            arbiter.active_disputes = apply_i8_delta(arbiter.active_disputes, delta)?;
         }
         ParticipantRole::Client | ParticipantRole::Provider | ParticipantRole::Integrator => {
             return err!(PactumCoreError::InvalidRole);

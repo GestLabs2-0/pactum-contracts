@@ -8,3 +8,4 @@
 
 export * from "./dispute";
 export * from "./disputeConfig";
+export * from "./juryBoard";

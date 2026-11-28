@@ -21,10 +21,8 @@ import {
   type ClientWithRpc,
   type ClientWithTransactionPlanning,
   type ClientWithTransactionSending,
-  type ExtendedClient,
   type GetAccountInfoApi,
   type GetMultipleAccountsApi,
-  type HasAddress,
   type Instruction,
   type InstructionWithData,
   type ReadonlyUint8Array,
@@ -247,246 +245,6 @@ export function identifyPactumEscrowAccount(
   throw new SolanaError(
     SOLANA_ERROR__PROGRAM_CLIENTS__FAILED_TO_IDENTIFY_ACCOUNT,
     { accountData: data, programName: "pactumEscrow" },
-  );
-}
-
-export enum PactumEscrowEvent {
-  AgreementCancelled,
-  AgreementClosed,
-  AgreementCompleted,
-  AgreementCreated,
-  AgreementFunded,
-  AgreementProposed,
-  CounterpartyReviewed,
-  DisputeFrozen,
-  DisputeSettled,
-  EscrowInitialized,
-  MilestoneReleased,
-  MilestoneSubmitted,
-  ReservationAccepted,
-  ReservationCancelled,
-  ReservationClosed,
-  ReservationCompleted,
-  ReservationCreated,
-  ReservationReleased,
-  ReservationStarted,
-}
-
-export function identifyPactumEscrowEvent(
-  event: { data: ReadonlyUint8Array } | ReadonlyUint8Array,
-): PactumEscrowEvent {
-  const data = "data" in event ? event.data : event;
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([132, 200, 190, 125, 242, 4, 12, 146]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.AgreementCancelled;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([98, 116, 128, 9, 99, 60, 131, 78]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.AgreementClosed;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([213, 199, 79, 149, 251, 172, 90, 22]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.AgreementCompleted;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([131, 148, 204, 18, 83, 92, 57, 18]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.AgreementCreated;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([3, 226, 171, 220, 62, 93, 176, 91]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.AgreementFunded;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([223, 233, 107, 85, 28, 89, 104, 9]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.AgreementProposed;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([62, 41, 33, 87, 221, 84, 153, 254]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.CounterpartyReviewed;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([237, 106, 154, 26, 120, 244, 221, 88]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.DisputeFrozen;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([254, 31, 147, 164, 50, 13, 223, 158]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.DisputeSettled;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([222, 186, 157, 47, 145, 142, 176, 248]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.EscrowInitialized;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([49, 225, 91, 223, 34, 165, 109, 181]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.MilestoneReleased;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([242, 19, 75, 99, 12, 28, 19, 33]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.MilestoneSubmitted;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([195, 128, 29, 68, 79, 98, 24, 245]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.ReservationAccepted;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([30, 219, 160, 193, 236, 170, 17, 95]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.ReservationCancelled;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([200, 187, 230, 217, 227, 207, 228, 232]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.ReservationClosed;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([45, 30, 208, 228, 109, 133, 236, 155]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.ReservationCompleted;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([26, 199, 159, 99, 111, 34, 211, 176]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.ReservationCreated;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([5, 1, 49, 16, 180, 43, 183, 198]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.ReservationReleased;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([43, 13, 202, 63, 68, 134, 247, 33]),
-      ),
-      0,
-    )
-  ) {
-    return PactumEscrowEvent.ReservationStarted;
-  }
-  throw new Error(
-    "The provided event could not be identified as a pactumEscrow event.",
   );
 }
 
@@ -1234,9 +992,6 @@ export type PactumEscrowPlugin = {
   accounts: PactumEscrowPluginAccounts;
   instructions: PactumEscrowPluginInstructions;
   pdas: PactumEscrowPluginPdas;
-  identifyAccount: typeof identifyPactumEscrowAccount;
-  identifyInstruction: typeof identifyPactumEscrowInstruction;
-  parseInstruction: typeof parsePactumEscrowInstruction;
 };
 
 export type PactumEscrowPluginAccounts = {
@@ -1253,166 +1008,134 @@ export type PactumEscrowPluginAccounts = {
 export type PactumEscrowPluginInstructions = {
   approveMilestone: (
     input: ApproveMilestoneAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getApproveMilestoneInstructionAsync> &
     SelfPlanAndSendFunctions;
   cancelAgreement: (
     input: CancelAgreementAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCancelAgreementInstructionAsync> &
     SelfPlanAndSendFunctions;
   cancelProposal: (
     input: CancelProposalAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCancelProposalInstructionAsync> &
     SelfPlanAndSendFunctions;
   claimMilestone: (
     input: ClaimMilestoneAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getClaimMilestoneInstructionAsync> &
     SelfPlanAndSendFunctions;
   clientCancelReservation: (
     input: ClientCancelReservationAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getClientCancelReservationInstructionAsync> &
     SelfPlanAndSendFunctions;
   clientCancelReservationCrossYear: (
     input: ClientCancelReservationCrossYearAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getClientCancelReservationCrossYearInstructionAsync> &
     SelfPlanAndSendFunctions;
   closeAgreement: (
     input: CloseAgreementInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCloseAgreementInstruction> &
     SelfPlanAndSendFunctions;
   closeReservation: (
     input: CloseReservationInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCloseReservationInstruction> &
     SelfPlanAndSendFunctions;
   cpiFreezeAgreement: (
     input: CpiFreezeAgreementAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCpiFreezeAgreementInstructionAsync> &
     SelfPlanAndSendFunctions;
   cpiSettleDisputedAgreement: (
     input: CpiSettleDisputedAgreementAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCpiSettleDisputedAgreementInstructionAsync> &
     SelfPlanAndSendFunctions;
   createFixedAgreement: (
     input: MakeOptional<CreateFixedAgreementAsyncInput, "payer">,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCreateFixedAgreementInstructionAsync> &
     SelfPlanAndSendFunctions;
   createReservation: (
     input: MakeOptional<CreateReservationAsyncInput, "payer">,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCreateReservationInstructionAsync> &
     SelfPlanAndSendFunctions;
   createReservationCrossYear: (
     input: MakeOptional<CreateReservationCrossYearAsyncInput, "payer">,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCreateReservationCrossYearInstructionAsync> &
     SelfPlanAndSendFunctions;
   expireAgreement: (
     input: ExpireAgreementAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getExpireAgreementInstructionAsync> &
     SelfPlanAndSendFunctions;
   expireProposal: (
     input: ExpireProposalAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getExpireProposalInstructionAsync> &
     SelfPlanAndSendFunctions;
   expireReservation: (
     input: ExpireReservationAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getExpireReservationInstructionAsync> &
     SelfPlanAndSendFunctions;
   expireReservationCrossYear: (
     input: ExpireReservationCrossYearAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getExpireReservationCrossYearInstructionAsync> &
     SelfPlanAndSendFunctions;
   fundAgreement: (
     input: FundAgreementAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getFundAgreementInstructionAsync> &
     SelfPlanAndSendFunctions;
   initializeEscrow: (
     input: InitializeEscrowAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getInitializeEscrowInstructionAsync> &
     SelfPlanAndSendFunctions;
   proposeAgreement: (
     input: MakeOptional<ProposeAgreementAsyncInput, "payer">,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getProposeAgreementInstructionAsync> &
     SelfPlanAndSendFunctions;
   providerAcceptAgreement: (
     input: ProviderAcceptAgreementAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getProviderAcceptAgreementInstructionAsync> &
     SelfPlanAndSendFunctions;
   providerAcceptReservation: (
     input: ProviderAcceptReservationAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getProviderAcceptReservationInstructionAsync> &
     SelfPlanAndSendFunctions;
   providerCancelReservation: (
     input: ProviderCancelReservationAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getProviderCancelReservationInstructionAsync> &
     SelfPlanAndSendFunctions;
   providerCancelReservationCrossYear: (
     input: ProviderCancelReservationCrossYearAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<
     typeof getProviderCancelReservationCrossYearInstructionAsync
   > &
     SelfPlanAndSendFunctions;
   providerRejectAgreement: (
     input: ProviderRejectAgreementAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getProviderRejectAgreementInstructionAsync> &
     SelfPlanAndSendFunctions;
   providerRejectReservation: (
     input: ProviderRejectReservationAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getProviderRejectReservationInstructionAsync> &
     SelfPlanAndSendFunctions;
   providerRejectReservationCrossYear: (
     input: ProviderRejectReservationCrossYearAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<
     typeof getProviderRejectReservationCrossYearInstructionAsync
   > &
     SelfPlanAndSendFunctions;
   releaseReservationFunds: (
     input: ReleaseReservationFundsAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getReleaseReservationFundsInstructionAsync> &
     SelfPlanAndSendFunctions;
   reservationCompletes: (
     input: ReservationCompletesInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getReservationCompletesInstruction> &
     SelfPlanAndSendFunctions;
   reservationStarts: (
     input: ReservationStartsInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getReservationStartsInstruction> &
     SelfPlanAndSendFunctions;
   reviewCounterparty: (
     input: ReviewCounterpartyAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getReviewCounterpartyInstructionAsync> &
     SelfPlanAndSendFunctions;
   submitMilestone: (
     input: SubmitMilestoneInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getSubmitMilestoneInstruction> &
     SelfPlanAndSendFunctions;
 };
@@ -1431,12 +1154,10 @@ export type PactumEscrowPluginRequirements = ClientWithRpc<
   ClientWithTransactionPlanning &
   ClientWithTransactionSending;
 
-export function pactumEscrowProgram(
-  config: { programAddress?: Address | HasAddress } = {},
-) {
+export function pactumEscrowProgram() {
   return <T extends PactumEscrowPluginRequirements>(
     client: T,
-  ): ExtendedClient<T, { pactumEscrow: PactumEscrowPlugin }> => {
+  ): Omit<T, "pactumEscrow"> & { pactumEscrow: PactumEscrowPlugin } => {
     return extendClient(client, {
       pactumEscrow: <PactumEscrowPlugin>{
         accounts: {
@@ -1449,300 +1170,186 @@ export function pactumEscrowProgram(
           escrowConfig: addSelfFetchFunctions(client, getEscrowConfigCodec()),
         },
         instructions: {
-          approveMilestone: (input, instructionConfig) =>
+          approveMilestone: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getApproveMilestoneInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
+              getApproveMilestoneInstructionAsync(input),
+            ),
+          cancelAgreement: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCancelAgreementInstructionAsync(input),
+            ),
+          cancelProposal: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCancelProposalInstructionAsync(input),
+            ),
+          claimMilestone: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getClaimMilestoneInstructionAsync(input),
+            ),
+          clientCancelReservation: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getClientCancelReservationInstructionAsync(input),
+            ),
+          clientCancelReservationCrossYear: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getClientCancelReservationCrossYearInstructionAsync(input),
+            ),
+          closeAgreement: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCloseAgreementInstruction(input),
+            ),
+          closeReservation: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCloseReservationInstruction(input),
+            ),
+          cpiFreezeAgreement: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCpiFreezeAgreementInstructionAsync(input),
+            ),
+          cpiSettleDisputedAgreement: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCpiSettleDisputedAgreementInstructionAsync(input),
+            ),
+          createFixedAgreement: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCreateFixedAgreementInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
               }),
             ),
-          cancelAgreement: (input, instructionConfig) =>
+          createReservation: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCancelAgreementInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
+              getCreateReservationInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
               }),
             ),
-          cancelProposal: (input, instructionConfig) =>
+          createReservationCrossYear: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCancelProposalInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
+              getCreateReservationCrossYearInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
               }),
             ),
-          claimMilestone: (input, instructionConfig) =>
+          expireAgreement: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getClaimMilestoneInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
+              getExpireAgreementInstructionAsync(input),
+            ),
+          expireProposal: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getExpireProposalInstructionAsync(input),
+            ),
+          expireReservation: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getExpireReservationInstructionAsync(input),
+            ),
+          expireReservationCrossYear: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getExpireReservationCrossYearInstructionAsync(input),
+            ),
+          fundAgreement: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getFundAgreementInstructionAsync(input),
+            ),
+          initializeEscrow: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getInitializeEscrowInstructionAsync(input),
+            ),
+          proposeAgreement: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getProposeAgreementInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
               }),
             ),
-          clientCancelReservation: (input, instructionConfig) =>
+          providerAcceptAgreement: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getClientCancelReservationInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getProviderAcceptAgreementInstructionAsync(input),
             ),
-          clientCancelReservationCrossYear: (input, instructionConfig) =>
+          providerAcceptReservation: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getClientCancelReservationCrossYearInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getProviderAcceptReservationInstructionAsync(input),
             ),
-          closeAgreement: (input, instructionConfig) =>
+          providerCancelReservation: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCloseAgreementInstruction(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getProviderCancelReservationInstructionAsync(input),
             ),
-          closeReservation: (input, instructionConfig) =>
+          providerCancelReservationCrossYear: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCloseReservationInstruction(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getProviderCancelReservationCrossYearInstructionAsync(input),
             ),
-          cpiFreezeAgreement: (input, instructionConfig) =>
+          providerRejectAgreement: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCpiFreezeAgreementInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getProviderRejectAgreementInstructionAsync(input),
             ),
-          cpiSettleDisputedAgreement: (input, instructionConfig) =>
+          providerRejectReservation: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCpiSettleDisputedAgreementInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getProviderRejectReservationInstructionAsync(input),
             ),
-          createFixedAgreement: (input, instructionConfig) =>
+          providerRejectReservationCrossYear: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCreateFixedAgreementInstructionAsync(
-                { ...input, payer: input.payer ?? client.payer },
-                {
-                  programAddress:
-                    instructionConfig?.programAddress ?? config.programAddress,
-                },
-              ),
+              getProviderRejectReservationCrossYearInstructionAsync(input),
             ),
-          createReservation: (input, instructionConfig) =>
+          releaseReservationFunds: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCreateReservationInstructionAsync(
-                { ...input, payer: input.payer ?? client.payer },
-                {
-                  programAddress:
-                    instructionConfig?.programAddress ?? config.programAddress,
-                },
-              ),
+              getReleaseReservationFundsInstructionAsync(input),
             ),
-          createReservationCrossYear: (input, instructionConfig) =>
+          reservationCompletes: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCreateReservationCrossYearInstructionAsync(
-                { ...input, payer: input.payer ?? client.payer },
-                {
-                  programAddress:
-                    instructionConfig?.programAddress ?? config.programAddress,
-                },
-              ),
+              getReservationCompletesInstruction(input),
             ),
-          expireAgreement: (input, instructionConfig) =>
+          reservationStarts: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getExpireAgreementInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getReservationStartsInstruction(input),
             ),
-          expireProposal: (input, instructionConfig) =>
+          reviewCounterparty: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getExpireProposalInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getReviewCounterpartyInstructionAsync(input),
             ),
-          expireReservation: (input, instructionConfig) =>
+          submitMilestone: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getExpireReservationInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          expireReservationCrossYear: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getExpireReservationCrossYearInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          fundAgreement: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getFundAgreementInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          initializeEscrow: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getInitializeEscrowInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          proposeAgreement: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getProposeAgreementInstructionAsync(
-                { ...input, payer: input.payer ?? client.payer },
-                {
-                  programAddress:
-                    instructionConfig?.programAddress ?? config.programAddress,
-                },
-              ),
-            ),
-          providerAcceptAgreement: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getProviderAcceptAgreementInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          providerAcceptReservation: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getProviderAcceptReservationInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          providerCancelReservation: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getProviderCancelReservationInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          providerCancelReservationCrossYear: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getProviderCancelReservationCrossYearInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          providerRejectAgreement: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getProviderRejectAgreementInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          providerRejectReservation: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getProviderRejectReservationInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          providerRejectReservationCrossYear: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getProviderRejectReservationCrossYearInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          releaseReservationFunds: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getReleaseReservationFundsInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          reservationCompletes: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getReservationCompletesInstruction(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          reservationStarts: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getReservationStartsInstruction(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          reviewCounterparty: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getReviewCounterpartyInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          submitMilestone: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getSubmitMilestoneInstruction(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getSubmitMilestoneInstruction(input),
             ),
         },
         pdas: {
-          escrowConfig: (pdaConfig) =>
-            findEscrowConfigPda({
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          escrowVault: (seeds, pdaConfig) =>
-            findEscrowVaultPda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          cpiAuthority: (pdaConfig) =>
-            findCpiAuthorityPda({
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          clientCancelReservationEscrowVault: (seeds, pdaConfig) =>
-            findClientCancelReservationEscrowVaultPda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
+          escrowConfig: findEscrowConfigPda,
+          escrowVault: findEscrowVaultPda,
+          cpiAuthority: findCpiAuthorityPda,
+          clientCancelReservationEscrowVault:
+            findClientCancelReservationEscrowVaultPda,
         },
-        identifyAccount: identifyPactumEscrowAccount,
-        identifyInstruction: identifyPactumEscrowInstruction,
-        parseInstruction: parsePactumEscrowInstruction,
       },
     });
   };

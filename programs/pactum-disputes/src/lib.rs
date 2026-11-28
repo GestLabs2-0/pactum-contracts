@@ -54,32 +54,24 @@ pub mod pactum_disputes {
         handler_escalate_dispute(ctx)
     }
 
-    pub fn resolve_by_arbiter(
-        ctx: Context<ResolveByArbiter>,
+    pub fn resolve_by_integrator(
+        ctx: Context<ResolveByIntegrator>,
         outcome: DisputeOutcome,
     ) -> Result<()> {
-        handler_resolve_by_arbiter(ctx, outcome)
-    }
-
-    pub fn propose_arbiter_replacement(ctx: Context<ProposeArbiterReplacement>) -> Result<()> {
-        handler_propose_arbiter_replacement(ctx)
-    }
-
-    pub fn accept_arbiter_replacement(ctx: Context<AcceptArbiterReplacement>) -> Result<()> {
-        handler_accept_arbiter_replacement(ctx)
-    }
-
-    pub fn fallback_to_integrator(
-        ctx: Context<FallbackToIntegrator>,
-        outcome: Option<DisputeOutcome>,
-    ) -> Result<()> {
-        handler_fallback_to_integrator(ctx, outcome)
+        handler_resolve_by_integrator(ctx, outcome)
     }
 
     pub fn tally_or_trigger_runoff<'info>(
         ctx: Context<'info, TallyOrTriggerRunoff<'info>>,
     ) -> Result<()> {
         handler_tally_or_trigger_runoff(ctx)
+    }
+
+    pub fn settle_jury_board<'info>(
+        ctx: Context<'info, SettleJuryBoard<'info>>,
+        juror_indices: Vec<u8>,
+    ) -> Result<()> {
+        handler_settle_jury_board(ctx, juror_indices)
     }
 
     pub fn close_dispute(ctx: Context<CloseDispute>) -> Result<()> {

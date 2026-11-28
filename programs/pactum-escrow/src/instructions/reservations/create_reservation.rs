@@ -19,7 +19,6 @@ use crate::{
 pub struct CreateReservationParams {
     pub check_in: i64,
     pub check_out: i64,
-    pub arbiter: Option<Pubkey>,
 }
 
 #[derive(Accounts)]
@@ -165,7 +164,6 @@ pub fn handler_create_reservation(
         &ctx.accounts.token_program,
         params.check_in,
         params.check_out,
-        params.arbiter,
         ctx.bumps.escrow_vault,
         ctx.bumps.reservation,
     )

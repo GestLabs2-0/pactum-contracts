@@ -1,25 +1,21 @@
 use anchor_lang::prelude::*;
-use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface};
 use pactum_config::{GlobalConfig, GLOBAL_CONFIG_SEED};
 use pactum_core::{
-    constants::{ARBITER_SEED, CLIENT_SEED, PROVIDER_SEED},
-    cpi::accounts::{CpiRecordArbiterResolution, CpiUpdateActiveDisputes},
-    cpi::{cpi_record_arbiter_resolution, cpi_update_active_disputes},
+    constants::{CLIENT_SEED, INTEGRATOR_SEED, MARKETPLACE_SEED, PROVIDER_SEED},
     program::PactumCore,
-    state::{ArbiterProfile, Client, ParticipantRole, Provider},
+    state::{Client, DisputeMode as MarketDisputeMode, IntegratorProfile, Marketplace, Provider},
 };
 use pactum_escrow::{
-    constants::ESCROW_CONFIG_SEED,
     program::PactumEscrow,
-    state::{Agreement, DateRangeAgreement, EscrowConfig},
+    state::{Agreement, DateRangeAgreement},
     SettleDisputedParams,
 };
 
 use crate::{
     constants::{CPI_AUTHORITY_SEED, DISPUTE_CONFIG_SEED, DISPUTE_SEED},
     error::PactumDisputesError,
-    events::DisputeResolvedByArbiter,
-    state::{Dispute, DisputeConfig, DisputeMode, DisputeOutcome, DisputeStatus},
+    events::DisputeResolvedByIntegrator,
+    state::{Dispute, DisputeConfig, DisputeOutcome, DisputeStatus},
     utils::{
         compute_verdict_payouts, extract_agreement_snapshot, invoke_record_dispute_result,
         invoke_settle_disputed_agreement, outcome_to_winner,
@@ -27,14 +23,11 @@ use crate::{
 };
 
 #[derive(Accounts)]
-pub struct ResolveByArbiter<'info> {
+pub struct ResolveByIntegrator<'info> {
     #[account(
         mut,
         seeds = [DISPUTE_SEED.as_bytes(), dispute.agreement.as_ref()],
         bump = dispute.bump,
-        constraint = dispute.status == DisputeStatus::PendingArbiter @ PactumDisputesError::InvalidDisputeStatus,
-        constraint = dispute.mode == DisputeMode::Arbiter @ PactumDisputesError::InvalidDisputeMode,
-        constraint = dispute.assigned_arbiter == Some(arbiter_authority.key()) @ PactumDisputesError::InvalidArbiter,
     )]
     pub dispute: Box<Account<'info, Dispute>>,
 
@@ -46,16 +39,22 @@ pub struct ResolveByArbiter<'info> {
     pub dispute_config: Box<Account<'info, DisputeConfig>>,
 
     #[account(
-        mut,
-        seeds = [ARBITER_SEED.as_bytes(), dispute.marketplace.as_ref(), arbiter_authority.key().as_ref()],
-        bump = arbiter_profile.bump,
+        seeds = [MARKETPLACE_SEED.as_bytes(), marketplace.market_id.to_le_bytes().as_ref()],
+        bump = marketplace.bump,
         seeds::program = pactum_core::ID,
-        constraint = arbiter_profile.authority == arbiter_authority.key() @ PactumDisputesError::InvalidArbiter,
-        constraint = arbiter_profile.is_active @ PactumDisputesError::ArbiterInactive,
+        constraint = marketplace.key() == dispute.marketplace @ PactumDisputesError::InvalidPartyAccount,
     )]
-    pub arbiter_profile: Box<Account<'info, ArbiterProfile>>,
+    pub marketplace: Box<Account<'info, Marketplace>>,
 
-    pub arbiter_authority: Signer<'info>,
+    #[account(
+        seeds = [INTEGRATOR_SEED.as_bytes(), dispute.marketplace.as_ref(), integrator_authority.key().as_ref()],
+        bump = integrator_profile.bump,
+        seeds::program = pactum_core::ID,
+        constraint = integrator_profile.is_active && !integrator_profile.is_banned @ PactumDisputesError::InvalidIntegrator,
+    )]
+    pub integrator_profile: Box<Account<'info, IntegratorProfile>>,
+
+    pub integrator_authority: Signer<'info>,
 
     #[account(
         mut,
@@ -81,46 +80,31 @@ pub struct ResolveByArbiter<'info> {
     #[account(mut)]
     pub reservation: Option<Box<Account<'info, DateRangeAgreement>>>,
 
+    /// CHECK: Verified by `pactum-escrow` `cpi_settle_disputed_agreement`.
     #[account(mut)]
-    pub escrow_vault: Box<InterfaceAccount<'info, TokenAccount>>,
+    pub escrow_vault: UncheckedAccount<'info>,
 
-    #[account(
-        mut,
-        constraint = client_token_account.mint == global_config.usdc_mint @ PactumDisputesError::InvalidTokenAccount,
-    )]
-    pub client_token_account: Box<InterfaceAccount<'info, TokenAccount>>,
-
-    #[account(
-        mut,
-        constraint = provider_token_account.mint == global_config.usdc_mint @ PactumDisputesError::InvalidTokenAccount,
-    )]
-    pub provider_token_account: Box<InterfaceAccount<'info, TokenAccount>>,
-
-    #[account(
-        mut,
-        constraint = arbiter_token_account.mint == global_config.usdc_mint @ PactumDisputesError::InvalidTokenAccount,
-        constraint = arbiter_token_account.owner == arbiter_authority.key() @ PactumDisputesError::InvalidTokenAccount,
-    )]
-    pub arbiter_token_account: Box<InterfaceAccount<'info, TokenAccount>>,
-
+    /// CHECK: Verified by `pactum-escrow` `cpi_settle_disputed_agreement`.
     #[account(mut)]
-    pub platform_vault: Box<InterfaceAccount<'info, TokenAccount>>,
+    pub client_token_account: UncheckedAccount<'info>,
 
-    #[account(
-        constraint = usdc_mint.key() == global_config.usdc_mint @ PactumDisputesError::InvalidTokenAccount,
-    )]
-    pub usdc_mint: Box<InterfaceAccount<'info, Mint>>,
+    /// CHECK: Verified by `pactum-escrow` `cpi_settle_disputed_agreement`.
+    #[account(mut)]
+    pub provider_token_account: UncheckedAccount<'info>,
+
+    /// CHECK: Verified by `pactum-escrow`.
+    #[account(mut)]
+    pub platform_vault: UncheckedAccount<'info>,
+
+    /// CHECK: Verified by `pactum-escrow`.
+    pub usdc_mint: UncheckedAccount<'info>,
 
     /// CHECK: Verified in `pactum-escrow` against `agreement.rent_payer`.
     #[account(mut)]
     pub rent_payer: UncheckedAccount<'info>,
 
-    #[account(
-        seeds = [ESCROW_CONFIG_SEED.as_bytes()],
-        bump = escrow_config.bump,
-        seeds::program = pactum_escrow::ID,
-    )]
-    pub escrow_config: Box<Account<'info, EscrowConfig>>,
+    /// CHECK: Verified by `pactum-escrow`.
+    pub escrow_config: UncheckedAccount<'info>,
 
     #[account(
         seeds = [GLOBAL_CONFIG_SEED.as_bytes()],
@@ -129,7 +113,7 @@ pub struct ResolveByArbiter<'info> {
     )]
     pub global_config: Box<Account<'info, GlobalConfig>>,
 
-    /// CHECK: Disputes CPI authority PDA signing CPIs into `pactum-escrow` and `pactum-core`.
+    /// CHECK: Disputes CPI authority PDA.
     #[account(seeds = [CPI_AUTHORITY_SEED.as_bytes()], bump)]
     pub cpi_authority: UncheckedAccount<'info>,
 
@@ -138,17 +122,27 @@ pub struct ResolveByArbiter<'info> {
 
     pub escrow_program: Program<'info, PactumEscrow>,
     pub core_program: Program<'info, PactumCore>,
-    pub token_program: Interface<'info, TokenInterface>,
+    /// CHECK: SPL Token program forwarded to `pactum-escrow`.
+    pub token_program: UncheckedAccount<'info>,
 }
 
-pub fn handler_resolve_by_arbiter(
-    ctx: Context<ResolveByArbiter>,
+pub fn handler_resolve_by_integrator(
+    ctx: Context<ResolveByIntegrator>,
     outcome: DisputeOutcome,
 ) -> Result<()> {
     require!(
         outcome != DisputeOutcome::P2PAgreement,
         PactumDisputesError::InvalidDisputeStatus
     );
+
+    let can_resolve = match ctx.accounts.dispute.status {
+        DisputeStatus::PendingIntegrator => true,
+        DisputeStatus::VrfPending => {
+            ctx.accounts.marketplace.dispute_mode == MarketDisputeMode::Hybrid
+        }
+        _ => false,
+    };
+    require!(can_resolve, PactumDisputesError::InvalidDisputeStatus);
 
     let snapshot = extract_agreement_snapshot(
         &ctx.accounts.agreement,
@@ -161,12 +155,21 @@ pub fn handler_resolve_by_arbiter(
         PactumDisputesError::InvalidAgreementTarget
     );
 
+    let expected_integrator = snapshot
+        .integrator
+        .ok_or(PactumDisputesError::InvalidIntegrator)?;
+    require!(
+        ctx.accounts.integrator_profile.key() == expected_integrator
+            || ctx.accounts.integrator_authority.key() == expected_integrator,
+        PactumDisputesError::InvalidIntegrator
+    );
+
     let (client_payout, provider_payout, fee_payout, mark_completed) = compute_verdict_payouts(
         &snapshot,
         &ctx.accounts.dispute,
         &ctx.accounts.dispute_config,
         outcome,
-        ctx.accounts.arbiter_profile.arbiter_fee,
+        0,
     )?;
 
     invoke_settle_disputed_agreement(
@@ -186,7 +189,7 @@ pub fn handler_resolve_by_arbiter(
         &ctx.accounts.client_token_account.to_account_info(),
         &ctx.accounts.provider_token_account.to_account_info(),
         &ctx.accounts.platform_vault.to_account_info(),
-        Some(ctx.accounts.arbiter_token_account.to_account_info()),
+        None,
         &ctx.accounts.usdc_mint.to_account_info(),
         &ctx.accounts.rent_payer.to_account_info(),
         &ctx.accounts.escrow_cpi_authority.to_account_info(),
@@ -211,42 +214,15 @@ pub fn handler_resolve_by_arbiter(
         outcome_to_winner(outcome),
     )?;
 
-    let seeds: &[&[u8]] = &[CPI_AUTHORITY_SEED.as_bytes(), &[ctx.bumps.cpi_authority]];
-    let signer = &[seeds];
-
-    let res_ctx = CpiContext::new_with_signer(
-        ctx.accounts.core_program.key(),
-        CpiRecordArbiterResolution {
-            arbiter_profile: ctx.accounts.arbiter_profile.to_account_info(),
-            global_config: ctx.accounts.global_config.to_account_info(),
-            cpi_authority: ctx.accounts.cpi_authority.to_account_info(),
-        },
-        signer,
-    );
-    cpi_record_arbiter_resolution(res_ctx)?;
-
-    let active_ctx = CpiContext::new_with_signer(
-        ctx.accounts.core_program.key(),
-        CpiUpdateActiveDisputes {
-            judge: None,
-            arbiter_profile: Some(ctx.accounts.arbiter_profile.to_account_info()),
-            global_config: ctx.accounts.global_config.to_account_info(),
-            cpi_authority: ctx.accounts.cpi_authority.to_account_info(),
-        },
-        signer,
-    );
-    cpi_update_active_disputes(active_ctx, ParticipantRole::Arbiter, -1)?;
-
     let dispute = &mut ctx.accounts.dispute;
     dispute.status = DisputeStatus::Resolved;
     dispute.outcome = Some(outcome);
 
-    emit!(DisputeResolvedByArbiter {
+    emit!(DisputeResolvedByIntegrator {
         dispute: dispute.key(),
         agreement: dispute.agreement,
-        arbiter: ctx.accounts.arbiter_authority.key(),
+        integrator: ctx.accounts.integrator_authority.key(),
         outcome,
-        fee_payout,
     });
     Ok(())
 }

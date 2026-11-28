@@ -24,7 +24,6 @@ import {
   type FixedSizeCodec,
   type FixedSizeDecoder,
   type FixedSizeEncoder,
-  type HasAddress,
 } from "@solana/kit";
 
 /** Seeds: `[GLOBAL_CONFIG_SEED.as_bytes()]` (`["global_config"]`). */
@@ -47,19 +46,19 @@ export type GlobalConfig = {
 };
 
 export type GlobalConfigArgs = {
-  authority: Address | HasAddress;
-  usdcMint: Address | HasAddress;
-  platformVault: Address | HasAddress;
+  authority: Address;
+  usdcMint: Address;
+  platformVault: Address;
   platformVaultBump: number;
   protocolFeeBps: number;
   maxProtocolFee: number | bigint;
   disputeEscalationFee: number | bigint;
-  sasProgram: Address | HasAddress;
-  sasCredential: Address | HasAddress;
-  coreProgram: Address | HasAddress;
-  escrowProgram: Address | HasAddress;
-  disputesProgram: Address | HasAddress;
-  treasuryProgram: Address | HasAddress;
+  sasProgram: Address;
+  sasCredential: Address;
+  coreProgram: Address;
+  escrowProgram: Address;
+  disputesProgram: Address;
+  treasuryProgram: Address;
   isInitialized: boolean;
   bump: number;
 };

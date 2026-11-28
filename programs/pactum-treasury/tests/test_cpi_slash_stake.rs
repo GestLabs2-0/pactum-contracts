@@ -20,7 +20,7 @@ fn wallet_cannot_call_cpi_slash_stake() {
     let (mut svm, global_config_pda, treasury_config_pda, usdc_mint) = common::setup_svm(&admin);
     svm.airdrop(&attacker.pubkey(), 10_000_000_000).unwrap();
 
-    let market_pda = common::seed_marketplace(&mut svm, 1, 100_000, 1_000_000, 500_000);
+    let market_pda = common::seed_marketplace(&mut svm, 1, 100_000, 1_000_000);
     let judge_vault_pda = common::judge_vault_pda(&market_pda);
     common::seed_token_account_at(
         &mut svm,
@@ -48,7 +48,6 @@ fn wallet_cannot_call_cpi_slash_stake() {
             global_config: global_config_pda,
             marketplace: market_pda,
             judge: Some(judge_pda),
-            arbiter_profile: None,
             stake_vault: judge_vault_pda,
             recipient_token_account: recipient_token,
             usdc_mint,

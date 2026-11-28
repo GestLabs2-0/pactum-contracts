@@ -7,6 +7,9 @@ pub const DISPUTE_CONFIG_SEED: &str = "dispute_config";
 pub const DISPUTE_SEED: &str = "dispute";
 
 #[constant]
+pub const JURY_BOARD_SEED: &str = "jury_board";
+
+#[constant]
 pub const VOTE_RECORD_SEED: &str = "vote_record";
 
 #[constant]
@@ -23,8 +26,6 @@ pub const DEFAULT_P2P_WINDOW_SECS: i64 = 172_800;
 pub const DEFAULT_VOTE_WINDOW_SECS: i64 = 172_800;
 
 pub const DEFAULT_REVEAL_WINDOW_SECS: i64 = 86_400;
-
-pub const DEFAULT_ARBITER_SLA_SLASH_BPS: u16 = 500;
 
 pub const DEFAULT_NO_FAULT_FEE_BPS: u16 = 5_000;
 

@@ -11,7 +11,6 @@ import {
   getProgramDerivedAddress,
   getU64Encoder,
   type Address,
-  type HasAddress,
   type ProgramDerivedAddress,
 } from "@solana/kit";
 
@@ -21,16 +20,11 @@ export type MarketplaceSeeds = {
 
 export async function findMarketplacePda(
   seeds: MarketplaceSeeds,
-  config: { programAddress?: Address | HasAddress | undefined } = {},
+  config: { programAddress?: Address | undefined } = {},
 ): Promise<ProgramDerivedAddress> {
   const {
-    programAddress:
-      programAddressInput = "9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW" as Address<"9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW">,
+    programAddress = "9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW" as Address<"9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW">,
   } = config;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
   return await getProgramDerivedAddress({
     programAddress,
     seeds: [

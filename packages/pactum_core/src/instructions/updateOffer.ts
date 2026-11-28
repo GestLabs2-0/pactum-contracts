@@ -10,8 +10,6 @@ import {
   combineCodec,
   fixDecoderSize,
   fixEncoderSize,
-  getAddressDecoder,
-  getAddressEncoder,
   getBooleanDecoder,
   getBooleanEncoder,
   getBytesDecoder,
@@ -31,7 +29,6 @@ import {
   type Codec,
   type Decoder,
   type Encoder,
-  type HasAddress,
   type Instruction,
   type InstructionWithAccounts,
   type InstructionWithData,
@@ -40,15 +37,12 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { PACTUM_CORE_PROGRAM_ADDRESS } from "../programs";
 import {
@@ -96,7 +90,6 @@ export type UpdateOfferInstructionData = {
   discriminator: ReadonlyUint8Array;
   basePrice: Option<Option<bigint>>;
   bond: Option<bigint>;
-  defaultArbiter: Option<Option<Address>>;
   cancellationPolicy: Option<Option<CancellationPolicy>>;
   contentRef: Option<ReadonlyUint8Array>;
   isActive: Option<boolean>;
@@ -105,7 +98,6 @@ export type UpdateOfferInstructionData = {
 export type UpdateOfferInstructionDataArgs = {
   basePrice: OptionOrNullable<OptionOrNullable<number | bigint>>;
   bond: OptionOrNullable<number | bigint>;
-  defaultArbiter: OptionOrNullable<OptionOrNullable<Address | HasAddress>>;
   cancellationPolicy: OptionOrNullable<
     OptionOrNullable<CancellationPolicyArgs>
   >;
@@ -119,10 +111,6 @@ export function getUpdateOfferInstructionDataEncoder(): Encoder<UpdateOfferInstr
       ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
       ["basePrice", getOptionEncoder(getOptionEncoder(getU64Encoder()))],
       ["bond", getOptionEncoder(getU64Encoder())],
-      [
-        "defaultArbiter",
-        getOptionEncoder(getOptionEncoder(getAddressEncoder())),
-      ],
       [
         "cancellationPolicy",
         getOptionEncoder(getOptionEncoder(getCancellationPolicyEncoder())),
@@ -139,7 +127,6 @@ export function getUpdateOfferInstructionDataDecoder(): Decoder<UpdateOfferInstr
     ["discriminator", fixDecoderSize(getBytesDecoder(), 8)],
     ["basePrice", getOptionDecoder(getOptionDecoder(getU64Decoder()))],
     ["bond", getOptionDecoder(getU64Decoder())],
-    ["defaultArbiter", getOptionDecoder(getOptionDecoder(getAddressDecoder()))],
     [
       "cancellationPolicy",
       getOptionDecoder(getOptionDecoder(getCancellationPolicyDecoder())),
@@ -160,70 +147,42 @@ export function getUpdateOfferInstructionDataCodec(): Codec<
 }
 
 export type UpdateOfferInput<
-  TAccountOffer extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
+  TAccountOffer extends string = string,
+  TAccountProvider extends string = string,
+  TAccountAuthority extends string = string,
 > = {
-  offer: TAccountOffer;
-  provider: TAccountProvider;
-  authority: TAccountAuthority;
+  offer: Address<TAccountOffer>;
+  provider: Address<TAccountProvider>;
+  authority: TransactionSigner<TAccountAuthority>;
   basePrice: UpdateOfferInstructionDataArgs["basePrice"];
   bond: UpdateOfferInstructionDataArgs["bond"];
-  defaultArbiter: UpdateOfferInstructionDataArgs["defaultArbiter"];
   cancellationPolicy: UpdateOfferInstructionDataArgs["cancellationPolicy"];
   contentRef: UpdateOfferInstructionDataArgs["contentRef"];
   isActive: UpdateOfferInstructionDataArgs["isActive"];
 };
 
 export function getUpdateOfferInstruction<
-  TAccountOffer extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
+  TAccountOffer extends string,
+  TAccountProvider extends string,
+  TAccountAuthority extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: UpdateOfferInput<TAccountOffer, TAccountProvider, TAccountAuthority>,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): UpdateOfferInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountOffer,
-    InstructionAccountInputAddress<TAccountOffer>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountProvider,
-    InstructionAccountInputAddress<TAccountProvider>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountAuthority,
-    InstructionAccountInputAddress<TAccountAuthority>
-  >
+  TAccountOffer,
+  TAccountProvider,
+  TAccountAuthority
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    offer: { value: input.offer ?? null, isSigner: false, isWritable: true },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
+    offer: { value: input.offer ?? null, isWritable: true },
+    provider: { value: input.provider ?? null, isWritable: false },
+    authority: { value: input.authority ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -233,6 +192,7 @@ export function getUpdateOfferInstruction<
   // Original args.
   const args = { ...input };
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("offer", accounts.offer),
@@ -245,18 +205,9 @@ export function getUpdateOfferInstruction<
     programAddress,
   } as UpdateOfferInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountOffer,
-      InstructionAccountInputAddress<TAccountOffer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >
+    TAccountOffer,
+    TAccountProvider,
+    TAccountAuthority
   >);
 }
 

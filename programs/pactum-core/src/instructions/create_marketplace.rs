@@ -20,7 +20,6 @@ pub struct CreateMarketplaceParams {
     pub judge_identity: RoleIdentityConfig,
     pub min_judge_stake: u64,
     pub max_judge_stake: u64,
-    pub min_arbiter_stake: u64,
     pub min_jury_fee: u64,
     pub provider_cancellation_penalty_pct: u8,
 }
@@ -83,7 +82,6 @@ pub fn handler_create_marketplace(
     marketplace.judge_identity = params.judge_identity;
     marketplace.min_judge_stake = params.min_judge_stake;
     marketplace.max_judge_stake = params.max_judge_stake;
-    marketplace.min_arbiter_stake = params.min_arbiter_stake;
     marketplace.min_jury_fee = params.min_jury_fee;
     marketplace.provider_cancellation_penalty_pct = params.provider_cancellation_penalty_pct;
     marketplace.pool_count = 0;

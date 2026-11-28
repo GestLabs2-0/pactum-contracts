@@ -23,7 +23,6 @@ pub struct DateRangeAgreement {
     pub provider: Pubkey,
     pub integrator: Option<Pubkey>,
     pub integrator_fee_bps: u16,
-    pub arbiter: Option<Pubkey>,
     pub jury_fee: u64,
     pub check_in: i64,
     pub check_out: i64,

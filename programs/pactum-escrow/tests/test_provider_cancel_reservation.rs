@@ -91,7 +91,6 @@ fn provider_cancel_reservation_slashes_bond_inside_window() {
             params: CreateReservationParams {
                 check_in,
                 check_out,
-                arbiter: None,
             },
         }
         .data(),

@@ -64,7 +64,7 @@ pub fn handler_init_judge(ctx: Context<InitJudge>) -> Result<()> {
         marketplace_sas,
     )?;
     require!(
-        ctx.accounts.marketplace.dispute_mode != DisputeMode::ArbiterOnly,
+        ctx.accounts.marketplace.dispute_mode != DisputeMode::IntegratorOnly,
         PactumCoreError::JuryNotEnabled
     );
 

@@ -30,16 +30,13 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
   getAddressFromResolvedInstructionAccount,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { findUserMainPda } from "../pdas";
 import { PACTUM_CORE_PROGRAM_ADDRESS } from "../programs";
@@ -111,24 +108,22 @@ export function getUnlinkSasIdentityInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type UnlinkSasIdentityAsyncInput<
-  TAccountUserMain extends InstructionAccountInput = InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountSasAttestation extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountUserMain extends string = string,
+  TAccountAuthority extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountSasAttestation extends string = string,
 > = {
-  userMain?: TAccountUserMain;
-  authority: TAccountAuthority;
-  globalConfig?: TAccountGlobalConfig;
-  sasAttestation: TAccountSasAttestation;
+  userMain?: Address<TAccountUserMain>;
+  authority: TransactionSigner<TAccountAuthority>;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  sasAttestation: Address<TAccountSasAttestation>;
 };
 
 export async function getUnlinkSasIdentityInstructionAsync<
-  TAccountUserMain extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountSasAttestation extends InstructionAccountInput,
+  TAccountUserMain extends string,
+  TAccountAuthority extends string,
+  TAccountGlobalConfig extends string,
+  TAccountSasAttestation extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: UnlinkSasIdentityAsyncInput<
@@ -137,63 +132,25 @@ export async function getUnlinkSasIdentityInstructionAsync<
     TAccountGlobalConfig,
     TAccountSasAttestation
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   UnlinkSasIdentityInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountUserMain,
-      InstructionAccountInputAddress<TAccountUserMain>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSasAttestation,
-      InstructionAccountInputAddress<TAccountSasAttestation>
-    >
+    TAccountUserMain,
+    TAccountAuthority,
+    TAccountGlobalConfig,
+    TAccountSasAttestation
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    userMain: {
-      value: input.userMain ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    sasAttestation: {
-      value: input.sasAttestation ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    userMain: { value: input.userMain ?? null, isWritable: true },
+    authority: { value: input.authority ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    sasAttestation: { value: input.sasAttestation ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -202,15 +159,12 @@ export async function getUnlinkSasIdentityInstructionAsync<
 
   // Resolve default values.
   if (!accounts.userMain.value) {
-    accounts.userMain.value = await findUserMainPda(
-      {
-        authority: getAddressFromResolvedInstructionAccount(
-          "authority",
-          accounts.authority.value,
-        ),
-      },
-      { programAddress },
-    );
+    accounts.userMain.value = await findUserMainPda({
+      authority: getAddressFromResolvedInstructionAccount(
+        "authority",
+        accounts.authority.value,
+      ),
+    });
   }
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
@@ -226,6 +180,7 @@ export async function getUnlinkSasIdentityInstructionAsync<
     });
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("userMain", accounts.userMain),
@@ -237,44 +192,30 @@ export async function getUnlinkSasIdentityInstructionAsync<
     programAddress,
   } as UnlinkSasIdentityInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountUserMain,
-      InstructionAccountInputAddress<TAccountUserMain>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSasAttestation,
-      InstructionAccountInputAddress<TAccountSasAttestation>
-    >
+    TAccountUserMain,
+    TAccountAuthority,
+    TAccountGlobalConfig,
+    TAccountSasAttestation
   >);
 }
 
 export type UnlinkSasIdentityInput<
-  TAccountUserMain extends InstructionAccountInput = InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountSasAttestation extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountUserMain extends string = string,
+  TAccountAuthority extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountSasAttestation extends string = string,
 > = {
-  userMain: TAccountUserMain;
-  authority: TAccountAuthority;
-  globalConfig: TAccountGlobalConfig;
-  sasAttestation: TAccountSasAttestation;
+  userMain: Address<TAccountUserMain>;
+  authority: TransactionSigner<TAccountAuthority>;
+  globalConfig: Address<TAccountGlobalConfig>;
+  sasAttestation: Address<TAccountSasAttestation>;
 };
 
 export function getUnlinkSasIdentityInstruction<
-  TAccountUserMain extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountSasAttestation extends InstructionAccountInput,
+  TAccountUserMain extends string,
+  TAccountAuthority extends string,
+  TAccountGlobalConfig extends string,
+  TAccountSasAttestation extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: UnlinkSasIdentityInput<
@@ -283,67 +224,30 @@ export function getUnlinkSasIdentityInstruction<
     TAccountGlobalConfig,
     TAccountSasAttestation
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): UnlinkSasIdentityInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountUserMain,
-    InstructionAccountInputAddress<TAccountUserMain>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountAuthority,
-    InstructionAccountInputAddress<TAccountAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSasAttestation,
-    InstructionAccountInputAddress<TAccountSasAttestation>
-  >
+  TAccountUserMain,
+  TAccountAuthority,
+  TAccountGlobalConfig,
+  TAccountSasAttestation
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    userMain: {
-      value: input.userMain ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    sasAttestation: {
-      value: input.sasAttestation ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    userMain: { value: input.userMain ?? null, isWritable: true },
+    authority: { value: input.authority ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    sasAttestation: { value: input.sasAttestation ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
     ResolvedInstructionAccount
   >;
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("userMain", accounts.userMain),
@@ -355,22 +259,10 @@ export function getUnlinkSasIdentityInstruction<
     programAddress,
   } as UnlinkSasIdentityInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountUserMain,
-      InstructionAccountInputAddress<TAccountUserMain>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSasAttestation,
-      InstructionAccountInputAddress<TAccountSasAttestation>
-    >
+    TAccountUserMain,
+    TAccountAuthority,
+    TAccountGlobalConfig,
+    TAccountSasAttestation
   >);
 }
 

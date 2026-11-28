@@ -9,7 +9,6 @@
 import {
   isProgramError,
   type Address,
-  type HasAddress,
   type SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
   type SolanaError,
 } from "@solana/kit";
@@ -43,49 +42,43 @@ export const PACTUM_CORE_ERROR__JURY_NOT_ENABLED = 0x177b; // 6011
 export const PACTUM_CORE_ERROR__INVALID_OFFER_PARAMS = 0x177c; // 6012
 /** OfferCountOverflow: Offer count overflow */
 export const PACTUM_CORE_ERROR__OFFER_COUNT_OVERFLOW = 0x177d; // 6013
-/** InvalidArbiterParams: Invalid arbiter parameters */
-export const PACTUM_CORE_ERROR__INVALID_ARBITER_PARAMS = 0x177e; // 6014
-/** ArbiterInactive: Arbiter profile is not active */
-export const PACTUM_CORE_ERROR__ARBITER_INACTIVE = 0x177f; // 6015
 /** InvalidScore: Invalid review score: must be between 1 and 5 */
-export const PACTUM_CORE_ERROR__INVALID_SCORE = 0x1780; // 6016
+export const PACTUM_CORE_ERROR__INVALID_SCORE = 0x177e; // 6014
 /** MathOverflow: Arithmetic overflow or underflow */
-export const PACTUM_CORE_ERROR__MATH_OVERFLOW = 0x1781; // 6017
+export const PACTUM_CORE_ERROR__MATH_OVERFLOW = 0x177f; // 6015
 /** InvalidRole: Invalid participant role for this instruction */
-export const PACTUM_CORE_ERROR__INVALID_ROLE = 0x1782; // 6018
+export const PACTUM_CORE_ERROR__INVALID_ROLE = 0x1780; // 6016
 /** MissingRoleAccount: Missing required role account */
-export const PACTUM_CORE_ERROR__MISSING_ROLE_ACCOUNT = 0x1783; // 6019
+export const PACTUM_CORE_ERROR__MISSING_ROLE_ACCOUNT = 0x1781; // 6017
 /** InvalidRentPayer: Invalid rent payer account */
-export const PACTUM_CORE_ERROR__INVALID_RENT_PAYER = 0x1784; // 6020
+export const PACTUM_CORE_ERROR__INVALID_RENT_PAYER = 0x1782; // 6018
 /** InvalidAttestationAcc: Invalid attestation account */
-export const PACTUM_CORE_ERROR__INVALID_ATTESTATION_ACC = 0x1785; // 6021
+export const PACTUM_CORE_ERROR__INVALID_ATTESTATION_ACC = 0x1783; // 6019
 /** InvalidCredentialAcc: Invalid credential account */
-export const PACTUM_CORE_ERROR__INVALID_CREDENTIAL_ACC = 0x1786; // 6022
+export const PACTUM_CORE_ERROR__INVALID_CREDENTIAL_ACC = 0x1784; // 6020
 /** InvalidAttestationSigner: Attestation used an invalid signer */
-export const PACTUM_CORE_ERROR__INVALID_ATTESTATION_SIGNER = 0x1787; // 6023
+export const PACTUM_CORE_ERROR__INVALID_ATTESTATION_SIGNER = 0x1785; // 6021
 /** AttestationExpired: Attestation expired */
-export const PACTUM_CORE_ERROR__ATTESTATION_EXPIRED = 0x1788; // 6024
+export const PACTUM_CORE_ERROR__ATTESTATION_EXPIRED = 0x1786; // 6022
 /** NoLinkedAttestation: User does not have a linked SAS attestation */
-export const PACTUM_CORE_ERROR__NO_LINKED_ATTESTATION = 0x1789; // 6025
+export const PACTUM_CORE_ERROR__NO_LINKED_ATTESTATION = 0x1787; // 6023
 /** AttestationStillActive: Linked attestation is still active and has not expired or been closed */
-export const PACTUM_CORE_ERROR__ATTESTATION_STILL_ACTIVE = 0x178a; // 6026
+export const PACTUM_CORE_ERROR__ATTESTATION_STILL_ACTIVE = 0x1788; // 6024
 /** InvalidAttestationData: Attestation data is empty or does not match the identity hash */
-export const PACTUM_CORE_ERROR__INVALID_ATTESTATION_DATA = 0x178b; // 6027
+export const PACTUM_CORE_ERROR__INVALID_ATTESTATION_DATA = 0x1789; // 6025
 /** IdentityAlreadyClaimed: This identity hash is already linked to another wallet */
-export const PACTUM_CORE_ERROR__IDENTITY_ALREADY_CLAIMED = 0x178c; // 6028
+export const PACTUM_CORE_ERROR__IDENTITY_ALREADY_CLAIMED = 0x178a; // 6026
 /** InvalidIntegratorPolicy: Marketplace integrator policy does not allow this action */
-export const PACTUM_CORE_ERROR__INVALID_INTEGRATOR_POLICY = 0x178d; // 6029
+export const PACTUM_CORE_ERROR__INVALID_INTEGRATOR_POLICY = 0x178b; // 6027
 /** InvalidIntegratorParams: Invalid integrator parameters */
-export const PACTUM_CORE_ERROR__INVALID_INTEGRATOR_PARAMS = 0x178e; // 6030
+export const PACTUM_CORE_ERROR__INVALID_INTEGRATOR_PARAMS = 0x178c; // 6028
 
 export type PactumCoreError =
-  | typeof PACTUM_CORE_ERROR__ARBITER_INACTIVE
   | typeof PACTUM_CORE_ERROR__ATTESTATION_EXPIRED
   | typeof PACTUM_CORE_ERROR__ATTESTATION_STILL_ACTIVE
   | typeof PACTUM_CORE_ERROR__EMPTY_ACC_DATA
   | typeof PACTUM_CORE_ERROR__IDENTITY_ALREADY_CLAIMED
   | typeof PACTUM_CORE_ERROR__IDENTITY_REQUIRED
-  | typeof PACTUM_CORE_ERROR__INVALID_ARBITER_PARAMS
   | typeof PACTUM_CORE_ERROR__INVALID_ATTESTATION_ACC
   | typeof PACTUM_CORE_ERROR__INVALID_ATTESTATION_ADDRESS
   | typeof PACTUM_CORE_ERROR__INVALID_ATTESTATION_DATA
@@ -114,13 +107,11 @@ export type PactumCoreError =
 let pactumCoreErrorMessages: Record<PactumCoreError, string> | undefined;
 if (process.env["NODE_ENV"] !== "production") {
   pactumCoreErrorMessages = {
-    [PACTUM_CORE_ERROR__ARBITER_INACTIVE]: `Arbiter profile is not active`,
     [PACTUM_CORE_ERROR__ATTESTATION_EXPIRED]: `Attestation expired`,
     [PACTUM_CORE_ERROR__ATTESTATION_STILL_ACTIVE]: `Linked attestation is still active and has not expired or been closed`,
     [PACTUM_CORE_ERROR__EMPTY_ACC_DATA]: `Empty account data`,
     [PACTUM_CORE_ERROR__IDENTITY_ALREADY_CLAIMED]: `This identity hash is already linked to another wallet`,
     [PACTUM_CORE_ERROR__IDENTITY_REQUIRED]: `Identity attestation required by this marketplace`,
-    [PACTUM_CORE_ERROR__INVALID_ARBITER_PARAMS]: `Invalid arbiter parameters`,
     [PACTUM_CORE_ERROR__INVALID_ATTESTATION_ACC]: `Invalid attestation account`,
     [PACTUM_CORE_ERROR__INVALID_ATTESTATION_ADDRESS]: `Attestation does not belong to authority`,
     [PACTUM_CORE_ERROR__INVALID_ATTESTATION_DATA]: `Attestation data is empty or does not match the identity hash`,
@@ -162,19 +153,12 @@ export function isPactumCoreError<TProgramErrorCode extends PactumCoreError>(
     instructions: Record<number, { programAddress: Address }>;
   },
   code?: TProgramErrorCode,
-  config: { programAddress?: Address | HasAddress } = {},
 ): error is SolanaError<typeof SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM> &
   Readonly<{ context: Readonly<{ code: TProgramErrorCode }> }> {
-  const programAddressInput =
-    config.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
   return isProgramError<TProgramErrorCode>(
     error,
     transactionMessage,
-    programAddress,
+    PACTUM_CORE_PROGRAM_ADDRESS,
     code,
   );
 }

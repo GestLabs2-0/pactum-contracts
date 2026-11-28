@@ -26,7 +26,6 @@ import {
   type FixedSizeCodec,
   type FixedSizeDecoder,
   type FixedSizeEncoder,
-  type HasAddress,
 } from "@solana/kit";
 
 /** Seeds: `[JUDGE_SEED.as_bytes(), marketplace.key().as_ref(), authority.key().as_ref()]` (`["judge", marketplace, authority]`). */
@@ -34,6 +33,7 @@ export type Judge = {
   marketplace: Address;
   authority: Address;
   stakedAmount: bigint;
+  freezedStake: bigint;
   poolId: number;
   leafIndex: number;
   isActiveInPool: boolean;
@@ -45,9 +45,10 @@ export type Judge = {
 };
 
 export type JudgeArgs = {
-  marketplace: Address | HasAddress;
-  authority: Address | HasAddress;
+  marketplace: Address;
+  authority: Address;
   stakedAmount: number | bigint;
+  freezedStake: number | bigint;
   poolId: number;
   leafIndex: number;
   isActiveInPool: boolean;
@@ -63,6 +64,7 @@ export function getJudgeEncoder(): FixedSizeEncoder<JudgeArgs> {
     ["marketplace", getAddressEncoder()],
     ["authority", getAddressEncoder()],
     ["stakedAmount", getU64Encoder()],
+    ["freezedStake", getU64Encoder()],
     ["poolId", getU16Encoder()],
     ["leafIndex", getU32Encoder()],
     ["isActiveInPool", getBooleanEncoder()],
@@ -79,6 +81,7 @@ export function getJudgeDecoder(): FixedSizeDecoder<Judge> {
     ["marketplace", getAddressDecoder()],
     ["authority", getAddressDecoder()],
     ["stakedAmount", getU64Decoder()],
+    ["freezedStake", getU64Decoder()],
     ["poolId", getU16Decoder()],
     ["leafIndex", getU32Decoder()],
     ["isActiveInPool", getBooleanDecoder()],
