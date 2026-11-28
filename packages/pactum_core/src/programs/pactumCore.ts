@@ -1009,7 +1009,7 @@ export type PactumCorePluginRequirements = ClientWithRpc<
 export function pactumCoreProgram() {
   return <T extends PactumCorePluginRequirements>(
     client: T,
-  ): Omit<T, "pactumCore"> & { pactumCore: PactumCorePlugin } => {
+  ) => {
     return extendClient(client, {
       pactumCore: <PactumCorePlugin>{
         accounts: {

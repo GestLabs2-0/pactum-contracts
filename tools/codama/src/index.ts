@@ -65,6 +65,26 @@ async function main() {
 					console.log(err);
 				});
 
+			// Codama's generated plugin wrapper annotates `Omit<T, ...> & { ... }`,
+			// which fails TS2322 against `extendClient`'s `Simplify<...>` return type.
+			const programsDir = path.join(generatedPath, "src/programs");
+			const programFiles = await fs.readdir(programsDir);
+			await Promise.all(
+				programFiles
+					.filter((file) => file.endsWith(".ts") && file !== "index.ts")
+					.map(async (file) => {
+						const filePath = path.join(programsDir, file);
+						const content = await fs.readFile(filePath, "utf-8");
+						const updated = content.replace(
+							/(\(\s*client:\s*T,?\s*\)):\s*Omit<T,\s*"[^"]+">\s*&\s*\{\s*[^}]+\s*\}\s*=>/g,
+							"$1 =>"
+						);
+						if (updated !== content) {
+							await fs.writeFile(filePath, updated, "utf-8");
+						}
+					})
+			);
+
 			const packageJsonPath = path.join(generatedPath, "package.json");
 
 			const packageFileRead = await fs
