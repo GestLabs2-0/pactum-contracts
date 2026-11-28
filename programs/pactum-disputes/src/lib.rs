@@ -82,6 +82,13 @@ pub mod pactum_disputes {
         handler_tally_or_trigger_runoff(ctx)
     }
 
+    pub fn settle_jury_board<'info>(
+        ctx: Context<'info, SettleJuryBoard<'info>>,
+        juror_indices: Vec<u8>,
+    ) -> Result<()> {
+        handler_settle_jury_board(ctx, juror_indices)
+    }
+
     pub fn close_dispute(ctx: Context<CloseDispute>) -> Result<()> {
         handler_close_dispute(ctx)
     }

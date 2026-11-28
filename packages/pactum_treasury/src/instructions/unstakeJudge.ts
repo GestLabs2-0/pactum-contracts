@@ -33,16 +33,13 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
   getAddressFromResolvedInstructionAccount,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import {
   findConfigPda,
@@ -154,49 +151,44 @@ export function getUnstakeJudgeInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type UnstakeJudgeAsyncInput<
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountJudge extends InstructionAccountInput = InstructionAccountInput,
-  TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountJudgeStakeVault extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountUserTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput = InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCoreProgram extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountAuthority extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountJudge extends string = string,
+  TAccountConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountJudgeStakeVault extends string = string,
+  TAccountUserTokenAccount extends string = string,
+  TAccountUsdcMint extends string = string,
+  TAccountCpiAuthority extends string = string,
+  TAccountCoreProgram extends string = string,
+  TAccountTokenProgram extends string = string,
 > = {
-  authority: TAccountAuthority;
-  marketplace: TAccountMarketplace;
-  judge?: TAccountJudge;
-  config?: TAccountConfig;
-  globalConfig?: TAccountGlobalConfig;
-  judgeStakeVault?: TAccountJudgeStakeVault;
-  userTokenAccount: TAccountUserTokenAccount;
-  usdcMint: TAccountUsdcMint;
-  cpiAuthority?: TAccountCpiAuthority;
-  coreProgram?: TAccountCoreProgram;
-  tokenProgram?: TAccountTokenProgram;
+  authority: TransactionSigner<TAccountAuthority>;
+  marketplace: Address<TAccountMarketplace>;
+  judge?: Address<TAccountJudge>;
+  config?: Address<TAccountConfig>;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  judgeStakeVault?: Address<TAccountJudgeStakeVault>;
+  userTokenAccount: Address<TAccountUserTokenAccount>;
+  usdcMint: Address<TAccountUsdcMint>;
+  cpiAuthority?: Address<TAccountCpiAuthority>;
+  coreProgram?: Address<TAccountCoreProgram>;
+  tokenProgram?: Address<TAccountTokenProgram>;
   amount: UnstakeJudgeInstructionDataArgs["amount"];
 };
 
 export async function getUnstakeJudgeInstructionAsync<
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountJudge extends InstructionAccountInput,
-  TAccountConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountJudgeStakeVault extends InstructionAccountInput,
-  TAccountUserTokenAccount extends InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput,
-  TAccountCoreProgram extends InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput,
+  TAccountAuthority extends string,
+  TAccountMarketplace extends string,
+  TAccountJudge extends string,
+  TAccountConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountJudgeStakeVault extends string,
+  TAccountUserTokenAccount extends string,
+  TAccountUsdcMint extends string,
+  TAccountCpiAuthority extends string,
+  TAccountCoreProgram extends string,
+  TAccountTokenProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_TREASURY_PROGRAM_ADDRESS,
 >(
   input: UnstakeJudgeAsyncInput<
@@ -212,118 +204,43 @@ export async function getUnstakeJudgeInstructionAsync<
     TAccountCoreProgram,
     TAccountTokenProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   UnstakeJudgeInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJudge,
-      InstructionAccountInputAddress<TAccountJudge>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountConfig,
-      InstructionAccountInputAddress<TAccountConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJudgeStakeVault,
-      InstructionAccountInputAddress<TAccountJudgeStakeVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUserTokenAccount,
-      InstructionAccountInputAddress<TAccountUserTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreProgram,
-      InstructionAccountInputAddress<TAccountCoreProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountAuthority,
+    TAccountMarketplace,
+    TAccountJudge,
+    TAccountConfig,
+    TAccountGlobalConfig,
+    TAccountJudgeStakeVault,
+    TAccountUserTokenAccount,
+    TAccountUsdcMint,
+    TAccountCpiAuthority,
+    TAccountCoreProgram,
+    TAccountTokenProgram
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_TREASURY_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_TREASURY_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    judge: { value: input.judge ?? null, isSigner: false, isWritable: true },
-    config: { value: input.config ?? null, isSigner: false, isWritable: false },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    judgeStakeVault: {
-      value: input.judgeStakeVault ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    authority: { value: input.authority ?? null, isWritable: false },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    judge: { value: input.judge ?? null, isWritable: true },
+    config: { value: input.config ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    judgeStakeVault: { value: input.judgeStakeVault ?? null, isWritable: true },
     userTokenAccount: {
       value: input.userTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    usdcMint: {
-      value: input.usdcMint ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    cpiAuthority: {
-      value: input.cpiAuthority ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    coreProgram: {
-      value: input.coreProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    tokenProgram: {
-      value: input.tokenProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    usdcMint: { value: input.usdcMint ?? null, isWritable: false },
+    cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
+    coreProgram: { value: input.coreProgram ?? null, isWritable: false },
+    tokenProgram: { value: input.tokenProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -356,7 +273,7 @@ export async function getUnstakeJudgeInstructionAsync<
     });
   }
   if (!accounts.config.value) {
-    accounts.config.value = await findConfigPda({ programAddress });
+    accounts.config.value = await findConfigPda();
   }
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
@@ -372,20 +289,15 @@ export async function getUnstakeJudgeInstructionAsync<
     });
   }
   if (!accounts.judgeStakeVault.value) {
-    accounts.judgeStakeVault.value = await findJudgeStakeVaultPda(
-      {
-        marketplace: getAddressFromResolvedInstructionAccount(
-          "marketplace",
-          accounts.marketplace.value,
-        ),
-      },
-      { programAddress },
-    );
+    accounts.judgeStakeVault.value = await findJudgeStakeVaultPda({
+      marketplace: getAddressFromResolvedInstructionAccount(
+        "marketplace",
+        accounts.marketplace.value,
+      ),
+    });
   }
   if (!accounts.cpiAuthority.value) {
-    accounts.cpiAuthority.value = await findTreasuryCpiAuthorityPda({
-      programAddress,
-    });
+    accounts.cpiAuthority.value = await findTreasuryCpiAuthorityPda();
   }
   if (!accounts.coreProgram.value) {
     accounts.coreProgram.value =
@@ -396,6 +308,7 @@ export async function getUnstakeJudgeInstructionAsync<
       "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" as Address<"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("authority", accounts.authority),
@@ -416,97 +329,59 @@ export async function getUnstakeJudgeInstructionAsync<
     programAddress,
   } as UnstakeJudgeInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJudge,
-      InstructionAccountInputAddress<TAccountJudge>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountConfig,
-      InstructionAccountInputAddress<TAccountConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJudgeStakeVault,
-      InstructionAccountInputAddress<TAccountJudgeStakeVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUserTokenAccount,
-      InstructionAccountInputAddress<TAccountUserTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreProgram,
-      InstructionAccountInputAddress<TAccountCoreProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountAuthority,
+    TAccountMarketplace,
+    TAccountJudge,
+    TAccountConfig,
+    TAccountGlobalConfig,
+    TAccountJudgeStakeVault,
+    TAccountUserTokenAccount,
+    TAccountUsdcMint,
+    TAccountCpiAuthority,
+    TAccountCoreProgram,
+    TAccountTokenProgram
   >);
 }
 
 export type UnstakeJudgeInput<
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountJudge extends InstructionAccountInput = InstructionAccountInput,
-  TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountJudgeStakeVault extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountUserTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput = InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCoreProgram extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountAuthority extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountJudge extends string = string,
+  TAccountConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountJudgeStakeVault extends string = string,
+  TAccountUserTokenAccount extends string = string,
+  TAccountUsdcMint extends string = string,
+  TAccountCpiAuthority extends string = string,
+  TAccountCoreProgram extends string = string,
+  TAccountTokenProgram extends string = string,
 > = {
-  authority: TAccountAuthority;
-  marketplace: TAccountMarketplace;
-  judge: TAccountJudge;
-  config: TAccountConfig;
-  globalConfig: TAccountGlobalConfig;
-  judgeStakeVault: TAccountJudgeStakeVault;
-  userTokenAccount: TAccountUserTokenAccount;
-  usdcMint: TAccountUsdcMint;
-  cpiAuthority: TAccountCpiAuthority;
-  coreProgram?: TAccountCoreProgram;
-  tokenProgram?: TAccountTokenProgram;
+  authority: TransactionSigner<TAccountAuthority>;
+  marketplace: Address<TAccountMarketplace>;
+  judge: Address<TAccountJudge>;
+  config: Address<TAccountConfig>;
+  globalConfig: Address<TAccountGlobalConfig>;
+  judgeStakeVault: Address<TAccountJudgeStakeVault>;
+  userTokenAccount: Address<TAccountUserTokenAccount>;
+  usdcMint: Address<TAccountUsdcMint>;
+  cpiAuthority: Address<TAccountCpiAuthority>;
+  coreProgram?: Address<TAccountCoreProgram>;
+  tokenProgram?: Address<TAccountTokenProgram>;
   amount: UnstakeJudgeInstructionDataArgs["amount"];
 };
 
 export function getUnstakeJudgeInstruction<
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountJudge extends InstructionAccountInput,
-  TAccountConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountJudgeStakeVault extends InstructionAccountInput,
-  TAccountUserTokenAccount extends InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput,
-  TAccountCoreProgram extends InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput,
+  TAccountAuthority extends string,
+  TAccountMarketplace extends string,
+  TAccountJudge extends string,
+  TAccountConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountJudgeStakeVault extends string,
+  TAccountUserTokenAccount extends string,
+  TAccountUsdcMint extends string,
+  TAccountCpiAuthority extends string,
+  TAccountCoreProgram extends string,
+  TAccountTokenProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_TREASURY_PROGRAM_ADDRESS,
 >(
   input: UnstakeJudgeInput<
@@ -522,116 +397,41 @@ export function getUnstakeJudgeInstruction<
     TAccountCoreProgram,
     TAccountTokenProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): UnstakeJudgeInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountAuthority,
-    InstructionAccountInputAddress<TAccountAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountMarketplace,
-    InstructionAccountInputAddress<TAccountMarketplace>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountJudge,
-    InstructionAccountInputAddress<TAccountJudge>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountConfig,
-    InstructionAccountInputAddress<TAccountConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountJudgeStakeVault,
-    InstructionAccountInputAddress<TAccountJudgeStakeVault>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountUserTokenAccount,
-    InstructionAccountInputAddress<TAccountUserTokenAccount>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountUsdcMint,
-    InstructionAccountInputAddress<TAccountUsdcMint>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCpiAuthority,
-    InstructionAccountInputAddress<TAccountCpiAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCoreProgram,
-    InstructionAccountInputAddress<TAccountCoreProgram>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountTokenProgram,
-    InstructionAccountInputAddress<TAccountTokenProgram>
-  >
+  TAccountAuthority,
+  TAccountMarketplace,
+  TAccountJudge,
+  TAccountConfig,
+  TAccountGlobalConfig,
+  TAccountJudgeStakeVault,
+  TAccountUserTokenAccount,
+  TAccountUsdcMint,
+  TAccountCpiAuthority,
+  TAccountCoreProgram,
+  TAccountTokenProgram
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_TREASURY_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_TREASURY_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    judge: { value: input.judge ?? null, isSigner: false, isWritable: true },
-    config: { value: input.config ?? null, isSigner: false, isWritable: false },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    judgeStakeVault: {
-      value: input.judgeStakeVault ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    authority: { value: input.authority ?? null, isWritable: false },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    judge: { value: input.judge ?? null, isWritable: true },
+    config: { value: input.config ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    judgeStakeVault: { value: input.judgeStakeVault ?? null, isWritable: true },
     userTokenAccount: {
       value: input.userTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    usdcMint: {
-      value: input.usdcMint ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    cpiAuthority: {
-      value: input.cpiAuthority ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    coreProgram: {
-      value: input.coreProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    tokenProgram: {
-      value: input.tokenProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    usdcMint: { value: input.usdcMint ?? null, isWritable: false },
+    cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
+    coreProgram: { value: input.coreProgram ?? null, isWritable: false },
+    tokenProgram: { value: input.tokenProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -651,6 +451,7 @@ export function getUnstakeJudgeInstruction<
       "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" as Address<"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("authority", accounts.authority),
@@ -671,50 +472,17 @@ export function getUnstakeJudgeInstruction<
     programAddress,
   } as UnstakeJudgeInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJudge,
-      InstructionAccountInputAddress<TAccountJudge>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountConfig,
-      InstructionAccountInputAddress<TAccountConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJudgeStakeVault,
-      InstructionAccountInputAddress<TAccountJudgeStakeVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUserTokenAccount,
-      InstructionAccountInputAddress<TAccountUserTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreProgram,
-      InstructionAccountInputAddress<TAccountCoreProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountAuthority,
+    TAccountMarketplace,
+    TAccountJudge,
+    TAccountConfig,
+    TAccountGlobalConfig,
+    TAccountJudgeStakeVault,
+    TAccountUserTokenAccount,
+    TAccountUsdcMint,
+    TAccountCpiAuthority,
+    TAccountCoreProgram,
+    TAccountTokenProgram
   >);
 }
 

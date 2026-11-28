@@ -36,16 +36,12 @@ import {
   transformEncoder,
   type Account,
   type Address,
-  type ClientWithRpc,
   type Codec,
   type Decoder,
   type EncodedAccount,
   type Encoder,
   type FetchAccountConfig,
   type FetchAccountsConfig,
-  type GetAccountInfoApi,
-  type GetMultipleAccountsApi,
-  type HasAddress,
   type MaybeAccount,
   type MaybeEncodedAccount,
   type Option,
@@ -101,13 +97,13 @@ export type DateRangeAgreement = {
 };
 
 export type DateRangeAgreementArgs = {
-  marketplace: Address | HasAddress;
-  offer: Address | HasAddress;
-  client: Address | HasAddress;
-  provider: Address | HasAddress;
-  integrator: OptionOrNullable<Address | HasAddress>;
+  marketplace: Address;
+  offer: Address;
+  client: Address;
+  provider: Address;
+  integrator: OptionOrNullable<Address>;
   integratorFeeBps: number;
-  arbiter: OptionOrNullable<Address | HasAddress>;
+  arbiter: OptionOrNullable<Address>;
   juryFee: number | bigint;
   checkIn: number | bigint;
   checkOut: number | bigint;
@@ -122,7 +118,7 @@ export type DateRangeAgreementArgs = {
   updatedAt: number | bigint;
   clientReviewed: boolean;
   providerReviewed: boolean;
-  rentPayer: Address | HasAddress;
+  rentPayer: Address;
   escrowVaultBump: number;
   bump: number;
 };
@@ -224,10 +220,8 @@ export function decodeDateRangeAgreement<TAddress extends string = string>(
 }
 
 export async function fetchDateRangeAgreement<TAddress extends string = string>(
-  rpc:
-    | Parameters<typeof fetchEncodedAccount>[0]
-    | ClientWithRpc<GetAccountInfoApi>,
-  address: Address<TAddress> | HasAddress<TAddress>,
+  rpc: Parameters<typeof fetchEncodedAccount>[0],
+  address: Address<TAddress>,
   config?: FetchAccountConfig,
 ): Promise<Account<DateRangeAgreement, TAddress>> {
   const maybeAccount = await fetchMaybeDateRangeAgreement(rpc, address, config);
@@ -238,25 +232,17 @@ export async function fetchDateRangeAgreement<TAddress extends string = string>(
 export async function fetchMaybeDateRangeAgreement<
   TAddress extends string = string,
 >(
-  rpc:
-    | Parameters<typeof fetchEncodedAccount>[0]
-    | ClientWithRpc<GetAccountInfoApi>,
-  address: Address<TAddress> | HasAddress<TAddress>,
+  rpc: Parameters<typeof fetchEncodedAccount>[0],
+  address: Address<TAddress>,
   config?: FetchAccountConfig,
 ): Promise<MaybeAccount<DateRangeAgreement, TAddress>> {
-  const maybeAccount = await fetchEncodedAccount(
-    "rpc" in rpc ? rpc.rpc : rpc,
-    typeof address === "string" ? address : address.address,
-    config,
-  );
+  const maybeAccount = await fetchEncodedAccount(rpc, address, config);
   return decodeDateRangeAgreement(maybeAccount);
 }
 
 export async function fetchAllDateRangeAgreement(
-  rpc:
-    | Parameters<typeof fetchEncodedAccounts>[0]
-    | ClientWithRpc<GetMultipleAccountsApi>,
-  addresses: Array<Address | HasAddress>,
+  rpc: Parameters<typeof fetchEncodedAccounts>[0],
+  addresses: Array<Address>,
   config?: FetchAccountsConfig,
 ): Promise<Account<DateRangeAgreement>[]> {
   const maybeAccounts = await fetchAllMaybeDateRangeAgreement(
@@ -269,17 +255,11 @@ export async function fetchAllDateRangeAgreement(
 }
 
 export async function fetchAllMaybeDateRangeAgreement(
-  rpc:
-    | Parameters<typeof fetchEncodedAccounts>[0]
-    | ClientWithRpc<GetMultipleAccountsApi>,
-  addresses: Array<Address | HasAddress>,
+  rpc: Parameters<typeof fetchEncodedAccounts>[0],
+  addresses: Array<Address>,
   config?: FetchAccountsConfig,
 ): Promise<MaybeAccount<DateRangeAgreement>[]> {
-  const maybeAccounts = await fetchEncodedAccounts(
-    "rpc" in rpc ? rpc.rpc : rpc,
-    addresses.map((a) => (typeof a === "string" ? a : a.address)),
-    config,
-  );
+  const maybeAccounts = await fetchEncodedAccounts(rpc, addresses, config);
   return maybeAccounts.map((maybeAccount) =>
     decodeDateRangeAgreement(maybeAccount),
   );

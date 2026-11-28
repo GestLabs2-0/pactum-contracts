@@ -32,16 +32,12 @@ import {
   transformEncoder,
   type Account,
   type Address,
-  type ClientWithRpc,
   type EncodedAccount,
   type FetchAccountConfig,
   type FetchAccountsConfig,
   type FixedSizeCodec,
   type FixedSizeDecoder,
   type FixedSizeEncoder,
-  type GetAccountInfoApi,
-  type GetMultipleAccountsApi,
-  type HasAddress,
   type MaybeAccount,
   type MaybeEncodedAccount,
   type ReadonlyUint8Array,
@@ -71,8 +67,8 @@ export type DisputeConfig = {
 };
 
 export type DisputeConfigArgs = {
-  authority: Address | HasAddress;
-  globalConfig: Address | HasAddress;
+  authority: Address;
+  globalConfig: Address;
   p2pWindowSecs: number | bigint;
   voteWindowSecs: number | bigint;
   revealWindowSecs: number | bigint;
@@ -141,10 +137,8 @@ export function decodeDisputeConfig<TAddress extends string = string>(
 }
 
 export async function fetchDisputeConfig<TAddress extends string = string>(
-  rpc:
-    | Parameters<typeof fetchEncodedAccount>[0]
-    | ClientWithRpc<GetAccountInfoApi>,
-  address: Address<TAddress> | HasAddress<TAddress>,
+  rpc: Parameters<typeof fetchEncodedAccount>[0],
+  address: Address<TAddress>,
   config?: FetchAccountConfig,
 ): Promise<Account<DisputeConfig, TAddress>> {
   const maybeAccount = await fetchMaybeDisputeConfig(rpc, address, config);
@@ -153,25 +147,17 @@ export async function fetchDisputeConfig<TAddress extends string = string>(
 }
 
 export async function fetchMaybeDisputeConfig<TAddress extends string = string>(
-  rpc:
-    | Parameters<typeof fetchEncodedAccount>[0]
-    | ClientWithRpc<GetAccountInfoApi>,
-  address: Address<TAddress> | HasAddress<TAddress>,
+  rpc: Parameters<typeof fetchEncodedAccount>[0],
+  address: Address<TAddress>,
   config?: FetchAccountConfig,
 ): Promise<MaybeAccount<DisputeConfig, TAddress>> {
-  const maybeAccount = await fetchEncodedAccount(
-    "rpc" in rpc ? rpc.rpc : rpc,
-    typeof address === "string" ? address : address.address,
-    config,
-  );
+  const maybeAccount = await fetchEncodedAccount(rpc, address, config);
   return decodeDisputeConfig(maybeAccount);
 }
 
 export async function fetchAllDisputeConfig(
-  rpc:
-    | Parameters<typeof fetchEncodedAccounts>[0]
-    | ClientWithRpc<GetMultipleAccountsApi>,
-  addresses: Array<Address | HasAddress>,
+  rpc: Parameters<typeof fetchEncodedAccounts>[0],
+  addresses: Array<Address>,
   config?: FetchAccountsConfig,
 ): Promise<Account<DisputeConfig>[]> {
   const maybeAccounts = await fetchAllMaybeDisputeConfig(
@@ -184,17 +170,11 @@ export async function fetchAllDisputeConfig(
 }
 
 export async function fetchAllMaybeDisputeConfig(
-  rpc:
-    | Parameters<typeof fetchEncodedAccounts>[0]
-    | ClientWithRpc<GetMultipleAccountsApi>,
-  addresses: Array<Address | HasAddress>,
+  rpc: Parameters<typeof fetchEncodedAccounts>[0],
+  addresses: Array<Address>,
   config?: FetchAccountsConfig,
 ): Promise<MaybeAccount<DisputeConfig>[]> {
-  const maybeAccounts = await fetchEncodedAccounts(
-    "rpc" in rpc ? rpc.rpc : rpc,
-    addresses.map((a) => (typeof a === "string" ? a : a.address)),
-    config,
-  );
+  const maybeAccounts = await fetchEncodedAccounts(rpc, addresses, config);
   return maybeAccounts.map((maybeAccount) => decodeDisputeConfig(maybeAccount));
 }
 

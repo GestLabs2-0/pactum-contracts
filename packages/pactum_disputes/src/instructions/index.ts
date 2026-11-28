@@ -15,6 +15,7 @@ export * from "./linkEvidence";
 export * from "./openDispute";
 export * from "./proposeArbiterReplacement";
 export * from "./resolveByArbiter";
+export * from "./settleJuryBoard";
 export * from "./solveP2pAgreement";
 export * from "./tallyOrTriggerRunoff";
 export * from "./updateDisputeConfig";

@@ -31,7 +31,6 @@ import {
   type Codec,
   type Decoder,
   type Encoder,
-  type HasAddress,
   type Instruction,
   type InstructionWithAccounts,
   type InstructionWithData,
@@ -39,15 +38,12 @@ import {
   type OptionOrNullable,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { findGlobalConfigPda } from "../pdas";
 import { PACTUM_CONFIG_PROGRAM_ADDRESS } from "../programs";
@@ -95,8 +91,8 @@ export type UpdateConfigInstructionDataArgs = {
   protocolFeeBps: OptionOrNullable<number>;
   maxProtocolFee: OptionOrNullable<number | bigint>;
   disputeEscalationFee: OptionOrNullable<number | bigint>;
-  sasProgram: OptionOrNullable<Address | HasAddress>;
-  sasCredential: OptionOrNullable<Address | HasAddress>;
+  sasProgram: OptionOrNullable<Address>;
+  sasCredential: OptionOrNullable<Address>;
 };
 
 export function getUpdateConfigInstructionDataEncoder(): Encoder<UpdateConfigInstructionDataArgs> {
@@ -135,12 +131,11 @@ export function getUpdateConfigInstructionDataCodec(): Codec<
 }
 
 export type UpdateConfigAsyncInput<
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
+  TAccountGlobalConfig extends string = string,
+  TAccountAuthority extends string = string,
 > = {
-  globalConfig?: TAccountGlobalConfig;
-  authority: TAccountAuthority;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  authority: TransactionSigner<TAccountAuthority>;
   protocolFeeBps: UpdateConfigInstructionDataArgs["protocolFeeBps"];
   maxProtocolFee: UpdateConfigInstructionDataArgs["maxProtocolFee"];
   disputeEscalationFee: UpdateConfigInstructionDataArgs["disputeEscalationFee"];
@@ -149,50 +144,27 @@ export type UpdateConfigAsyncInput<
 };
 
 export async function getUpdateConfigInstructionAsync<
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
+  TAccountGlobalConfig extends string,
+  TAccountAuthority extends string,
   TProgramAddress extends Address = typeof PACTUM_CONFIG_PROGRAM_ADDRESS,
 >(
   input: UpdateConfigAsyncInput<TAccountGlobalConfig, TAccountAuthority>,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   UpdateConfigInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >
+    TAccountGlobalConfig,
+    TAccountAuthority
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CONFIG_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_CONFIG_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: true },
+    authority: { value: input.authority ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -204,9 +176,10 @@ export async function getUpdateConfigInstructionAsync<
 
   // Resolve default values.
   if (!accounts.globalConfig.value) {
-    accounts.globalConfig.value = await findGlobalConfigPda({ programAddress });
+    accounts.globalConfig.value = await findGlobalConfigPda();
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("globalConfig", accounts.globalConfig),
@@ -218,24 +191,17 @@ export async function getUpdateConfigInstructionAsync<
     programAddress,
   } as UpdateConfigInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >
+    TAccountGlobalConfig,
+    TAccountAuthority
   >);
 }
 
 export type UpdateConfigInput<
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
+  TAccountGlobalConfig extends string = string,
+  TAccountAuthority extends string = string,
 > = {
-  globalConfig: TAccountGlobalConfig;
-  authority: TAccountAuthority;
+  globalConfig: Address<TAccountGlobalConfig>;
+  authority: TransactionSigner<TAccountAuthority>;
   protocolFeeBps: UpdateConfigInstructionDataArgs["protocolFeeBps"];
   maxProtocolFee: UpdateConfigInstructionDataArgs["maxProtocolFee"];
   disputeEscalationFee: UpdateConfigInstructionDataArgs["disputeEscalationFee"];
@@ -244,48 +210,25 @@ export type UpdateConfigInput<
 };
 
 export function getUpdateConfigInstruction<
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
+  TAccountGlobalConfig extends string,
+  TAccountAuthority extends string,
   TProgramAddress extends Address = typeof PACTUM_CONFIG_PROGRAM_ADDRESS,
 >(
   input: UpdateConfigInput<TAccountGlobalConfig, TAccountAuthority>,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): UpdateConfigInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountAuthority,
-    InstructionAccountInputAddress<TAccountAuthority>
-  >
+  TAccountGlobalConfig,
+  TAccountAuthority
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CONFIG_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_CONFIG_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: true },
+    authority: { value: input.authority ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -295,6 +238,7 @@ export function getUpdateConfigInstruction<
   // Original args.
   const args = { ...input };
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("globalConfig", accounts.globalConfig),
@@ -306,14 +250,8 @@ export function getUpdateConfigInstruction<
     programAddress,
   } as UpdateConfigInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >
+    TAccountGlobalConfig,
+    TAccountAuthority
   >);
 }
 

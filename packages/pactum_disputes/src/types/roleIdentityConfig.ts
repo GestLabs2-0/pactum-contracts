@@ -18,7 +18,6 @@ import {
   type Codec,
   type Decoder,
   type Encoder,
-  type HasAddress,
   type Option,
   type OptionOrNullable,
 } from "@solana/kit";
@@ -36,7 +35,7 @@ export type RoleIdentityConfig = {
 
 export type RoleIdentityConfigArgs = {
   policy: IdentityPolicyArgs;
-  credential: OptionOrNullable<Address | HasAddress>;
+  credential: OptionOrNullable<Address>;
 };
 
 export function getRoleIdentityConfigEncoder(): Encoder<RoleIdentityConfigArgs> {

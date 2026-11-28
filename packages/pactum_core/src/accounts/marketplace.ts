@@ -40,16 +40,12 @@ import {
   transformEncoder,
   type Account,
   type Address,
-  type ClientWithRpc,
   type Codec,
   type Decoder,
   type EncodedAccount,
   type Encoder,
   type FetchAccountConfig,
   type FetchAccountsConfig,
-  type GetAccountInfoApi,
-  type GetMultipleAccountsApi,
-  type HasAddress,
   type MaybeAccount,
   type MaybeEncodedAccount,
   type Option,
@@ -132,7 +128,7 @@ export type MarketplaceArgs = {
   marketId: number | bigint;
   name: string;
   /** Committee pubkey controlling operating market kyb */
-  committee: Address | HasAddress;
+  committee: Address;
   /**
    * Dispute mode each option allow markets to follow different dispute modes:
    * to handle high risk operations with centralized enterprises in a decentralized environment you follow arbiter
@@ -148,7 +144,7 @@ export type MarketplaceArgs = {
   storageBackend: StorageBackendArgs;
   integratorPolicy: IntegratorPolicyArgs;
   /** Credential under which every identity will be published following SAS */
-  kybCredential: OptionOrNullable<Address | HasAddress>;
+  kybCredential: OptionOrNullable<Address>;
   /** Whether clients must hold a base Pactum-ally SAS KYC attestation */
   clientRequiresKyc: boolean;
   /** Identity policy and optional marketplace-specific SAS credential for providers */
@@ -246,10 +242,8 @@ export function decodeMarketplace<TAddress extends string = string>(
 }
 
 export async function fetchMarketplace<TAddress extends string = string>(
-  rpc:
-    | Parameters<typeof fetchEncodedAccount>[0]
-    | ClientWithRpc<GetAccountInfoApi>,
-  address: Address<TAddress> | HasAddress<TAddress>,
+  rpc: Parameters<typeof fetchEncodedAccount>[0],
+  address: Address<TAddress>,
   config?: FetchAccountConfig,
 ): Promise<Account<Marketplace, TAddress>> {
   const maybeAccount = await fetchMaybeMarketplace(rpc, address, config);
@@ -258,25 +252,17 @@ export async function fetchMarketplace<TAddress extends string = string>(
 }
 
 export async function fetchMaybeMarketplace<TAddress extends string = string>(
-  rpc:
-    | Parameters<typeof fetchEncodedAccount>[0]
-    | ClientWithRpc<GetAccountInfoApi>,
-  address: Address<TAddress> | HasAddress<TAddress>,
+  rpc: Parameters<typeof fetchEncodedAccount>[0],
+  address: Address<TAddress>,
   config?: FetchAccountConfig,
 ): Promise<MaybeAccount<Marketplace, TAddress>> {
-  const maybeAccount = await fetchEncodedAccount(
-    "rpc" in rpc ? rpc.rpc : rpc,
-    typeof address === "string" ? address : address.address,
-    config,
-  );
+  const maybeAccount = await fetchEncodedAccount(rpc, address, config);
   return decodeMarketplace(maybeAccount);
 }
 
 export async function fetchAllMarketplace(
-  rpc:
-    | Parameters<typeof fetchEncodedAccounts>[0]
-    | ClientWithRpc<GetMultipleAccountsApi>,
-  addresses: Array<Address | HasAddress>,
+  rpc: Parameters<typeof fetchEncodedAccounts>[0],
+  addresses: Array<Address>,
   config?: FetchAccountsConfig,
 ): Promise<Account<Marketplace>[]> {
   const maybeAccounts = await fetchAllMaybeMarketplace(rpc, addresses, config);
@@ -285,16 +271,10 @@ export async function fetchAllMarketplace(
 }
 
 export async function fetchAllMaybeMarketplace(
-  rpc:
-    | Parameters<typeof fetchEncodedAccounts>[0]
-    | ClientWithRpc<GetMultipleAccountsApi>,
-  addresses: Array<Address | HasAddress>,
+  rpc: Parameters<typeof fetchEncodedAccounts>[0],
+  addresses: Array<Address>,
   config?: FetchAccountsConfig,
 ): Promise<MaybeAccount<Marketplace>[]> {
-  const maybeAccounts = await fetchEncodedAccounts(
-    "rpc" in rpc ? rpc.rpc : rpc,
-    addresses.map((a) => (typeof a === "string" ? a : a.address)),
-    config,
-  );
+  const maybeAccounts = await fetchEncodedAccounts(rpc, addresses, config);
   return maybeAccounts.map((maybeAccount) => decodeMarketplace(maybeAccount));
 }

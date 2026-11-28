@@ -10,21 +10,15 @@ import {
   getBytesEncoder,
   getProgramDerivedAddress,
   type Address,
-  type HasAddress,
   type ProgramDerivedAddress,
 } from "@solana/kit";
 
 export async function findConfigPda(
-  config: { programAddress?: Address | HasAddress | undefined } = {},
+  config: { programAddress?: Address | undefined } = {},
 ): Promise<ProgramDerivedAddress> {
   const {
-    programAddress:
-      programAddressInput = "HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY" as Address<"HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY">,
+    programAddress = "HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY" as Address<"HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY">,
   } = config;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
   return await getProgramDerivedAddress({
     programAddress,
     seeds: [

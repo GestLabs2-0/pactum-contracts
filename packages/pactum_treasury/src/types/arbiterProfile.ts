@@ -26,7 +26,6 @@ import {
   type FixedSizeCodec,
   type FixedSizeDecoder,
   type FixedSizeEncoder,
-  type HasAddress,
 } from "@solana/kit";
 
 /** Seeds: `[ARBITER_SEED.as_bytes(), marketplace.key().as_ref(), authority.key().as_ref()]` (`["arbiter", marketplace, authority]`). */
@@ -44,9 +43,9 @@ export type ArbiterProfile = {
 };
 
 export type ArbiterProfileArgs = {
-  marketplace: Address | HasAddress;
-  authority: Address | HasAddress;
-  sasKybAttestation: Address | HasAddress;
+  marketplace: Address;
+  authority: Address;
+  sasKybAttestation: Address;
   arbiterFee: number | bigint;
   stakedAmount: number | bigint;
   slaSecs: number | bigint;

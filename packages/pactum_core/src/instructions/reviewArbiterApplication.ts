@@ -30,16 +30,13 @@ import {
   type InstructionWithData,
   type ReadonlyAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
   type WritableSignerAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { PACTUM_CORE_PROGRAM_ADDRESS } from "../programs";
 
@@ -127,32 +124,29 @@ export function getReviewArbiterApplicationInstructionDataCodec(): FixedSizeCode
 }
 
 export type ReviewArbiterApplicationInput<
-  TAccountArbiterApplication extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountCommittee extends InstructionSignerInput = InstructionSignerInput,
-  TAccountArbiterProfile extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountRentPayer extends InstructionAccountInput = InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountArbiterApplication extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountCommittee extends string = string,
+  TAccountArbiterProfile extends string = string,
+  TAccountRentPayer extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  arbiterApplication: TAccountArbiterApplication;
-  marketplace: TAccountMarketplace;
-  committee: TAccountCommittee;
-  arbiterProfile: TAccountArbiterProfile;
-  rentPayer: TAccountRentPayer;
-  systemProgram?: TAccountSystemProgram;
+  arbiterApplication: Address<TAccountArbiterApplication>;
+  marketplace: Address<TAccountMarketplace>;
+  committee: TransactionSigner<TAccountCommittee>;
+  arbiterProfile: Address<TAccountArbiterProfile>;
+  rentPayer: Address<TAccountRentPayer>;
+  systemProgram?: Address<TAccountSystemProgram>;
   approve: ReviewArbiterApplicationInstructionDataArgs["approve"];
 };
 
 export function getReviewArbiterApplicationInstruction<
-  TAccountArbiterApplication extends InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountCommittee extends InstructionSignerInput,
-  TAccountArbiterProfile extends InstructionAccountInput,
-  TAccountRentPayer extends InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountArbiterApplication extends string,
+  TAccountMarketplace extends string,
+  TAccountCommittee extends string,
+  TAccountArbiterProfile extends string,
+  TAccountRentPayer extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: ReviewArbiterApplicationInput<
@@ -163,79 +157,30 @@ export function getReviewArbiterApplicationInstruction<
     TAccountRentPayer,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): ReviewArbiterApplicationInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountArbiterApplication,
-    InstructionAccountInputAddress<TAccountArbiterApplication>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountMarketplace,
-    InstructionAccountInputAddress<TAccountMarketplace>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCommittee,
-    InstructionAccountInputAddress<TAccountCommittee>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountArbiterProfile,
-    InstructionAccountInputAddress<TAccountArbiterProfile>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountRentPayer,
-    InstructionAccountInputAddress<TAccountRentPayer>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSystemProgram,
-    InstructionAccountInputAddress<TAccountSystemProgram>
-  >
+  TAccountArbiterApplication,
+  TAccountMarketplace,
+  TAccountCommittee,
+  TAccountArbiterProfile,
+  TAccountRentPayer,
+  TAccountSystemProgram
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
     arbiterApplication: {
       value: input.arbiterApplication ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    committee: {
-      value: input.committee ?? null,
-      isSigner: true,
-      isWritable: true,
-    },
-    arbiterProfile: {
-      value: input.arbiterProfile ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    rentPayer: {
-      value: input.rentPayer ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    committee: { value: input.committee ?? null, isWritable: true },
+    arbiterProfile: { value: input.arbiterProfile ?? null, isWritable: true },
+    rentPayer: { value: input.rentPayer ?? null, isWritable: true },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -251,6 +196,7 @@ export function getReviewArbiterApplicationInstruction<
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("arbiterApplication", accounts.arbiterApplication),
@@ -266,30 +212,12 @@ export function getReviewArbiterApplicationInstruction<
     programAddress,
   } as ReviewArbiterApplicationInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountArbiterApplication,
-      InstructionAccountInputAddress<TAccountArbiterApplication>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCommittee,
-      InstructionAccountInputAddress<TAccountCommittee>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountArbiterProfile,
-      InstructionAccountInputAddress<TAccountArbiterProfile>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRentPayer,
-      InstructionAccountInputAddress<TAccountRentPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountArbiterApplication,
+    TAccountMarketplace,
+    TAccountCommittee,
+    TAccountArbiterProfile,
+    TAccountRentPayer,
+    TAccountSystemProgram
   >);
 }
 

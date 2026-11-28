@@ -13,7 +13,7 @@ use pactum_escrow::{
 };
 
 use crate::{
-    constants::{CPI_AUTHORITY_SEED, DISPUTE_CONFIG_SEED, DISPUTE_SEED, JURY_PANEL_SIZE},
+    constants::{CPI_AUTHORITY_SEED, DISPUTE_CONFIG_SEED, DISPUTE_SEED},
     error::PactumDisputesError,
     events::DisputeOpened,
     state::{Dispute, DisputeConfig, DisputeMode, DisputeStatus},
@@ -169,10 +169,6 @@ pub fn handler_open_dispute(ctx: Context<OpenDispute>) -> Result<()> {
     dispute.assigned_arbiter = snapshot.arbiter;
     dispute.proposed_replacement_arbiter = None;
     dispute.proposed_by = None;
-    dispute.selected_leaves = [0u32; JURY_PANEL_SIZE];
-    dispute.panel_size = 0;
-    dispute.round = 0;
-    dispute.runoff_choices = None;
     dispute.client_evidence = None;
     dispute.provider_evidence = None;
     dispute.status = DisputeStatus::OpenP2P;

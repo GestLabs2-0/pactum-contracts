@@ -31,16 +31,13 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
   getAddressFromResolvedInstructionAccount,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { findCpiAuthorityPda, findDisputeConfigPda } from "../pdas";
 import { PACTUM_DISPUTES_PROGRAM_ADDRESS } from "../programs";
@@ -174,73 +171,64 @@ export function getAcceptArbiterReplacementInstructionDataCodec(): FixedSizeCode
 }
 
 export type AcceptArbiterReplacementAsyncInput<
-  TAccountDispute extends InstructionAccountInput = InstructionAccountInput,
-  TAccountDisputeConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountOldArbiter extends InstructionAccountInput = InstructionAccountInput,
-  TAccountNewArbiter extends InstructionAccountInput = InstructionAccountInput,
-  TAccountArbiterStakeVault extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountNewArbiterTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTreasuryConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountTreasuryCpiAuthority extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountSigner extends InstructionSignerInput = InstructionSignerInput,
-  TAccountTreasuryProgram extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCoreProgram extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountDispute extends string = string,
+  TAccountDisputeConfig extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountClient extends string = string,
+  TAccountProvider extends string = string,
+  TAccountOldArbiter extends string = string,
+  TAccountNewArbiter extends string = string,
+  TAccountArbiterStakeVault extends string = string,
+  TAccountNewArbiterTokenAccount extends string = string,
+  TAccountUsdcMint extends string = string,
+  TAccountTreasuryConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountCpiAuthority extends string = string,
+  TAccountTreasuryCpiAuthority extends string = string,
+  TAccountSigner extends string = string,
+  TAccountTreasuryProgram extends string = string,
+  TAccountCoreProgram extends string = string,
+  TAccountTokenProgram extends string = string,
 > = {
-  dispute: TAccountDispute;
-  disputeConfig?: TAccountDisputeConfig;
-  marketplace: TAccountMarketplace;
-  client: TAccountClient;
-  provider: TAccountProvider;
-  oldArbiter: TAccountOldArbiter;
-  newArbiter: TAccountNewArbiter;
-  arbiterStakeVault?: TAccountArbiterStakeVault;
-  newArbiterTokenAccount: TAccountNewArbiterTokenAccount;
-  usdcMint: TAccountUsdcMint;
-  treasuryConfig?: TAccountTreasuryConfig;
-  globalConfig?: TAccountGlobalConfig;
-  cpiAuthority?: TAccountCpiAuthority;
-  treasuryCpiAuthority: TAccountTreasuryCpiAuthority;
-  signer: TAccountSigner;
-  treasuryProgram?: TAccountTreasuryProgram;
-  coreProgram?: TAccountCoreProgram;
-  tokenProgram?: TAccountTokenProgram;
+  dispute: Address<TAccountDispute>;
+  disputeConfig?: Address<TAccountDisputeConfig>;
+  marketplace: Address<TAccountMarketplace>;
+  client: Address<TAccountClient>;
+  provider: Address<TAccountProvider>;
+  oldArbiter: Address<TAccountOldArbiter>;
+  newArbiter: Address<TAccountNewArbiter>;
+  arbiterStakeVault?: Address<TAccountArbiterStakeVault>;
+  newArbiterTokenAccount: Address<TAccountNewArbiterTokenAccount>;
+  usdcMint: Address<TAccountUsdcMint>;
+  treasuryConfig?: Address<TAccountTreasuryConfig>;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  cpiAuthority?: Address<TAccountCpiAuthority>;
+  treasuryCpiAuthority: Address<TAccountTreasuryCpiAuthority>;
+  signer: TransactionSigner<TAccountSigner>;
+  treasuryProgram?: Address<TAccountTreasuryProgram>;
+  coreProgram?: Address<TAccountCoreProgram>;
+  tokenProgram?: Address<TAccountTokenProgram>;
 };
 
 export async function getAcceptArbiterReplacementInstructionAsync<
-  TAccountDispute extends InstructionAccountInput,
-  TAccountDisputeConfig extends InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountOldArbiter extends InstructionAccountInput,
-  TAccountNewArbiter extends InstructionAccountInput,
-  TAccountArbiterStakeVault extends InstructionAccountInput,
-  TAccountNewArbiterTokenAccount extends InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput,
-  TAccountTreasuryConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput,
-  TAccountTreasuryCpiAuthority extends InstructionAccountInput,
-  TAccountSigner extends InstructionSignerInput,
-  TAccountTreasuryProgram extends InstructionAccountInput,
-  TAccountCoreProgram extends InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput,
+  TAccountDispute extends string,
+  TAccountDisputeConfig extends string,
+  TAccountMarketplace extends string,
+  TAccountClient extends string,
+  TAccountProvider extends string,
+  TAccountOldArbiter extends string,
+  TAccountNewArbiter extends string,
+  TAccountArbiterStakeVault extends string,
+  TAccountNewArbiterTokenAccount extends string,
+  TAccountUsdcMint extends string,
+  TAccountTreasuryConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountCpiAuthority extends string,
+  TAccountTreasuryCpiAuthority extends string,
+  TAccountSigner extends string,
+  TAccountTreasuryProgram extends string,
+  TAccountCoreProgram extends string,
+  TAccountTokenProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
 >(
   input: AcceptArbiterReplacementAsyncInput<
@@ -263,181 +251,66 @@ export async function getAcceptArbiterReplacementInstructionAsync<
     TAccountCoreProgram,
     TAccountTokenProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   AcceptArbiterReplacementInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountDispute,
-      InstructionAccountInputAddress<TAccountDispute>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountDisputeConfig,
-      InstructionAccountInputAddress<TAccountDisputeConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountOldArbiter,
-      InstructionAccountInputAddress<TAccountOldArbiter>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountNewArbiter,
-      InstructionAccountInputAddress<TAccountNewArbiter>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountArbiterStakeVault,
-      InstructionAccountInputAddress<TAccountArbiterStakeVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountNewArbiterTokenAccount,
-      InstructionAccountInputAddress<TAccountNewArbiterTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryConfig,
-      InstructionAccountInputAddress<TAccountTreasuryConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryCpiAuthority,
-      InstructionAccountInputAddress<TAccountTreasuryCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSigner,
-      InstructionAccountInputAddress<TAccountSigner>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryProgram,
-      InstructionAccountInputAddress<TAccountTreasuryProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreProgram,
-      InstructionAccountInputAddress<TAccountCoreProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountDispute,
+    TAccountDisputeConfig,
+    TAccountMarketplace,
+    TAccountClient,
+    TAccountProvider,
+    TAccountOldArbiter,
+    TAccountNewArbiter,
+    TAccountArbiterStakeVault,
+    TAccountNewArbiterTokenAccount,
+    TAccountUsdcMint,
+    TAccountTreasuryConfig,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority,
+    TAccountTreasuryCpiAuthority,
+    TAccountSigner,
+    TAccountTreasuryProgram,
+    TAccountCoreProgram,
+    TAccountTokenProgram
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    dispute: {
-      value: input.dispute ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    disputeConfig: {
-      value: input.disputeConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    client: { value: input.client ?? null, isSigner: false, isWritable: false },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    oldArbiter: {
-      value: input.oldArbiter ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    newArbiter: {
-      value: input.newArbiter ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    dispute: { value: input.dispute ?? null, isWritable: true },
+    disputeConfig: { value: input.disputeConfig ?? null, isWritable: false },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    client: { value: input.client ?? null, isWritable: false },
+    provider: { value: input.provider ?? null, isWritable: false },
+    oldArbiter: { value: input.oldArbiter ?? null, isWritable: true },
+    newArbiter: { value: input.newArbiter ?? null, isWritable: true },
     arbiterStakeVault: {
       value: input.arbiterStakeVault ?? null,
-      isSigner: false,
       isWritable: true,
     },
     newArbiterTokenAccount: {
       value: input.newArbiterTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    usdcMint: {
-      value: input.usdcMint ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    treasuryConfig: {
-      value: input.treasuryConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    cpiAuthority: {
-      value: input.cpiAuthority ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    usdcMint: { value: input.usdcMint ?? null, isWritable: false },
+    treasuryConfig: { value: input.treasuryConfig ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
     treasuryCpiAuthority: {
       value: input.treasuryCpiAuthority ?? null,
-      isSigner: false,
       isWritable: false,
     },
-    signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
+    signer: { value: input.signer ?? null, isWritable: false },
     treasuryProgram: {
       value: input.treasuryProgram ?? null,
-      isSigner: false,
       isWritable: false,
     },
-    coreProgram: {
-      value: input.coreProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    tokenProgram: {
-      value: input.tokenProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    coreProgram: { value: input.coreProgram ?? null, isWritable: false },
+    tokenProgram: { value: input.tokenProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -446,9 +319,7 @@ export async function getAcceptArbiterReplacementInstructionAsync<
 
   // Resolve default values.
   if (!accounts.disputeConfig.value) {
-    accounts.disputeConfig.value = await findDisputeConfigPda({
-      programAddress,
-    });
+    accounts.disputeConfig.value = await findDisputeConfigPda();
   }
   if (!accounts.arbiterStakeVault.value) {
     accounts.arbiterStakeVault.value = await getProgramDerivedAddress({
@@ -498,7 +369,7 @@ export async function getAcceptArbiterReplacementInstructionAsync<
     });
   }
   if (!accounts.cpiAuthority.value) {
-    accounts.cpiAuthority.value = await findCpiAuthorityPda({ programAddress });
+    accounts.cpiAuthority.value = await findCpiAuthorityPda();
   }
   if (!accounts.treasuryProgram.value) {
     accounts.treasuryProgram.value =
@@ -513,6 +384,7 @@ export async function getAcceptArbiterReplacementInstructionAsync<
       "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" as Address<"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("dispute", accounts.dispute),
@@ -538,149 +410,86 @@ export async function getAcceptArbiterReplacementInstructionAsync<
     programAddress,
   } as AcceptArbiterReplacementInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountDispute,
-      InstructionAccountInputAddress<TAccountDispute>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountDisputeConfig,
-      InstructionAccountInputAddress<TAccountDisputeConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountOldArbiter,
-      InstructionAccountInputAddress<TAccountOldArbiter>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountNewArbiter,
-      InstructionAccountInputAddress<TAccountNewArbiter>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountArbiterStakeVault,
-      InstructionAccountInputAddress<TAccountArbiterStakeVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountNewArbiterTokenAccount,
-      InstructionAccountInputAddress<TAccountNewArbiterTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryConfig,
-      InstructionAccountInputAddress<TAccountTreasuryConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryCpiAuthority,
-      InstructionAccountInputAddress<TAccountTreasuryCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSigner,
-      InstructionAccountInputAddress<TAccountSigner>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryProgram,
-      InstructionAccountInputAddress<TAccountTreasuryProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreProgram,
-      InstructionAccountInputAddress<TAccountCoreProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountDispute,
+    TAccountDisputeConfig,
+    TAccountMarketplace,
+    TAccountClient,
+    TAccountProvider,
+    TAccountOldArbiter,
+    TAccountNewArbiter,
+    TAccountArbiterStakeVault,
+    TAccountNewArbiterTokenAccount,
+    TAccountUsdcMint,
+    TAccountTreasuryConfig,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority,
+    TAccountTreasuryCpiAuthority,
+    TAccountSigner,
+    TAccountTreasuryProgram,
+    TAccountCoreProgram,
+    TAccountTokenProgram
   >);
 }
 
 export type AcceptArbiterReplacementInput<
-  TAccountDispute extends InstructionAccountInput = InstructionAccountInput,
-  TAccountDisputeConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountOldArbiter extends InstructionAccountInput = InstructionAccountInput,
-  TAccountNewArbiter extends InstructionAccountInput = InstructionAccountInput,
-  TAccountArbiterStakeVault extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountNewArbiterTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTreasuryConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountTreasuryCpiAuthority extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountSigner extends InstructionSignerInput = InstructionSignerInput,
-  TAccountTreasuryProgram extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCoreProgram extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountDispute extends string = string,
+  TAccountDisputeConfig extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountClient extends string = string,
+  TAccountProvider extends string = string,
+  TAccountOldArbiter extends string = string,
+  TAccountNewArbiter extends string = string,
+  TAccountArbiterStakeVault extends string = string,
+  TAccountNewArbiterTokenAccount extends string = string,
+  TAccountUsdcMint extends string = string,
+  TAccountTreasuryConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountCpiAuthority extends string = string,
+  TAccountTreasuryCpiAuthority extends string = string,
+  TAccountSigner extends string = string,
+  TAccountTreasuryProgram extends string = string,
+  TAccountCoreProgram extends string = string,
+  TAccountTokenProgram extends string = string,
 > = {
-  dispute: TAccountDispute;
-  disputeConfig: TAccountDisputeConfig;
-  marketplace: TAccountMarketplace;
-  client: TAccountClient;
-  provider: TAccountProvider;
-  oldArbiter: TAccountOldArbiter;
-  newArbiter: TAccountNewArbiter;
-  arbiterStakeVault: TAccountArbiterStakeVault;
-  newArbiterTokenAccount: TAccountNewArbiterTokenAccount;
-  usdcMint: TAccountUsdcMint;
-  treasuryConfig: TAccountTreasuryConfig;
-  globalConfig: TAccountGlobalConfig;
-  cpiAuthority: TAccountCpiAuthority;
-  treasuryCpiAuthority: TAccountTreasuryCpiAuthority;
-  signer: TAccountSigner;
-  treasuryProgram?: TAccountTreasuryProgram;
-  coreProgram?: TAccountCoreProgram;
-  tokenProgram?: TAccountTokenProgram;
+  dispute: Address<TAccountDispute>;
+  disputeConfig: Address<TAccountDisputeConfig>;
+  marketplace: Address<TAccountMarketplace>;
+  client: Address<TAccountClient>;
+  provider: Address<TAccountProvider>;
+  oldArbiter: Address<TAccountOldArbiter>;
+  newArbiter: Address<TAccountNewArbiter>;
+  arbiterStakeVault: Address<TAccountArbiterStakeVault>;
+  newArbiterTokenAccount: Address<TAccountNewArbiterTokenAccount>;
+  usdcMint: Address<TAccountUsdcMint>;
+  treasuryConfig: Address<TAccountTreasuryConfig>;
+  globalConfig: Address<TAccountGlobalConfig>;
+  cpiAuthority: Address<TAccountCpiAuthority>;
+  treasuryCpiAuthority: Address<TAccountTreasuryCpiAuthority>;
+  signer: TransactionSigner<TAccountSigner>;
+  treasuryProgram?: Address<TAccountTreasuryProgram>;
+  coreProgram?: Address<TAccountCoreProgram>;
+  tokenProgram?: Address<TAccountTokenProgram>;
 };
 
 export function getAcceptArbiterReplacementInstruction<
-  TAccountDispute extends InstructionAccountInput,
-  TAccountDisputeConfig extends InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountOldArbiter extends InstructionAccountInput,
-  TAccountNewArbiter extends InstructionAccountInput,
-  TAccountArbiterStakeVault extends InstructionAccountInput,
-  TAccountNewArbiterTokenAccount extends InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput,
-  TAccountTreasuryConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput,
-  TAccountTreasuryCpiAuthority extends InstructionAccountInput,
-  TAccountSigner extends InstructionSignerInput,
-  TAccountTreasuryProgram extends InstructionAccountInput,
-  TAccountCoreProgram extends InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput,
+  TAccountDispute extends string,
+  TAccountDisputeConfig extends string,
+  TAccountMarketplace extends string,
+  TAccountClient extends string,
+  TAccountProvider extends string,
+  TAccountOldArbiter extends string,
+  TAccountNewArbiter extends string,
+  TAccountArbiterStakeVault extends string,
+  TAccountNewArbiterTokenAccount extends string,
+  TAccountUsdcMint extends string,
+  TAccountTreasuryConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountCpiAuthority extends string,
+  TAccountTreasuryCpiAuthority extends string,
+  TAccountSigner extends string,
+  TAccountTreasuryProgram extends string,
+  TAccountCoreProgram extends string,
+  TAccountTokenProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
 >(
   input: AcceptArbiterReplacementInput<
@@ -703,179 +512,64 @@ export function getAcceptArbiterReplacementInstruction<
     TAccountCoreProgram,
     TAccountTokenProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): AcceptArbiterReplacementInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountDispute,
-    InstructionAccountInputAddress<TAccountDispute>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountDisputeConfig,
-    InstructionAccountInputAddress<TAccountDisputeConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountMarketplace,
-    InstructionAccountInputAddress<TAccountMarketplace>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountClient,
-    InstructionAccountInputAddress<TAccountClient>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountProvider,
-    InstructionAccountInputAddress<TAccountProvider>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountOldArbiter,
-    InstructionAccountInputAddress<TAccountOldArbiter>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountNewArbiter,
-    InstructionAccountInputAddress<TAccountNewArbiter>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountArbiterStakeVault,
-    InstructionAccountInputAddress<TAccountArbiterStakeVault>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountNewArbiterTokenAccount,
-    InstructionAccountInputAddress<TAccountNewArbiterTokenAccount>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountUsdcMint,
-    InstructionAccountInputAddress<TAccountUsdcMint>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountTreasuryConfig,
-    InstructionAccountInputAddress<TAccountTreasuryConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCpiAuthority,
-    InstructionAccountInputAddress<TAccountCpiAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountTreasuryCpiAuthority,
-    InstructionAccountInputAddress<TAccountTreasuryCpiAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSigner,
-    InstructionAccountInputAddress<TAccountSigner>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountTreasuryProgram,
-    InstructionAccountInputAddress<TAccountTreasuryProgram>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCoreProgram,
-    InstructionAccountInputAddress<TAccountCoreProgram>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountTokenProgram,
-    InstructionAccountInputAddress<TAccountTokenProgram>
-  >
+  TAccountDispute,
+  TAccountDisputeConfig,
+  TAccountMarketplace,
+  TAccountClient,
+  TAccountProvider,
+  TAccountOldArbiter,
+  TAccountNewArbiter,
+  TAccountArbiterStakeVault,
+  TAccountNewArbiterTokenAccount,
+  TAccountUsdcMint,
+  TAccountTreasuryConfig,
+  TAccountGlobalConfig,
+  TAccountCpiAuthority,
+  TAccountTreasuryCpiAuthority,
+  TAccountSigner,
+  TAccountTreasuryProgram,
+  TAccountCoreProgram,
+  TAccountTokenProgram
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    dispute: {
-      value: input.dispute ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    disputeConfig: {
-      value: input.disputeConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    client: { value: input.client ?? null, isSigner: false, isWritable: false },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    oldArbiter: {
-      value: input.oldArbiter ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    newArbiter: {
-      value: input.newArbiter ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    dispute: { value: input.dispute ?? null, isWritable: true },
+    disputeConfig: { value: input.disputeConfig ?? null, isWritable: false },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    client: { value: input.client ?? null, isWritable: false },
+    provider: { value: input.provider ?? null, isWritable: false },
+    oldArbiter: { value: input.oldArbiter ?? null, isWritable: true },
+    newArbiter: { value: input.newArbiter ?? null, isWritable: true },
     arbiterStakeVault: {
       value: input.arbiterStakeVault ?? null,
-      isSigner: false,
       isWritable: true,
     },
     newArbiterTokenAccount: {
       value: input.newArbiterTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    usdcMint: {
-      value: input.usdcMint ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    treasuryConfig: {
-      value: input.treasuryConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    cpiAuthority: {
-      value: input.cpiAuthority ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    usdcMint: { value: input.usdcMint ?? null, isWritable: false },
+    treasuryConfig: { value: input.treasuryConfig ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
     treasuryCpiAuthority: {
       value: input.treasuryCpiAuthority ?? null,
-      isSigner: false,
       isWritable: false,
     },
-    signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
+    signer: { value: input.signer ?? null, isWritable: false },
     treasuryProgram: {
       value: input.treasuryProgram ?? null,
-      isSigner: false,
       isWritable: false,
     },
-    coreProgram: {
-      value: input.coreProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    tokenProgram: {
-      value: input.tokenProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    coreProgram: { value: input.coreProgram ?? null, isWritable: false },
+    tokenProgram: { value: input.tokenProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -896,6 +590,7 @@ export function getAcceptArbiterReplacementInstruction<
       "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" as Address<"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("dispute", accounts.dispute),
@@ -921,78 +616,24 @@ export function getAcceptArbiterReplacementInstruction<
     programAddress,
   } as AcceptArbiterReplacementInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountDispute,
-      InstructionAccountInputAddress<TAccountDispute>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountDisputeConfig,
-      InstructionAccountInputAddress<TAccountDisputeConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountOldArbiter,
-      InstructionAccountInputAddress<TAccountOldArbiter>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountNewArbiter,
-      InstructionAccountInputAddress<TAccountNewArbiter>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountArbiterStakeVault,
-      InstructionAccountInputAddress<TAccountArbiterStakeVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountNewArbiterTokenAccount,
-      InstructionAccountInputAddress<TAccountNewArbiterTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryConfig,
-      InstructionAccountInputAddress<TAccountTreasuryConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryCpiAuthority,
-      InstructionAccountInputAddress<TAccountTreasuryCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSigner,
-      InstructionAccountInputAddress<TAccountSigner>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTreasuryProgram,
-      InstructionAccountInputAddress<TAccountTreasuryProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreProgram,
-      InstructionAccountInputAddress<TAccountCoreProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountDispute,
+    TAccountDisputeConfig,
+    TAccountMarketplace,
+    TAccountClient,
+    TAccountProvider,
+    TAccountOldArbiter,
+    TAccountNewArbiter,
+    TAccountArbiterStakeVault,
+    TAccountNewArbiterTokenAccount,
+    TAccountUsdcMint,
+    TAccountTreasuryConfig,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority,
+    TAccountTreasuryCpiAuthority,
+    TAccountSigner,
+    TAccountTreasuryProgram,
+    TAccountCoreProgram,
+    TAccountTokenProgram
   >);
 }
 

@@ -29,15 +29,12 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { PACTUM_DISPUTES_PROGRAM_ADDRESS } from "../programs";
 
@@ -119,29 +116,28 @@ export function getProposeArbiterReplacementInstructionDataCodec(): FixedSizeCod
 }
 
 export type ProposeArbiterReplacementInput<
-  TAccountDispute extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountCurrentArbiter extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountNewArbiter extends InstructionAccountInput = InstructionAccountInput,
-  TAccountSigner extends InstructionSignerInput = InstructionSignerInput,
+  TAccountDispute extends string = string,
+  TAccountClient extends string = string,
+  TAccountProvider extends string = string,
+  TAccountCurrentArbiter extends string = string,
+  TAccountNewArbiter extends string = string,
+  TAccountSigner extends string = string,
 > = {
-  dispute: TAccountDispute;
-  client: TAccountClient;
-  provider: TAccountProvider;
-  currentArbiter: TAccountCurrentArbiter;
-  newArbiter: TAccountNewArbiter;
-  signer: TAccountSigner;
+  dispute: Address<TAccountDispute>;
+  client: Address<TAccountClient>;
+  provider: Address<TAccountProvider>;
+  currentArbiter: Address<TAccountCurrentArbiter>;
+  newArbiter: Address<TAccountNewArbiter>;
+  signer: TransactionSigner<TAccountSigner>;
 };
 
 export function getProposeArbiterReplacementInstruction<
-  TAccountDispute extends InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountCurrentArbiter extends InstructionAccountInput,
-  TAccountNewArbiter extends InstructionAccountInput,
-  TAccountSigner extends InstructionSignerInput,
+  TAccountDispute extends string,
+  TAccountClient extends string,
+  TAccountProvider extends string,
+  TAccountCurrentArbiter extends string,
+  TAccountNewArbiter extends string,
+  TAccountSigner extends string,
   TProgramAddress extends Address = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
 >(
   input: ProposeArbiterReplacementInput<
@@ -152,77 +148,35 @@ export function getProposeArbiterReplacementInstruction<
     TAccountNewArbiter,
     TAccountSigner
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): ProposeArbiterReplacementInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountDispute,
-    InstructionAccountInputAddress<TAccountDispute>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountClient,
-    InstructionAccountInputAddress<TAccountClient>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountProvider,
-    InstructionAccountInputAddress<TAccountProvider>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCurrentArbiter,
-    InstructionAccountInputAddress<TAccountCurrentArbiter>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountNewArbiter,
-    InstructionAccountInputAddress<TAccountNewArbiter>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSigner,
-    InstructionAccountInputAddress<TAccountSigner>
-  >
+  TAccountDispute,
+  TAccountClient,
+  TAccountProvider,
+  TAccountCurrentArbiter,
+  TAccountNewArbiter,
+  TAccountSigner
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    dispute: {
-      value: input.dispute ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    client: { value: input.client ?? null, isSigner: false, isWritable: false },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    currentArbiter: {
-      value: input.currentArbiter ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    newArbiter: {
-      value: input.newArbiter ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
+    dispute: { value: input.dispute ?? null, isWritable: true },
+    client: { value: input.client ?? null, isWritable: false },
+    provider: { value: input.provider ?? null, isWritable: false },
+    currentArbiter: { value: input.currentArbiter ?? null, isWritable: false },
+    newArbiter: { value: input.newArbiter ?? null, isWritable: false },
+    signer: { value: input.signer ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
     ResolvedInstructionAccount
   >;
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("dispute", accounts.dispute),
@@ -236,30 +190,12 @@ export function getProposeArbiterReplacementInstruction<
     programAddress,
   } as ProposeArbiterReplacementInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountDispute,
-      InstructionAccountInputAddress<TAccountDispute>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCurrentArbiter,
-      InstructionAccountInputAddress<TAccountCurrentArbiter>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountNewArbiter,
-      InstructionAccountInputAddress<TAccountNewArbiter>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSigner,
-      InstructionAccountInputAddress<TAccountSigner>
-    >
+    TAccountDispute,
+    TAccountClient,
+    TAccountProvider,
+    TAccountCurrentArbiter,
+    TAccountNewArbiter,
+    TAccountSigner
   >);
 }
 

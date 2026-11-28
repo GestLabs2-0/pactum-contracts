@@ -36,16 +36,12 @@ import {
   transformEncoder,
   type Account,
   type Address,
-  type ClientWithRpc,
   type Codec,
   type Decoder,
   type EncodedAccount,
   type Encoder,
   type FetchAccountConfig,
   type FetchAccountsConfig,
-  type GetAccountInfoApi,
-  type GetMultipleAccountsApi,
-  type HasAddress,
   type MaybeAccount,
   type MaybeEncodedAccount,
   type Option,
@@ -94,11 +90,11 @@ export type OfferArgs = {
   approvalWindowSecs: number | bigint;
   bond: number | bigint;
   juryFee: number | bigint;
-  defaultArbiter: OptionOrNullable<Address | HasAddress>;
+  defaultArbiter: OptionOrNullable<Address>;
   cancellationPolicy: OptionOrNullable<CancellationPolicyArgs>;
   contentRef: ReadonlyUint8Array;
   isActive: boolean;
-  rentPayer: Address | HasAddress;
+  rentPayer: Address;
   bump: number;
 };
 
@@ -164,10 +160,8 @@ export function decodeOffer<TAddress extends string = string>(
 }
 
 export async function fetchOffer<TAddress extends string = string>(
-  rpc:
-    | Parameters<typeof fetchEncodedAccount>[0]
-    | ClientWithRpc<GetAccountInfoApi>,
-  address: Address<TAddress> | HasAddress<TAddress>,
+  rpc: Parameters<typeof fetchEncodedAccount>[0],
+  address: Address<TAddress>,
   config?: FetchAccountConfig,
 ): Promise<Account<Offer, TAddress>> {
   const maybeAccount = await fetchMaybeOffer(rpc, address, config);
@@ -176,25 +170,17 @@ export async function fetchOffer<TAddress extends string = string>(
 }
 
 export async function fetchMaybeOffer<TAddress extends string = string>(
-  rpc:
-    | Parameters<typeof fetchEncodedAccount>[0]
-    | ClientWithRpc<GetAccountInfoApi>,
-  address: Address<TAddress> | HasAddress<TAddress>,
+  rpc: Parameters<typeof fetchEncodedAccount>[0],
+  address: Address<TAddress>,
   config?: FetchAccountConfig,
 ): Promise<MaybeAccount<Offer, TAddress>> {
-  const maybeAccount = await fetchEncodedAccount(
-    "rpc" in rpc ? rpc.rpc : rpc,
-    typeof address === "string" ? address : address.address,
-    config,
-  );
+  const maybeAccount = await fetchEncodedAccount(rpc, address, config);
   return decodeOffer(maybeAccount);
 }
 
 export async function fetchAllOffer(
-  rpc:
-    | Parameters<typeof fetchEncodedAccounts>[0]
-    | ClientWithRpc<GetMultipleAccountsApi>,
-  addresses: Array<Address | HasAddress>,
+  rpc: Parameters<typeof fetchEncodedAccounts>[0],
+  addresses: Array<Address>,
   config?: FetchAccountsConfig,
 ): Promise<Account<Offer>[]> {
   const maybeAccounts = await fetchAllMaybeOffer(rpc, addresses, config);
@@ -203,16 +189,10 @@ export async function fetchAllOffer(
 }
 
 export async function fetchAllMaybeOffer(
-  rpc:
-    | Parameters<typeof fetchEncodedAccounts>[0]
-    | ClientWithRpc<GetMultipleAccountsApi>,
-  addresses: Array<Address | HasAddress>,
+  rpc: Parameters<typeof fetchEncodedAccounts>[0],
+  addresses: Array<Address>,
   config?: FetchAccountsConfig,
 ): Promise<MaybeAccount<Offer>[]> {
-  const maybeAccounts = await fetchEncodedAccounts(
-    "rpc" in rpc ? rpc.rpc : rpc,
-    addresses.map((a) => (typeof a === "string" ? a : a.address)),
-    config,
-  );
+  const maybeAccounts = await fetchEncodedAccounts(rpc, addresses, config);
   return maybeAccounts.map((maybeAccount) => decodeOffer(maybeAccount));
 }

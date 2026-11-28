@@ -34,16 +34,12 @@ import {
   transformEncoder,
   type Account,
   type Address,
-  type ClientWithRpc,
   type EncodedAccount,
   type FetchAccountConfig,
   type FetchAccountsConfig,
   type FixedSizeCodec,
   type FixedSizeDecoder,
   type FixedSizeEncoder,
-  type GetAccountInfoApi,
-  type GetMultipleAccountsApi,
-  type HasAddress,
   type MaybeAccount,
   type MaybeEncodedAccount,
   type ReadonlyUint8Array,
@@ -74,9 +70,9 @@ export type ArbiterProfile = {
 };
 
 export type ArbiterProfileArgs = {
-  marketplace: Address | HasAddress;
-  authority: Address | HasAddress;
-  sasKybAttestation: Address | HasAddress;
+  marketplace: Address;
+  authority: Address;
+  sasKybAttestation: Address;
   arbiterFee: number | bigint;
   stakedAmount: number | bigint;
   slaSecs: number | bigint;
@@ -147,10 +143,8 @@ export function decodeArbiterProfile<TAddress extends string = string>(
 }
 
 export async function fetchArbiterProfile<TAddress extends string = string>(
-  rpc:
-    | Parameters<typeof fetchEncodedAccount>[0]
-    | ClientWithRpc<GetAccountInfoApi>,
-  address: Address<TAddress> | HasAddress<TAddress>,
+  rpc: Parameters<typeof fetchEncodedAccount>[0],
+  address: Address<TAddress>,
   config?: FetchAccountConfig,
 ): Promise<Account<ArbiterProfile, TAddress>> {
   const maybeAccount = await fetchMaybeArbiterProfile(rpc, address, config);
@@ -161,25 +155,17 @@ export async function fetchArbiterProfile<TAddress extends string = string>(
 export async function fetchMaybeArbiterProfile<
   TAddress extends string = string,
 >(
-  rpc:
-    | Parameters<typeof fetchEncodedAccount>[0]
-    | ClientWithRpc<GetAccountInfoApi>,
-  address: Address<TAddress> | HasAddress<TAddress>,
+  rpc: Parameters<typeof fetchEncodedAccount>[0],
+  address: Address<TAddress>,
   config?: FetchAccountConfig,
 ): Promise<MaybeAccount<ArbiterProfile, TAddress>> {
-  const maybeAccount = await fetchEncodedAccount(
-    "rpc" in rpc ? rpc.rpc : rpc,
-    typeof address === "string" ? address : address.address,
-    config,
-  );
+  const maybeAccount = await fetchEncodedAccount(rpc, address, config);
   return decodeArbiterProfile(maybeAccount);
 }
 
 export async function fetchAllArbiterProfile(
-  rpc:
-    | Parameters<typeof fetchEncodedAccounts>[0]
-    | ClientWithRpc<GetMultipleAccountsApi>,
-  addresses: Array<Address | HasAddress>,
+  rpc: Parameters<typeof fetchEncodedAccounts>[0],
+  addresses: Array<Address>,
   config?: FetchAccountsConfig,
 ): Promise<Account<ArbiterProfile>[]> {
   const maybeAccounts = await fetchAllMaybeArbiterProfile(
@@ -192,17 +178,11 @@ export async function fetchAllArbiterProfile(
 }
 
 export async function fetchAllMaybeArbiterProfile(
-  rpc:
-    | Parameters<typeof fetchEncodedAccounts>[0]
-    | ClientWithRpc<GetMultipleAccountsApi>,
-  addresses: Array<Address | HasAddress>,
+  rpc: Parameters<typeof fetchEncodedAccounts>[0],
+  addresses: Array<Address>,
   config?: FetchAccountsConfig,
 ): Promise<MaybeAccount<ArbiterProfile>[]> {
-  const maybeAccounts = await fetchEncodedAccounts(
-    "rpc" in rpc ? rpc.rpc : rpc,
-    addresses.map((a) => (typeof a === "string" ? a : a.address)),
-    config,
-  );
+  const maybeAccounts = await fetchEncodedAccounts(rpc, addresses, config);
   return maybeAccounts.map((maybeAccount) =>
     decodeArbiterProfile(maybeAccount),
   );

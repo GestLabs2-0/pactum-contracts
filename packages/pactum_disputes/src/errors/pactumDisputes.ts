@@ -9,7 +9,6 @@
 import {
   isProgramError,
   type Address,
-  type HasAddress,
   type SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
   type SolanaError,
 } from "@solana/kit";
@@ -94,7 +93,8 @@ export type PactumDisputesError =
   | typeof PACTUM_DISPUTES_ERROR__VOTE_RECORD_MISMATCH;
 
 let pactumDisputesErrorMessages:
-  Record<PactumDisputesError, string> | undefined;
+  | Record<PactumDisputesError, string>
+  | undefined;
 if (process.env["NODE_ENV"] !== "production") {
   pactumDisputesErrorMessages = {
     [PACTUM_DISPUTES_ERROR__ALREADY_INITIALIZED]: `Dispute config is already initialized`,
@@ -145,19 +145,12 @@ export function isPactumDisputesError<
     instructions: Record<number, { programAddress: Address }>;
   },
   code?: TProgramErrorCode,
-  config: { programAddress?: Address | HasAddress } = {},
 ): error is SolanaError<typeof SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM> &
   Readonly<{ context: Readonly<{ code: TProgramErrorCode }> }> {
-  const programAddressInput =
-    config.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
   return isProgramError<TProgramErrorCode>(
     error,
     transactionMessage,
-    programAddress,
+    PACTUM_DISPUTES_PROGRAM_ADDRESS,
     code,
   );
 }

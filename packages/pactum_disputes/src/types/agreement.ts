@@ -34,7 +34,6 @@ import {
   type Codec,
   type Decoder,
   type Encoder,
-  type HasAddress,
   type Option,
   type OptionOrNullable,
   type ReadonlyUint8Array,
@@ -85,12 +84,12 @@ export type Agreement = {
 
 export type AgreementArgs = {
   nonce: number | bigint;
-  offer: Address | HasAddress;
-  client: Address | HasAddress;
-  provider: Address | HasAddress;
-  integrator: OptionOrNullable<Address | HasAddress>;
+  offer: Address;
+  client: Address;
+  provider: Address;
+  integrator: OptionOrNullable<Address>;
   integratorFeeBps: number;
-  arbiter: OptionOrNullable<Address | HasAddress>;
+  arbiter: OptionOrNullable<Address>;
   juryFee: number | bigint;
   totalAmount: number | bigint;
   providerBond: number | bigint;
@@ -111,7 +110,7 @@ export type AgreementArgs = {
   previousStatus: OptionOrNullable<AgreementStatusArgs>;
   clientReviewed: boolean;
   providerReviewed: boolean;
-  rentPayer: Address | HasAddress;
+  rentPayer: Address;
   escrowVaultBump: number;
   bump: number;
 };

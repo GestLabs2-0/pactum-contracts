@@ -30,17 +30,14 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
   type WritableSignerAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
   getAddressFromResolvedInstructionAccount,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { findJudgePda, findUserMainPda } from "../pdas";
 import { PACTUM_CORE_PROGRAM_ADDRESS } from "../programs";
@@ -131,41 +128,37 @@ export function getInitJudgeInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type InitJudgeAsyncInput<
-  TAccountJudge extends InstructionAccountInput = InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountUserMain extends InstructionAccountInput = InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountMarketplaceAttestation extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountMarketplaceCredential extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountPayer extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountJudge extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountUserMain extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountMarketplaceAttestation extends string = string,
+  TAccountMarketplaceCredential extends string = string,
+  TAccountAuthority extends string = string,
+  TAccountPayer extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  judge?: TAccountJudge;
-  marketplace: TAccountMarketplace;
-  userMain?: TAccountUserMain;
-  globalConfig?: TAccountGlobalConfig;
-  marketplaceAttestation?: TAccountMarketplaceAttestation;
-  marketplaceCredential?: TAccountMarketplaceCredential;
-  authority: TAccountAuthority;
-  payer: TAccountPayer;
-  systemProgram?: TAccountSystemProgram;
+  judge?: Address<TAccountJudge>;
+  marketplace: Address<TAccountMarketplace>;
+  userMain?: Address<TAccountUserMain>;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  marketplaceAttestation?: Address<TAccountMarketplaceAttestation>;
+  marketplaceCredential?: Address<TAccountMarketplaceCredential>;
+  authority: TransactionSigner<TAccountAuthority>;
+  payer: TransactionSigner<TAccountPayer>;
+  systemProgram?: Address<TAccountSystemProgram>;
 };
 
 export async function getInitJudgeInstructionAsync<
-  TAccountJudge extends InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountUserMain extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountMarketplaceAttestation extends InstructionAccountInput,
-  TAccountMarketplaceCredential extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountPayer extends InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountJudge extends string,
+  TAccountMarketplace extends string,
+  TAccountUserMain extends string,
+  TAccountGlobalConfig extends string,
+  TAccountMarketplaceAttestation extends string,
+  TAccountMarketplaceCredential extends string,
+  TAccountAuthority extends string,
+  TAccountPayer extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: InitJudgeAsyncInput<
@@ -179,100 +172,41 @@ export async function getInitJudgeInstructionAsync<
     TAccountPayer,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   InitJudgeInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountJudge,
-      InstructionAccountInputAddress<TAccountJudge>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUserMain,
-      InstructionAccountInputAddress<TAccountUserMain>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplaceAttestation,
-      InstructionAccountInputAddress<TAccountMarketplaceAttestation>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplaceCredential,
-      InstructionAccountInputAddress<TAccountMarketplaceCredential>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPayer,
-      InstructionAccountInputAddress<TAccountPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountJudge,
+    TAccountMarketplace,
+    TAccountUserMain,
+    TAccountGlobalConfig,
+    TAccountMarketplaceAttestation,
+    TAccountMarketplaceCredential,
+    TAccountAuthority,
+    TAccountPayer,
+    TAccountSystemProgram
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    judge: { value: input.judge ?? null, isSigner: false, isWritable: true },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    userMain: {
-      value: input.userMain ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    judge: { value: input.judge ?? null, isWritable: true },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    userMain: { value: input.userMain ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
     marketplaceAttestation: {
       value: input.marketplaceAttestation ?? null,
-      isSigner: false,
       isWritable: false,
     },
     marketplaceCredential: {
       value: input.marketplaceCredential ?? null,
-      isSigner: false,
       isWritable: false,
     },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
-    payer: { value: input.payer ?? null, isSigner: true, isWritable: true },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    authority: { value: input.authority ?? null, isWritable: false },
+    payer: { value: input.payer ?? null, isWritable: true },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -281,30 +215,24 @@ export async function getInitJudgeInstructionAsync<
 
   // Resolve default values.
   if (!accounts.judge.value) {
-    accounts.judge.value = await findJudgePda(
-      {
-        marketplace: getAddressFromResolvedInstructionAccount(
-          "marketplace",
-          accounts.marketplace.value,
-        ),
-        authority: getAddressFromResolvedInstructionAccount(
-          "authority",
-          accounts.authority.value,
-        ),
-      },
-      { programAddress },
-    );
+    accounts.judge.value = await findJudgePda({
+      marketplace: getAddressFromResolvedInstructionAccount(
+        "marketplace",
+        accounts.marketplace.value,
+      ),
+      authority: getAddressFromResolvedInstructionAccount(
+        "authority",
+        accounts.authority.value,
+      ),
+    });
   }
   if (!accounts.userMain.value) {
-    accounts.userMain.value = await findUserMainPda(
-      {
-        authority: getAddressFromResolvedInstructionAccount(
-          "authority",
-          accounts.authority.value,
-        ),
-      },
-      { programAddress },
-    );
+    accounts.userMain.value = await findUserMainPda({
+      authority: getAddressFromResolvedInstructionAccount(
+        "authority",
+        accounts.authority.value,
+      ),
+    });
   }
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
@@ -324,6 +252,7 @@ export async function getInitJudgeInstructionAsync<
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("judge", accounts.judge),
@@ -340,81 +269,50 @@ export async function getInitJudgeInstructionAsync<
     programAddress,
   } as InitJudgeInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountJudge,
-      InstructionAccountInputAddress<TAccountJudge>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUserMain,
-      InstructionAccountInputAddress<TAccountUserMain>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplaceAttestation,
-      InstructionAccountInputAddress<TAccountMarketplaceAttestation>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplaceCredential,
-      InstructionAccountInputAddress<TAccountMarketplaceCredential>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPayer,
-      InstructionAccountInputAddress<TAccountPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountJudge,
+    TAccountMarketplace,
+    TAccountUserMain,
+    TAccountGlobalConfig,
+    TAccountMarketplaceAttestation,
+    TAccountMarketplaceCredential,
+    TAccountAuthority,
+    TAccountPayer,
+    TAccountSystemProgram
   >);
 }
 
 export type InitJudgeInput<
-  TAccountJudge extends InstructionAccountInput = InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountUserMain extends InstructionAccountInput = InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountMarketplaceAttestation extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountMarketplaceCredential extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountPayer extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountJudge extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountUserMain extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountMarketplaceAttestation extends string = string,
+  TAccountMarketplaceCredential extends string = string,
+  TAccountAuthority extends string = string,
+  TAccountPayer extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  judge: TAccountJudge;
-  marketplace: TAccountMarketplace;
-  userMain?: TAccountUserMain;
-  globalConfig: TAccountGlobalConfig;
-  marketplaceAttestation?: TAccountMarketplaceAttestation;
-  marketplaceCredential?: TAccountMarketplaceCredential;
-  authority: TAccountAuthority;
-  payer: TAccountPayer;
-  systemProgram?: TAccountSystemProgram;
+  judge: Address<TAccountJudge>;
+  marketplace: Address<TAccountMarketplace>;
+  userMain?: Address<TAccountUserMain>;
+  globalConfig: Address<TAccountGlobalConfig>;
+  marketplaceAttestation?: Address<TAccountMarketplaceAttestation>;
+  marketplaceCredential?: Address<TAccountMarketplaceCredential>;
+  authority: TransactionSigner<TAccountAuthority>;
+  payer: TransactionSigner<TAccountPayer>;
+  systemProgram?: Address<TAccountSystemProgram>;
 };
 
 export function getInitJudgeInstruction<
-  TAccountJudge extends InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountUserMain extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountMarketplaceAttestation extends InstructionAccountInput,
-  TAccountMarketplaceCredential extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountPayer extends InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountJudge extends string,
+  TAccountMarketplace extends string,
+  TAccountUserMain extends string,
+  TAccountGlobalConfig extends string,
+  TAccountMarketplaceAttestation extends string,
+  TAccountMarketplaceCredential extends string,
+  TAccountAuthority extends string,
+  TAccountPayer extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: InitJudgeInput<
@@ -428,98 +326,39 @@ export function getInitJudgeInstruction<
     TAccountPayer,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): InitJudgeInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountJudge,
-    InstructionAccountInputAddress<TAccountJudge>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountMarketplace,
-    InstructionAccountInputAddress<TAccountMarketplace>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountUserMain,
-    InstructionAccountInputAddress<TAccountUserMain>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountMarketplaceAttestation,
-    InstructionAccountInputAddress<TAccountMarketplaceAttestation>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountMarketplaceCredential,
-    InstructionAccountInputAddress<TAccountMarketplaceCredential>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountAuthority,
-    InstructionAccountInputAddress<TAccountAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountPayer,
-    InstructionAccountInputAddress<TAccountPayer>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSystemProgram,
-    InstructionAccountInputAddress<TAccountSystemProgram>
-  >
+  TAccountJudge,
+  TAccountMarketplace,
+  TAccountUserMain,
+  TAccountGlobalConfig,
+  TAccountMarketplaceAttestation,
+  TAccountMarketplaceCredential,
+  TAccountAuthority,
+  TAccountPayer,
+  TAccountSystemProgram
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    judge: { value: input.judge ?? null, isSigner: false, isWritable: true },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    userMain: {
-      value: input.userMain ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    judge: { value: input.judge ?? null, isWritable: true },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    userMain: { value: input.userMain ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
     marketplaceAttestation: {
       value: input.marketplaceAttestation ?? null,
-      isSigner: false,
       isWritable: false,
     },
     marketplaceCredential: {
       value: input.marketplaceCredential ?? null,
-      isSigner: false,
       isWritable: false,
     },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
-    payer: { value: input.payer ?? null, isSigner: true, isWritable: true },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    authority: { value: input.authority ?? null, isWritable: false },
+    payer: { value: input.payer ?? null, isWritable: true },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -532,6 +371,7 @@ export function getInitJudgeInstruction<
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("judge", accounts.judge),
@@ -548,42 +388,15 @@ export function getInitJudgeInstruction<
     programAddress,
   } as InitJudgeInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountJudge,
-      InstructionAccountInputAddress<TAccountJudge>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUserMain,
-      InstructionAccountInputAddress<TAccountUserMain>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplaceAttestation,
-      InstructionAccountInputAddress<TAccountMarketplaceAttestation>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplaceCredential,
-      InstructionAccountInputAddress<TAccountMarketplaceCredential>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPayer,
-      InstructionAccountInputAddress<TAccountPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountJudge,
+    TAccountMarketplace,
+    TAccountUserMain,
+    TAccountGlobalConfig,
+    TAccountMarketplaceAttestation,
+    TAccountMarketplaceCredential,
+    TAccountAuthority,
+    TAccountPayer,
+    TAccountSystemProgram
   >);
 }
 

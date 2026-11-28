@@ -28,15 +28,12 @@ import {
   type InstructionWithData,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { PACTUM_ESCROW_PROGRAM_ADDRESS } from "../programs";
 
@@ -104,19 +101,19 @@ export function getCloseAgreementInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type CloseAgreementInput<
-  TAccountCaller extends InstructionSignerInput = InstructionSignerInput,
-  TAccountAgreement extends InstructionAccountInput = InstructionAccountInput,
-  TAccountRentPayer extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCaller extends string = string,
+  TAccountAgreement extends string = string,
+  TAccountRentPayer extends string = string,
 > = {
-  caller: TAccountCaller;
-  agreement: TAccountAgreement;
-  rentPayer: TAccountRentPayer;
+  caller: TransactionSigner<TAccountCaller>;
+  agreement: Address<TAccountAgreement>;
+  rentPayer: Address<TAccountRentPayer>;
 };
 
 export function getCloseAgreementInstruction<
-  TAccountCaller extends InstructionSignerInput,
-  TAccountAgreement extends InstructionAccountInput,
-  TAccountRentPayer extends InstructionAccountInput,
+  TAccountCaller extends string,
+  TAccountAgreement extends string,
+  TAccountRentPayer extends string,
   TProgramAddress extends Address = typeof PACTUM_ESCROW_PROGRAM_ADDRESS,
 >(
   input: CloseAgreementInput<
@@ -124,54 +121,29 @@ export function getCloseAgreementInstruction<
     TAccountAgreement,
     TAccountRentPayer
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): CloseAgreementInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountCaller,
-    InstructionAccountInputAddress<TAccountCaller>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountAgreement,
-    InstructionAccountInputAddress<TAccountAgreement>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountRentPayer,
-    InstructionAccountInputAddress<TAccountRentPayer>
-  >
+  TAccountCaller,
+  TAccountAgreement,
+  TAccountRentPayer
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    caller: { value: input.caller ?? null, isSigner: true, isWritable: false },
-    agreement: {
-      value: input.agreement ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    rentPayer: {
-      value: input.rentPayer ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    caller: { value: input.caller ?? null, isWritable: false },
+    agreement: { value: input.agreement ?? null, isWritable: true },
+    rentPayer: { value: input.rentPayer ?? null, isWritable: true },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
     ResolvedInstructionAccount
   >;
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("caller", accounts.caller),
@@ -182,18 +154,9 @@ export function getCloseAgreementInstruction<
     programAddress,
   } as CloseAgreementInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountCaller,
-      InstructionAccountInputAddress<TAccountCaller>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAgreement,
-      InstructionAccountInputAddress<TAccountAgreement>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRentPayer,
-      InstructionAccountInputAddress<TAccountRentPayer>
-    >
+    TAccountCaller,
+    TAccountAgreement,
+    TAccountRentPayer
   >);
 }
 

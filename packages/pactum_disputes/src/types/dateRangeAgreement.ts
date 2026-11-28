@@ -32,7 +32,6 @@ import {
   type Codec,
   type Decoder,
   type Encoder,
-  type HasAddress,
   type Option,
   type OptionOrNullable,
   type ReadonlyUint8Array,
@@ -80,13 +79,13 @@ export type DateRangeAgreement = {
 };
 
 export type DateRangeAgreementArgs = {
-  marketplace: Address | HasAddress;
-  offer: Address | HasAddress;
-  client: Address | HasAddress;
-  provider: Address | HasAddress;
-  integrator: OptionOrNullable<Address | HasAddress>;
+  marketplace: Address;
+  offer: Address;
+  client: Address;
+  provider: Address;
+  integrator: OptionOrNullable<Address>;
   integratorFeeBps: number;
-  arbiter: OptionOrNullable<Address | HasAddress>;
+  arbiter: OptionOrNullable<Address>;
   juryFee: number | bigint;
   checkIn: number | bigint;
   checkOut: number | bigint;
@@ -101,7 +100,7 @@ export type DateRangeAgreementArgs = {
   updatedAt: number | bigint;
   clientReviewed: boolean;
   providerReviewed: boolean;
-  rentPayer: Address | HasAddress;
+  rentPayer: Address;
   escrowVaultBump: number;
   bump: number;
 };

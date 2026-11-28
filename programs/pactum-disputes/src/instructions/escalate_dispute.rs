@@ -9,7 +9,7 @@ use pactum_core::{
 };
 
 use crate::{
-    constants::{CPI_AUTHORITY_SEED, DISPUTE_CONFIG_SEED, DISPUTE_SEED, ROUND_INITIAL},
+    constants::{CPI_AUTHORITY_SEED, DISPUTE_CONFIG_SEED, DISPUTE_SEED},
     error::PactumDisputesError,
     events::DisputeEscalated,
     state::{Dispute, DisputeConfig, DisputeMode, DisputeStatus},
@@ -149,7 +149,6 @@ pub fn handler_escalate_dispute(ctx: Context<EscalateDispute>) -> Result<()> {
         }
         DisputeMode::DecentralizedJury => {
             dispute.status = DisputeStatus::VrfPending;
-            dispute.round = ROUND_INITIAL;
             dispute.phase_started_at = now;
             dispute.sla_deadline = 0;
         }

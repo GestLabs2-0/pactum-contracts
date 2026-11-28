@@ -29,15 +29,12 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { PACTUM_CORE_PROGRAM_ADDRESS } from "../programs";
 
@@ -105,20 +102,19 @@ export function getRevokeArbiterInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type RevokeArbiterInput<
-  TAccountArbiterProfile extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountCommittee extends InstructionSignerInput = InstructionSignerInput,
+  TAccountArbiterProfile extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountCommittee extends string = string,
 > = {
-  arbiterProfile: TAccountArbiterProfile;
-  marketplace: TAccountMarketplace;
-  committee: TAccountCommittee;
+  arbiterProfile: Address<TAccountArbiterProfile>;
+  marketplace: Address<TAccountMarketplace>;
+  committee: TransactionSigner<TAccountCommittee>;
 };
 
 export function getRevokeArbiterInstruction<
-  TAccountArbiterProfile extends InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountCommittee extends InstructionSignerInput,
+  TAccountArbiterProfile extends string,
+  TAccountMarketplace extends string,
+  TAccountCommittee extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: RevokeArbiterInput<
@@ -126,58 +122,28 @@ export function getRevokeArbiterInstruction<
     TAccountMarketplace,
     TAccountCommittee
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): RevokeArbiterInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountArbiterProfile,
-    InstructionAccountInputAddress<TAccountArbiterProfile>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountMarketplace,
-    InstructionAccountInputAddress<TAccountMarketplace>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCommittee,
-    InstructionAccountInputAddress<TAccountCommittee>
-  >
+  TAccountArbiterProfile,
+  TAccountMarketplace,
+  TAccountCommittee
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    arbiterProfile: {
-      value: input.arbiterProfile ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    committee: {
-      value: input.committee ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
+    arbiterProfile: { value: input.arbiterProfile ?? null, isWritable: true },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    committee: { value: input.committee ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
     ResolvedInstructionAccount
   >;
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("arbiterProfile", accounts.arbiterProfile),
@@ -188,18 +154,9 @@ export function getRevokeArbiterInstruction<
     programAddress,
   } as RevokeArbiterInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountArbiterProfile,
-      InstructionAccountInputAddress<TAccountArbiterProfile>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCommittee,
-      InstructionAccountInputAddress<TAccountCommittee>
-    >
+    TAccountArbiterProfile,
+    TAccountMarketplace,
+    TAccountCommittee
   >);
 }
 

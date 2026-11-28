@@ -20,7 +20,6 @@ import {
   type FixedSizeCodec,
   type FixedSizeDecoder,
   type FixedSizeEncoder,
-  type HasAddress,
 } from "@solana/kit";
 
 /** Seeds: `[TREASURY_CONFIG_SEED.as_bytes()]` (`["treasury_config"]`). */
@@ -31,12 +30,7 @@ export type TreasuryConfig = {
   bump: number;
 };
 
-export type TreasuryConfigArgs = {
-  authority: Address | HasAddress;
-  globalConfig: Address | HasAddress;
-  isInitialized: boolean;
-  bump: number;
-};
+export type TreasuryConfigArgs = TreasuryConfig;
 
 export function getTreasuryConfigEncoder(): FixedSizeEncoder<TreasuryConfigArgs> {
   return getStructEncoder([

@@ -29,15 +29,12 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { PACTUM_ESCROW_PROGRAM_ADDRESS } from "../programs";
 
@@ -111,21 +108,20 @@ export function getSubmitMilestoneInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type SubmitMilestoneInput<
-  TAccountProviderAuthority extends InstructionSignerInput =
-    InstructionSignerInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountAgreement extends InstructionAccountInput = InstructionAccountInput,
+  TAccountProviderAuthority extends string = string,
+  TAccountProvider extends string = string,
+  TAccountAgreement extends string = string,
 > = {
-  providerAuthority: TAccountProviderAuthority;
-  provider: TAccountProvider;
-  agreement: TAccountAgreement;
+  providerAuthority: TransactionSigner<TAccountProviderAuthority>;
+  provider: Address<TAccountProvider>;
+  agreement: Address<TAccountAgreement>;
   deliverableHash: SubmitMilestoneInstructionDataArgs["deliverableHash"];
 };
 
 export function getSubmitMilestoneInstruction<
-  TAccountProviderAuthority extends InstructionSignerInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountAgreement extends InstructionAccountInput,
+  TAccountProviderAuthority extends string,
+  TAccountProvider extends string,
+  TAccountAgreement extends string,
   TProgramAddress extends Address = typeof PACTUM_ESCROW_PROGRAM_ADDRESS,
 >(
   input: SubmitMilestoneInput<
@@ -133,52 +129,25 @@ export function getSubmitMilestoneInstruction<
     TAccountProvider,
     TAccountAgreement
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): SubmitMilestoneInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountProviderAuthority,
-    InstructionAccountInputAddress<TAccountProviderAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountProvider,
-    InstructionAccountInputAddress<TAccountProvider>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountAgreement,
-    InstructionAccountInputAddress<TAccountAgreement>
-  >
+  TAccountProviderAuthority,
+  TAccountProvider,
+  TAccountAgreement
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
     providerAuthority: {
       value: input.providerAuthority ?? null,
-      isSigner: true,
       isWritable: false,
     },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    agreement: {
-      value: input.agreement ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    provider: { value: input.provider ?? null, isWritable: false },
+    agreement: { value: input.agreement ?? null, isWritable: true },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -188,6 +157,7 @@ export function getSubmitMilestoneInstruction<
   // Original args.
   const args = { ...input };
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("providerAuthority", accounts.providerAuthority),
@@ -200,18 +170,9 @@ export function getSubmitMilestoneInstruction<
     programAddress,
   } as SubmitMilestoneInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountProviderAuthority,
-      InstructionAccountInputAddress<TAccountProviderAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAgreement,
-      InstructionAccountInputAddress<TAccountAgreement>
-    >
+    TAccountProviderAuthority,
+    TAccountProvider,
+    TAccountAgreement
   >);
 }
 

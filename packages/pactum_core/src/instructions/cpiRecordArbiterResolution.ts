@@ -30,15 +30,12 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { PACTUM_CORE_PROGRAM_ADDRESS } from "../programs";
 
@@ -108,21 +105,19 @@ export function getCpiRecordArbiterResolutionInstructionDataCodec(): FixedSizeCo
 }
 
 export type CpiRecordArbiterResolutionAsyncInput<
-  TAccountArbiterProfile extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionSignerInput = InstructionSignerInput,
+  TAccountArbiterProfile extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountCpiAuthority extends string = string,
 > = {
-  arbiterProfile: TAccountArbiterProfile;
-  globalConfig?: TAccountGlobalConfig;
-  cpiAuthority: TAccountCpiAuthority;
+  arbiterProfile: Address<TAccountArbiterProfile>;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  cpiAuthority: TransactionSigner<TAccountCpiAuthority>;
 };
 
 export async function getCpiRecordArbiterResolutionInstructionAsync<
-  TAccountArbiterProfile extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionSignerInput,
+  TAccountArbiterProfile extends string,
+  TAccountGlobalConfig extends string,
+  TAccountCpiAuthority extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: CpiRecordArbiterResolutionAsyncInput<
@@ -130,54 +125,23 @@ export async function getCpiRecordArbiterResolutionInstructionAsync<
     TAccountGlobalConfig,
     TAccountCpiAuthority
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   CpiRecordArbiterResolutionInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountArbiterProfile,
-      InstructionAccountInputAddress<TAccountArbiterProfile>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >
+    TAccountArbiterProfile,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    arbiterProfile: {
-      value: input.arbiterProfile ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    cpiAuthority: {
-      value: input.cpiAuthority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
+    arbiterProfile: { value: input.arbiterProfile ?? null, isWritable: true },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -199,6 +163,7 @@ export async function getCpiRecordArbiterResolutionInstructionAsync<
     });
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("arbiterProfile", accounts.arbiterProfile),
@@ -209,37 +174,26 @@ export async function getCpiRecordArbiterResolutionInstructionAsync<
     programAddress,
   } as CpiRecordArbiterResolutionInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountArbiterProfile,
-      InstructionAccountInputAddress<TAccountArbiterProfile>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >
+    TAccountArbiterProfile,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority
   >);
 }
 
 export type CpiRecordArbiterResolutionInput<
-  TAccountArbiterProfile extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionSignerInput = InstructionSignerInput,
+  TAccountArbiterProfile extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountCpiAuthority extends string = string,
 > = {
-  arbiterProfile: TAccountArbiterProfile;
-  globalConfig: TAccountGlobalConfig;
-  cpiAuthority: TAccountCpiAuthority;
+  arbiterProfile: Address<TAccountArbiterProfile>;
+  globalConfig: Address<TAccountGlobalConfig>;
+  cpiAuthority: TransactionSigner<TAccountCpiAuthority>;
 };
 
 export function getCpiRecordArbiterResolutionInstruction<
-  TAccountArbiterProfile extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionSignerInput,
+  TAccountArbiterProfile extends string,
+  TAccountGlobalConfig extends string,
+  TAccountCpiAuthority extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: CpiRecordArbiterResolutionInput<
@@ -247,58 +201,28 @@ export function getCpiRecordArbiterResolutionInstruction<
     TAccountGlobalConfig,
     TAccountCpiAuthority
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): CpiRecordArbiterResolutionInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountArbiterProfile,
-    InstructionAccountInputAddress<TAccountArbiterProfile>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCpiAuthority,
-    InstructionAccountInputAddress<TAccountCpiAuthority>
-  >
+  TAccountArbiterProfile,
+  TAccountGlobalConfig,
+  TAccountCpiAuthority
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    arbiterProfile: {
-      value: input.arbiterProfile ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    cpiAuthority: {
-      value: input.cpiAuthority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
+    arbiterProfile: { value: input.arbiterProfile ?? null, isWritable: true },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
     ResolvedInstructionAccount
   >;
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("arbiterProfile", accounts.arbiterProfile),
@@ -309,18 +233,9 @@ export function getCpiRecordArbiterResolutionInstruction<
     programAddress,
   } as CpiRecordArbiterResolutionInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountArbiterProfile,
-      InstructionAccountInputAddress<TAccountArbiterProfile>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >
+    TAccountArbiterProfile,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority
   >);
 }
 

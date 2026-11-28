@@ -20,7 +20,6 @@ import {
   type Codec,
   type Decoder,
   type Encoder,
-  type HasAddress,
   type Option,
   type OptionOrNullable,
 } from "@solana/kit";
@@ -34,7 +33,7 @@ export type CreateReservationParams = {
 export type CreateReservationParamsArgs = {
   checkIn: number | bigint;
   checkOut: number | bigint;
-  arbiter: OptionOrNullable<Address | HasAddress>;
+  arbiter: OptionOrNullable<Address>;
 };
 
 export function getCreateReservationParamsEncoder(): Encoder<CreateReservationParamsArgs> {

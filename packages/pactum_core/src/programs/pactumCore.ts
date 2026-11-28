@@ -21,10 +21,8 @@ import {
   type ClientWithRpc,
   type ClientWithTransactionPlanning,
   type ClientWithTransactionSending,
-  type ExtendedClient,
   type GetAccountInfoApi,
   type GetMultipleAccountsApi,
-  type HasAddress,
   type Instruction,
   type InstructionWithData,
   type ReadonlyUint8Array,
@@ -349,126 +347,6 @@ export function identifyPactumCoreAccount(
   throw new SolanaError(
     SOLANA_ERROR__PROGRAM_CLIENTS__FAILED_TO_IDENTIFY_ACCOUNT,
     { accountData: data, programName: "pactumCore" },
-  );
-}
-
-export enum PactumCoreEvent {
-  ArbiterReviewed,
-  DisputeResultRecorded,
-  IntegratorInitialized,
-  IntegratorReviewed,
-  LocalBanUpdated,
-  MarketplaceCreated,
-  MarketplaceUpdated,
-  OfferCreated,
-  RoleReviewRecorded,
-}
-
-export function identifyPactumCoreEvent(
-  event: { data: ReadonlyUint8Array } | ReadonlyUint8Array,
-): PactumCoreEvent {
-  const data = "data" in event ? event.data : event;
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([80, 111, 21, 192, 153, 207, 232, 204]),
-      ),
-      0,
-    )
-  ) {
-    return PactumCoreEvent.ArbiterReviewed;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([202, 173, 125, 4, 15, 8, 38, 186]),
-      ),
-      0,
-    )
-  ) {
-    return PactumCoreEvent.DisputeResultRecorded;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([6, 232, 73, 159, 164, 9, 24, 222]),
-      ),
-      0,
-    )
-  ) {
-    return PactumCoreEvent.IntegratorInitialized;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([114, 227, 18, 89, 224, 84, 34, 219]),
-      ),
-      0,
-    )
-  ) {
-    return PactumCoreEvent.IntegratorReviewed;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([165, 88, 10, 112, 143, 154, 36, 183]),
-      ),
-      0,
-    )
-  ) {
-    return PactumCoreEvent.LocalBanUpdated;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([243, 196, 213, 111, 88, 158, 201, 113]),
-      ),
-      0,
-    )
-  ) {
-    return PactumCoreEvent.MarketplaceCreated;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([76, 144, 13, 244, 21, 28, 23, 203]),
-      ),
-      0,
-    )
-  ) {
-    return PactumCoreEvent.MarketplaceUpdated;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([31, 236, 215, 144, 75, 45, 157, 87]),
-      ),
-      0,
-    )
-  ) {
-    return PactumCoreEvent.OfferCreated;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([177, 234, 213, 125, 106, 49, 33, 231]),
-      ),
-      0,
-    )
-  ) {
-    return PactumCoreEvent.RoleReviewRecorded;
-  }
-  throw new Error(
-    "The provided event could not be identified as a pactumCore event.",
   );
 }
 
@@ -1147,9 +1025,6 @@ export type PactumCorePlugin = {
   accounts: PactumCorePluginAccounts;
   instructions: PactumCorePluginInstructions;
   pdas: PactumCorePluginPdas;
-  identifyAccount: typeof identifyPactumCoreAccount;
-  identifyInstruction: typeof identifyPactumCoreInstruction;
-  parseInstruction: typeof parsePactumCoreInstruction;
 };
 
 export type PactumCorePluginAccounts = {
@@ -1180,146 +1055,117 @@ export type PactumCorePluginAccounts = {
 export type PactumCorePluginInstructions = {
   applyAsArbiter: (
     input: MakeOptional<ApplyAsArbiterAsyncInput, "payer">,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getApplyAsArbiterInstructionAsync> &
     SelfPlanAndSendFunctions;
   applyAsIntegrator: (
     input: MakeOptional<ApplyAsIntegratorAsyncInput, "payer">,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getApplyAsIntegratorInstructionAsync> &
     SelfPlanAndSendFunctions;
   closeOffer: (
     input: CloseOfferInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCloseOfferInstruction> & SelfPlanAndSendFunctions;
   cpiRecordAgreementOutcome: (
     input: CpiRecordAgreementOutcomeAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCpiRecordAgreementOutcomeInstructionAsync> &
     SelfPlanAndSendFunctions;
   cpiRecordArbiterResolution: (
     input: CpiRecordArbiterResolutionAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCpiRecordArbiterResolutionInstructionAsync> &
     SelfPlanAndSendFunctions;
   cpiRecordDisputeResult: (
     input: CpiRecordDisputeResultAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCpiRecordDisputeResultInstructionAsync> &
     SelfPlanAndSendFunctions;
   cpiRecordJudgeVote: (
     input: CpiRecordJudgeVoteAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCpiRecordJudgeVoteInstructionAsync> &
     SelfPlanAndSendFunctions;
   cpiUpdateActiveDisputes: (
     input: CpiUpdateActiveDisputesAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCpiUpdateActiveDisputesInstructionAsync> &
     SelfPlanAndSendFunctions;
   cpiUpdateArbiterStake: (
     input: CpiUpdateArbiterStakeAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCpiUpdateArbiterStakeInstructionAsync> &
     SelfPlanAndSendFunctions;
   cpiUpdateFreezeStake: (
     input: CpiUpdateFreezeStakeAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCpiUpdateFreezeStakeInstructionAsync> &
     SelfPlanAndSendFunctions;
   cpiUpdateJudgeStake: (
     input: CpiUpdateJudgeStakeAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCpiUpdateJudgeStakeInstructionAsync> &
     SelfPlanAndSendFunctions;
   cpiUpdateRoleReview: (
     input: CpiUpdateRoleReviewAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCpiUpdateRoleReviewInstructionAsync> &
     SelfPlanAndSendFunctions;
   createMarketplace: (
     input: MakeOptional<CreateMarketplaceAsyncInput, "payer">,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCreateMarketplaceInstructionAsync> &
     SelfPlanAndSendFunctions;
   createOffer: (
     input: MakeOptional<CreateOfferAsyncInput, "payer">,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCreateOfferInstructionAsync> &
     SelfPlanAndSendFunctions;
   initClient: (
     input: MakeOptional<InitClientAsyncInput, "payer">,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getInitClientInstructionAsync> &
     SelfPlanAndSendFunctions;
   initIntegrator: (
     input: MakeOptional<InitIntegratorAsyncInput, "payer">,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getInitIntegratorInstructionAsync> &
     SelfPlanAndSendFunctions;
   initJudge: (
     input: MakeOptional<InitJudgeAsyncInput, "payer">,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getInitJudgeInstructionAsync> &
     SelfPlanAndSendFunctions;
   initProvider: (
     input: MakeOptional<InitProviderAsyncInput, "payer">,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getInitProviderInstructionAsync> &
     SelfPlanAndSendFunctions;
   initUserMain: (
     input: MakeOptional<InitUserMainAsyncInput, "payer">,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getInitUserMainInstructionAsync> &
     SelfPlanAndSendFunctions;
   initializeCoreConfig: (
     input: InitializeCoreConfigAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getInitializeCoreConfigInstructionAsync> &
     SelfPlanAndSendFunctions;
   linkSasIdentity: (
     input: MakeOptional<LinkSasIdentityAsyncInput, "payer">,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getLinkSasIdentityInstructionAsync> &
     SelfPlanAndSendFunctions;
   reviewArbiterApplication: (
     input: ReviewArbiterApplicationInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getReviewArbiterApplicationInstruction> &
     SelfPlanAndSendFunctions;
   reviewIntegratorApplication: (
     input: ReviewIntegratorApplicationInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getReviewIntegratorApplicationInstruction> &
     SelfPlanAndSendFunctions;
   revokeArbiter: (
     input: RevokeArbiterInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getRevokeArbiterInstruction> &
     SelfPlanAndSendFunctions;
   revokeIntegrator: (
     input: RevokeIntegratorInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getRevokeIntegratorInstruction> &
     SelfPlanAndSendFunctions;
   setLocalBan: (
     input: SetLocalBanAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getSetLocalBanInstructionAsync> &
     SelfPlanAndSendFunctions;
   unlinkSasIdentity: (
     input: UnlinkSasIdentityAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getUnlinkSasIdentityInstructionAsync> &
     SelfPlanAndSendFunctions;
   updateMarketplace: (
     input: UpdateMarketplaceInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getUpdateMarketplaceInstruction> &
     SelfPlanAndSendFunctions;
   updateOffer: (
     input: UpdateOfferInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getUpdateOfferInstruction> & SelfPlanAndSendFunctions;
 };
 
@@ -1346,12 +1192,10 @@ export type PactumCorePluginRequirements = ClientWithRpc<
   ClientWithTransactionPlanning &
   ClientWithTransactionSending;
 
-export function pactumCoreProgram(
-  config: { programAddress?: Address | HasAddress } = {},
-) {
+export function pactumCoreProgram() {
   return <T extends PactumCorePluginRequirements>(
     client: T,
-  ): ExtendedClient<T, { pactumCore: PactumCorePlugin }> => {
+  ): Omit<T, "pactumCore"> & { pactumCore: PactumCorePlugin } => {
     return extendClient(client, {
       pactumCore: <PactumCorePlugin>{
         accounts: {
@@ -1380,339 +1224,197 @@ export function pactumCoreProgram(
           userMainAcc: addSelfFetchFunctions(client, getUserMainAccCodec()),
         },
         instructions: {
-          applyAsArbiter: (input, instructionConfig) =>
+          applyAsArbiter: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getApplyAsArbiterInstructionAsync(
-                { ...input, payer: input.payer ?? client.payer },
-                {
-                  programAddress:
-                    instructionConfig?.programAddress ?? config.programAddress,
-                },
-              ),
-            ),
-          applyAsIntegrator: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getApplyAsIntegratorInstructionAsync(
-                { ...input, payer: input.payer ?? client.payer },
-                {
-                  programAddress:
-                    instructionConfig?.programAddress ?? config.programAddress,
-                },
-              ),
-            ),
-          closeOffer: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getCloseOfferInstruction(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
+              getApplyAsArbiterInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
               }),
             ),
-          cpiRecordAgreementOutcome: (input, instructionConfig) =>
+          applyAsIntegrator: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCpiRecordAgreementOutcomeInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
+              getApplyAsIntegratorInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
               }),
             ),
-          cpiRecordArbiterResolution: (input, instructionConfig) =>
+          closeOffer: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCpiRecordArbiterResolutionInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
+              getCloseOfferInstruction(input),
+            ),
+          cpiRecordAgreementOutcome: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCpiRecordAgreementOutcomeInstructionAsync(input),
+            ),
+          cpiRecordArbiterResolution: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCpiRecordArbiterResolutionInstructionAsync(input),
+            ),
+          cpiRecordDisputeResult: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCpiRecordDisputeResultInstructionAsync(input),
+            ),
+          cpiRecordJudgeVote: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCpiRecordJudgeVoteInstructionAsync(input),
+            ),
+          cpiUpdateActiveDisputes: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCpiUpdateActiveDisputesInstructionAsync(input),
+            ),
+          cpiUpdateArbiterStake: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCpiUpdateArbiterStakeInstructionAsync(input),
+            ),
+          cpiUpdateFreezeStake: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCpiUpdateFreezeStakeInstructionAsync(input),
+            ),
+          cpiUpdateJudgeStake: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCpiUpdateJudgeStakeInstructionAsync(input),
+            ),
+          cpiUpdateRoleReview: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCpiUpdateRoleReviewInstructionAsync(input),
+            ),
+          createMarketplace: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCreateMarketplaceInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
               }),
             ),
-          cpiRecordDisputeResult: (input, instructionConfig) =>
+          createOffer: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCpiRecordDisputeResultInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
+              getCreateOfferInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
               }),
             ),
-          cpiRecordJudgeVote: (input, instructionConfig) =>
+          initClient: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCpiRecordJudgeVoteInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
+              getInitClientInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
               }),
             ),
-          cpiUpdateActiveDisputes: (input, instructionConfig) =>
+          initIntegrator: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCpiUpdateActiveDisputesInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
+              getInitIntegratorInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
               }),
             ),
-          cpiUpdateArbiterStake: (input, instructionConfig) =>
+          initJudge: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCpiUpdateArbiterStakeInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
+              getInitJudgeInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
               }),
             ),
-          cpiUpdateFreezeStake: (input, instructionConfig) =>
+          initProvider: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCpiUpdateFreezeStakeInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
+              getInitProviderInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
               }),
             ),
-          cpiUpdateJudgeStake: (input, instructionConfig) =>
+          initUserMain: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCpiUpdateJudgeStakeInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
+              getInitUserMainInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
               }),
             ),
-          cpiUpdateRoleReview: (input, instructionConfig) =>
+          initializeCoreConfig: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCpiUpdateRoleReviewInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
+              getInitializeCoreConfigInstructionAsync(input),
+            ),
+          linkSasIdentity: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getLinkSasIdentityInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
               }),
             ),
-          createMarketplace: (input, instructionConfig) =>
+          reviewArbiterApplication: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCreateMarketplaceInstructionAsync(
-                { ...input, payer: input.payer ?? client.payer },
-                {
-                  programAddress:
-                    instructionConfig?.programAddress ?? config.programAddress,
-                },
-              ),
+              getReviewArbiterApplicationInstruction(input),
             ),
-          createOffer: (input, instructionConfig) =>
+          reviewIntegratorApplication: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCreateOfferInstructionAsync(
-                { ...input, payer: input.payer ?? client.payer },
-                {
-                  programAddress:
-                    instructionConfig?.programAddress ?? config.programAddress,
-                },
-              ),
+              getReviewIntegratorApplicationInstruction(input),
             ),
-          initClient: (input, instructionConfig) =>
+          revokeArbiter: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getInitClientInstructionAsync(
-                { ...input, payer: input.payer ?? client.payer },
-                {
-                  programAddress:
-                    instructionConfig?.programAddress ?? config.programAddress,
-                },
-              ),
+              getRevokeArbiterInstruction(input),
             ),
-          initIntegrator: (input, instructionConfig) =>
+          revokeIntegrator: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getInitIntegratorInstructionAsync(
-                { ...input, payer: input.payer ?? client.payer },
-                {
-                  programAddress:
-                    instructionConfig?.programAddress ?? config.programAddress,
-                },
-              ),
+              getRevokeIntegratorInstruction(input),
             ),
-          initJudge: (input, instructionConfig) =>
+          setLocalBan: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getInitJudgeInstructionAsync(
-                { ...input, payer: input.payer ?? client.payer },
-                {
-                  programAddress:
-                    instructionConfig?.programAddress ?? config.programAddress,
-                },
-              ),
+              getSetLocalBanInstructionAsync(input),
             ),
-          initProvider: (input, instructionConfig) =>
+          unlinkSasIdentity: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getInitProviderInstructionAsync(
-                { ...input, payer: input.payer ?? client.payer },
-                {
-                  programAddress:
-                    instructionConfig?.programAddress ?? config.programAddress,
-                },
-              ),
+              getUnlinkSasIdentityInstructionAsync(input),
             ),
-          initUserMain: (input, instructionConfig) =>
+          updateMarketplace: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getInitUserMainInstructionAsync(
-                { ...input, payer: input.payer ?? client.payer },
-                {
-                  programAddress:
-                    instructionConfig?.programAddress ?? config.programAddress,
-                },
-              ),
+              getUpdateMarketplaceInstruction(input),
             ),
-          initializeCoreConfig: (input, instructionConfig) =>
+          updateOffer: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getInitializeCoreConfigInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          linkSasIdentity: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getLinkSasIdentityInstructionAsync(
-                { ...input, payer: input.payer ?? client.payer },
-                {
-                  programAddress:
-                    instructionConfig?.programAddress ?? config.programAddress,
-                },
-              ),
-            ),
-          reviewArbiterApplication: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getReviewArbiterApplicationInstruction(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          reviewIntegratorApplication: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getReviewIntegratorApplicationInstruction(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          revokeArbiter: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getRevokeArbiterInstruction(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          revokeIntegrator: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getRevokeIntegratorInstruction(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          setLocalBan: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getSetLocalBanInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          unlinkSasIdentity: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getUnlinkSasIdentityInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          updateMarketplace: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getUpdateMarketplaceInstruction(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          updateOffer: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getUpdateOfferInstruction(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getUpdateOfferInstruction(input),
             ),
         },
         pdas: {
-          arbiterApplication: (seeds, pdaConfig) =>
-            findArbiterApplicationPda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          integratorApplication: (seeds, pdaConfig) =>
-            findIntegratorApplicationPda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          marketplace: (seeds, pdaConfig) =>
-            findMarketplacePda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          provider: (seeds, pdaConfig) =>
-            findProviderPda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          client: (seeds, pdaConfig) =>
-            findClientPda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          userMain: (seeds, pdaConfig) =>
-            findUserMainPda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          integratorProfile: (seeds, pdaConfig) =>
-            findIntegratorProfilePda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          judge: (seeds, pdaConfig) =>
-            findJudgePda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          coreConfig: (pdaConfig) =>
-            findCoreConfigPda({
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          setLocalBanClient: (seeds, pdaConfig) =>
-            findSetLocalBanClientPda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          setLocalBanProvider: (seeds, pdaConfig) =>
-            findSetLocalBanProviderPda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          setLocalBanJudge: (seeds, pdaConfig) =>
-            findSetLocalBanJudgePda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          integrator: (seeds, pdaConfig) =>
-            findIntegratorPda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
+          arbiterApplication: findArbiterApplicationPda,
+          integratorApplication: findIntegratorApplicationPda,
+          marketplace: findMarketplacePda,
+          provider: findProviderPda,
+          client: findClientPda,
+          userMain: findUserMainPda,
+          integratorProfile: findIntegratorProfilePda,
+          judge: findJudgePda,
+          coreConfig: findCoreConfigPda,
+          setLocalBanClient: findSetLocalBanClientPda,
+          setLocalBanProvider: findSetLocalBanProviderPda,
+          setLocalBanJudge: findSetLocalBanJudgePda,
+          integrator: findIntegratorPda,
         },
-        identifyAccount: identifyPactumCoreAccount,
-        identifyInstruction: identifyPactumCoreInstruction,
-        parseInstruction: parsePactumCoreInstruction,
       },
     });
   };

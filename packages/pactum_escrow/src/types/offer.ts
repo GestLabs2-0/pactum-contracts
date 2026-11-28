@@ -32,7 +32,6 @@ import {
   type Codec,
   type Decoder,
   type Encoder,
-  type HasAddress,
   type Option,
   type OptionOrNullable,
   type ReadonlyUint8Array,
@@ -71,11 +70,11 @@ export type OfferArgs = {
   approvalWindowSecs: number | bigint;
   bond: number | bigint;
   juryFee: number | bigint;
-  defaultArbiter: OptionOrNullable<Address | HasAddress>;
+  defaultArbiter: OptionOrNullable<Address>;
   cancellationPolicy: OptionOrNullable<CancellationPolicyArgs>;
   contentRef: ReadonlyUint8Array;
   isActive: boolean;
-  rentPayer: Address | HasAddress;
+  rentPayer: Address;
   bump: number;
 };
 

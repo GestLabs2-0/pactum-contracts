@@ -9,7 +9,6 @@
 import {
   isProgramError,
   type Address,
-  type HasAddress,
   type SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
   type SolanaError,
 } from "@solana/kit";
@@ -67,7 +66,8 @@ export type PactumTreasuryError =
   | typeof PACTUM_TREASURY_ERROR__ZERO_AMOUNT;
 
 let pactumTreasuryErrorMessages:
-  Record<PactumTreasuryError, string> | undefined;
+  | Record<PactumTreasuryError, string>
+  | undefined;
 if (process.env["NODE_ENV"] !== "production") {
   pactumTreasuryErrorMessages = {
     [PACTUM_TREASURY_ERROR__ACTIVE_DISPUTES_EXIST]: `Cannot unstake while active disputes are assigned`,
@@ -109,19 +109,12 @@ export function isPactumTreasuryError<
     instructions: Record<number, { programAddress: Address }>;
   },
   code?: TProgramErrorCode,
-  config: { programAddress?: Address | HasAddress } = {},
 ): error is SolanaError<typeof SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM> &
   Readonly<{ context: Readonly<{ code: TProgramErrorCode }> }> {
-  const programAddressInput =
-    config.programAddress ?? PACTUM_TREASURY_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
   return isProgramError<TProgramErrorCode>(
     error,
     transactionMessage,
-    programAddress,
+    PACTUM_TREASURY_PROGRAM_ADDRESS,
     code,
   );
 }

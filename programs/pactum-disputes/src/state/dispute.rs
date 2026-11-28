@@ -1,8 +1,6 @@
 use anchor_lang::prelude::*;
 use pactum_core::state::DisputeParty;
 
-use crate::constants::JURY_PANEL_SIZE;
-
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Debug, PartialEq, Eq, InitSpace)]
 pub enum DisputeMode {
     Arbiter,
@@ -46,10 +44,6 @@ pub struct Dispute {
     pub assigned_arbiter: Option<Pubkey>,
     pub proposed_replacement_arbiter: Option<Pubkey>,
     pub proposed_by: Option<DisputeParty>,
-    pub selected_leaves: [u32; JURY_PANEL_SIZE],
-    pub panel_size: u8,
-    pub round: u8,
-    pub runoff_choices: Option<[VoteChoice; 2]>,
     pub client_evidence: Option<[u8; 32]>,
     pub provider_evidence: Option<[u8; 32]>,
     pub status: DisputeStatus,

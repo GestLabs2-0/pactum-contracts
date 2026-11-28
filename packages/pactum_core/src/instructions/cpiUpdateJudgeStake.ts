@@ -38,15 +38,12 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { PACTUM_CORE_PROGRAM_ADDRESS } from "../programs";
 
@@ -135,14 +132,13 @@ export function getCpiUpdateJudgeStakeInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type CpiUpdateJudgeStakeAsyncInput<
-  TAccountJudge extends InstructionAccountInput = InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionSignerInput = InstructionSignerInput,
+  TAccountJudge extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountCpiAuthority extends string = string,
 > = {
-  judge: TAccountJudge;
-  globalConfig?: TAccountGlobalConfig;
-  cpiAuthority: TAccountCpiAuthority;
+  judge: Address<TAccountJudge>;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  cpiAuthority: TransactionSigner<TAccountCpiAuthority>;
   amount: CpiUpdateJudgeStakeInstructionDataArgs["amount"];
   isStake: CpiUpdateJudgeStakeInstructionDataArgs["isStake"];
   poolId: CpiUpdateJudgeStakeInstructionDataArgs["poolId"];
@@ -150,9 +146,9 @@ export type CpiUpdateJudgeStakeAsyncInput<
 };
 
 export async function getCpiUpdateJudgeStakeInstructionAsync<
-  TAccountJudge extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionSignerInput,
+  TAccountJudge extends string,
+  TAccountGlobalConfig extends string,
+  TAccountCpiAuthority extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: CpiUpdateJudgeStakeAsyncInput<
@@ -160,50 +156,23 @@ export async function getCpiUpdateJudgeStakeInstructionAsync<
     TAccountGlobalConfig,
     TAccountCpiAuthority
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   CpiUpdateJudgeStakeInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountJudge,
-      InstructionAccountInputAddress<TAccountJudge>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >
+    TAccountJudge,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    judge: { value: input.judge ?? null, isSigner: false, isWritable: true },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    cpiAuthority: {
-      value: input.cpiAuthority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
+    judge: { value: input.judge ?? null, isWritable: true },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -228,6 +197,7 @@ export async function getCpiUpdateJudgeStakeInstructionAsync<
     });
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("judge", accounts.judge),
@@ -240,30 +210,20 @@ export async function getCpiUpdateJudgeStakeInstructionAsync<
     programAddress,
   } as CpiUpdateJudgeStakeInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountJudge,
-      InstructionAccountInputAddress<TAccountJudge>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >
+    TAccountJudge,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority
   >);
 }
 
 export type CpiUpdateJudgeStakeInput<
-  TAccountJudge extends InstructionAccountInput = InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionSignerInput = InstructionSignerInput,
+  TAccountJudge extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountCpiAuthority extends string = string,
 > = {
-  judge: TAccountJudge;
-  globalConfig: TAccountGlobalConfig;
-  cpiAuthority: TAccountCpiAuthority;
+  judge: Address<TAccountJudge>;
+  globalConfig: Address<TAccountGlobalConfig>;
+  cpiAuthority: TransactionSigner<TAccountCpiAuthority>;
   amount: CpiUpdateJudgeStakeInstructionDataArgs["amount"];
   isStake: CpiUpdateJudgeStakeInstructionDataArgs["isStake"];
   poolId: CpiUpdateJudgeStakeInstructionDataArgs["poolId"];
@@ -271,9 +231,9 @@ export type CpiUpdateJudgeStakeInput<
 };
 
 export function getCpiUpdateJudgeStakeInstruction<
-  TAccountJudge extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionSignerInput,
+  TAccountJudge extends string,
+  TAccountGlobalConfig extends string,
+  TAccountCpiAuthority extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: CpiUpdateJudgeStakeInput<
@@ -281,48 +241,21 @@ export function getCpiUpdateJudgeStakeInstruction<
     TAccountGlobalConfig,
     TAccountCpiAuthority
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): CpiUpdateJudgeStakeInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountJudge,
-    InstructionAccountInputAddress<TAccountJudge>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCpiAuthority,
-    InstructionAccountInputAddress<TAccountCpiAuthority>
-  >
+  TAccountJudge,
+  TAccountGlobalConfig,
+  TAccountCpiAuthority
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    judge: { value: input.judge ?? null, isSigner: false, isWritable: true },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    cpiAuthority: {
-      value: input.cpiAuthority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
+    judge: { value: input.judge ?? null, isWritable: true },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -332,6 +265,7 @@ export function getCpiUpdateJudgeStakeInstruction<
   // Original args.
   const args = { ...input };
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("judge", accounts.judge),
@@ -344,18 +278,9 @@ export function getCpiUpdateJudgeStakeInstruction<
     programAddress,
   } as CpiUpdateJudgeStakeInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountJudge,
-      InstructionAccountInputAddress<TAccountJudge>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >
+    TAccountJudge,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority
   >);
 }
 

@@ -21,9 +21,7 @@ use pactum_treasury::{
 };
 
 use crate::{
-    constants::{
-        BPS_DENOMINATOR, CPI_AUTHORITY_SEED, DISPUTE_CONFIG_SEED, DISPUTE_SEED, ROUND_INITIAL,
-    },
+    constants::{BPS_DENOMINATOR, CPI_AUTHORITY_SEED, DISPUTE_CONFIG_SEED, DISPUTE_SEED},
     error::PactumDisputesError,
     events::DisputeFallbackToIntegrator,
     state::{Dispute, DisputeConfig, DisputeMode, DisputeOutcome, DisputeStatus},
@@ -343,7 +341,6 @@ pub fn handler_fallback_to_integrator(
         dispute.assigned_arbiter = None;
         dispute.proposed_replacement_arbiter = None;
         dispute.proposed_by = None;
-        dispute.round = ROUND_INITIAL;
         dispute.phase_started_at = now;
         dispute.sla_deadline = 0;
 

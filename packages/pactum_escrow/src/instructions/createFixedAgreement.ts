@@ -34,7 +34,6 @@ import {
   type Codec,
   type Decoder,
   type Encoder,
-  type HasAddress,
   type Instruction,
   type InstructionWithAccounts,
   type InstructionWithData,
@@ -43,17 +42,14 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
   type WritableSignerAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
   getAddressFromResolvedInstructionAccount,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { findEscrowConfigPda, findEscrowVaultPda } from "../pdas";
 import { PACTUM_ESCROW_PROGRAM_ADDRESS } from "../programs";
@@ -156,7 +152,7 @@ export type CreateFixedAgreementInstructionDataArgs = {
   milestoneAmounts: Array<number | bigint>;
   stepDurationSecs: number | bigint;
   dealContractHash: OptionOrNullable<ReadonlyUint8Array>;
-  arbiter: OptionOrNullable<Address | HasAddress>;
+  arbiter: OptionOrNullable<Address>;
 };
 
 export function getCreateFixedAgreementInstructionDataEncoder(): Encoder<CreateFixedAgreementInstructionDataArgs> {
@@ -204,43 +200,37 @@ export function getCreateFixedAgreementInstructionDataCodec(): Codec<
 }
 
 export type CreateFixedAgreementAsyncInput<
-  TAccountClientAuthority extends InstructionSignerInput =
-    InstructionSignerInput,
-  TAccountPayer extends InstructionSignerInput = InstructionSignerInput,
-  TAccountEscrowConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountOffer extends InstructionAccountInput = InstructionAccountInput,
-  TAccountIntegrator extends InstructionAccountInput = InstructionAccountInput,
-  TAccountAgreement extends InstructionAccountInput = InstructionAccountInput,
-  TAccountEscrowVault extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClientTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountClientAuthority extends string = string,
+  TAccountPayer extends string = string,
+  TAccountEscrowConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountClient extends string = string,
+  TAccountProvider extends string = string,
+  TAccountOffer extends string = string,
+  TAccountIntegrator extends string = string,
+  TAccountAgreement extends string = string,
+  TAccountEscrowVault extends string = string,
+  TAccountClientTokenAccount extends string = string,
+  TAccountUsdcMint extends string = string,
+  TAccountTokenProgram extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  clientAuthority: TAccountClientAuthority;
-  payer: TAccountPayer;
-  escrowConfig?: TAccountEscrowConfig;
-  globalConfig?: TAccountGlobalConfig;
-  marketplace: TAccountMarketplace;
-  client?: TAccountClient;
-  provider: TAccountProvider;
-  offer: TAccountOffer;
-  integrator?: TAccountIntegrator;
-  agreement: TAccountAgreement;
-  escrowVault?: TAccountEscrowVault;
-  clientTokenAccount: TAccountClientTokenAccount;
-  usdcMint: TAccountUsdcMint;
-  tokenProgram?: TAccountTokenProgram;
-  systemProgram?: TAccountSystemProgram;
+  clientAuthority: TransactionSigner<TAccountClientAuthority>;
+  payer: TransactionSigner<TAccountPayer>;
+  escrowConfig?: Address<TAccountEscrowConfig>;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  marketplace: Address<TAccountMarketplace>;
+  client?: Address<TAccountClient>;
+  provider: Address<TAccountProvider>;
+  offer: Address<TAccountOffer>;
+  integrator?: Address<TAccountIntegrator>;
+  agreement: Address<TAccountAgreement>;
+  escrowVault?: Address<TAccountEscrowVault>;
+  clientTokenAccount: Address<TAccountClientTokenAccount>;
+  usdcMint: Address<TAccountUsdcMint>;
+  tokenProgram?: Address<TAccountTokenProgram>;
+  systemProgram?: Address<TAccountSystemProgram>;
   nonce: CreateFixedAgreementInstructionDataArgs["nonce"];
   milestoneAmounts: CreateFixedAgreementInstructionDataArgs["milestoneAmounts"];
   stepDurationSecs: CreateFixedAgreementInstructionDataArgs["stepDurationSecs"];
@@ -249,21 +239,21 @@ export type CreateFixedAgreementAsyncInput<
 };
 
 export async function getCreateFixedAgreementInstructionAsync<
-  TAccountClientAuthority extends InstructionSignerInput,
-  TAccountPayer extends InstructionSignerInput,
-  TAccountEscrowConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountOffer extends InstructionAccountInput,
-  TAccountIntegrator extends InstructionAccountInput,
-  TAccountAgreement extends InstructionAccountInput,
-  TAccountEscrowVault extends InstructionAccountInput,
-  TAccountClientTokenAccount extends InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountClientAuthority extends string,
+  TAccountPayer extends string,
+  TAccountEscrowConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountMarketplace extends string,
+  TAccountClient extends string,
+  TAccountProvider extends string,
+  TAccountOffer extends string,
+  TAccountIntegrator extends string,
+  TAccountAgreement extends string,
+  TAccountEscrowVault extends string,
+  TAccountClientTokenAccount extends string,
+  TAccountUsdcMint extends string,
+  TAccountTokenProgram extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_ESCROW_PROGRAM_ADDRESS,
 >(
   input: CreateFixedAgreementAsyncInput<
@@ -283,150 +273,54 @@ export async function getCreateFixedAgreementInstructionAsync<
     TAccountTokenProgram,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   CreateFixedAgreementInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountClientAuthority,
-      InstructionAccountInputAddress<TAccountClientAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPayer,
-      InstructionAccountInputAddress<TAccountPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowConfig,
-      InstructionAccountInputAddress<TAccountEscrowConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountOffer,
-      InstructionAccountInputAddress<TAccountOffer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountIntegrator,
-      InstructionAccountInputAddress<TAccountIntegrator>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAgreement,
-      InstructionAccountInputAddress<TAccountAgreement>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowVault,
-      InstructionAccountInputAddress<TAccountEscrowVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClientTokenAccount,
-      InstructionAccountInputAddress<TAccountClientTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountClientAuthority,
+    TAccountPayer,
+    TAccountEscrowConfig,
+    TAccountGlobalConfig,
+    TAccountMarketplace,
+    TAccountClient,
+    TAccountProvider,
+    TAccountOffer,
+    TAccountIntegrator,
+    TAccountAgreement,
+    TAccountEscrowVault,
+    TAccountClientTokenAccount,
+    TAccountUsdcMint,
+    TAccountTokenProgram,
+    TAccountSystemProgram
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
     clientAuthority: {
       value: input.clientAuthority ?? null,
-      isSigner: true,
       isWritable: false,
     },
-    payer: { value: input.payer ?? null, isSigner: true, isWritable: true },
-    escrowConfig: {
-      value: input.escrowConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    client: { value: input.client ?? null, isSigner: false, isWritable: false },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    offer: { value: input.offer ?? null, isSigner: false, isWritable: false },
-    integrator: {
-      value: input.integrator ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    agreement: {
-      value: input.agreement ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    escrowVault: {
-      value: input.escrowVault ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    payer: { value: input.payer ?? null, isWritable: true },
+    escrowConfig: { value: input.escrowConfig ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    client: { value: input.client ?? null, isWritable: false },
+    provider: { value: input.provider ?? null, isWritable: false },
+    offer: { value: input.offer ?? null, isWritable: false },
+    integrator: { value: input.integrator ?? null, isWritable: false },
+    agreement: { value: input.agreement ?? null, isWritable: true },
+    escrowVault: { value: input.escrowVault ?? null, isWritable: true },
     clientTokenAccount: {
       value: input.clientTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    usdcMint: {
-      value: input.usdcMint ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    tokenProgram: {
-      value: input.tokenProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    usdcMint: { value: input.usdcMint ?? null, isWritable: false },
+    tokenProgram: { value: input.tokenProgram ?? null, isWritable: false },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -438,7 +332,7 @@ export async function getCreateFixedAgreementInstructionAsync<
 
   // Resolve default values.
   if (!accounts.escrowConfig.value) {
-    accounts.escrowConfig.value = await findEscrowConfigPda({ programAddress });
+    accounts.escrowConfig.value = await findEscrowConfigPda();
   }
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
@@ -475,15 +369,12 @@ export async function getCreateFixedAgreementInstructionAsync<
     });
   }
   if (!accounts.escrowVault.value) {
-    accounts.escrowVault.value = await findEscrowVaultPda(
-      {
-        agreement: getAddressFromResolvedInstructionAccount(
-          "agreement",
-          accounts.agreement.value,
-        ),
-      },
-      { programAddress },
-    );
+    accounts.escrowVault.value = await findEscrowVaultPda({
+      agreement: getAddressFromResolvedInstructionAccount(
+        "agreement",
+        accounts.agreement.value,
+      ),
+    });
   }
   if (!accounts.tokenProgram.value) {
     accounts.tokenProgram.value =
@@ -494,6 +385,7 @@ export async function getCreateFixedAgreementInstructionAsync<
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("clientAuthority", accounts.clientAuthority),
@@ -518,107 +410,56 @@ export async function getCreateFixedAgreementInstructionAsync<
     programAddress,
   } as CreateFixedAgreementInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountClientAuthority,
-      InstructionAccountInputAddress<TAccountClientAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPayer,
-      InstructionAccountInputAddress<TAccountPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowConfig,
-      InstructionAccountInputAddress<TAccountEscrowConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountOffer,
-      InstructionAccountInputAddress<TAccountOffer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountIntegrator,
-      InstructionAccountInputAddress<TAccountIntegrator>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAgreement,
-      InstructionAccountInputAddress<TAccountAgreement>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowVault,
-      InstructionAccountInputAddress<TAccountEscrowVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClientTokenAccount,
-      InstructionAccountInputAddress<TAccountClientTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountClientAuthority,
+    TAccountPayer,
+    TAccountEscrowConfig,
+    TAccountGlobalConfig,
+    TAccountMarketplace,
+    TAccountClient,
+    TAccountProvider,
+    TAccountOffer,
+    TAccountIntegrator,
+    TAccountAgreement,
+    TAccountEscrowVault,
+    TAccountClientTokenAccount,
+    TAccountUsdcMint,
+    TAccountTokenProgram,
+    TAccountSystemProgram
   >);
 }
 
 export type CreateFixedAgreementInput<
-  TAccountClientAuthority extends InstructionSignerInput =
-    InstructionSignerInput,
-  TAccountPayer extends InstructionSignerInput = InstructionSignerInput,
-  TAccountEscrowConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountOffer extends InstructionAccountInput = InstructionAccountInput,
-  TAccountIntegrator extends InstructionAccountInput = InstructionAccountInput,
-  TAccountAgreement extends InstructionAccountInput = InstructionAccountInput,
-  TAccountEscrowVault extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClientTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountClientAuthority extends string = string,
+  TAccountPayer extends string = string,
+  TAccountEscrowConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountClient extends string = string,
+  TAccountProvider extends string = string,
+  TAccountOffer extends string = string,
+  TAccountIntegrator extends string = string,
+  TAccountAgreement extends string = string,
+  TAccountEscrowVault extends string = string,
+  TAccountClientTokenAccount extends string = string,
+  TAccountUsdcMint extends string = string,
+  TAccountTokenProgram extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  clientAuthority: TAccountClientAuthority;
-  payer: TAccountPayer;
-  escrowConfig: TAccountEscrowConfig;
-  globalConfig: TAccountGlobalConfig;
-  marketplace: TAccountMarketplace;
-  client: TAccountClient;
-  provider: TAccountProvider;
-  offer: TAccountOffer;
-  integrator?: TAccountIntegrator;
-  agreement: TAccountAgreement;
-  escrowVault: TAccountEscrowVault;
-  clientTokenAccount: TAccountClientTokenAccount;
-  usdcMint: TAccountUsdcMint;
-  tokenProgram?: TAccountTokenProgram;
-  systemProgram?: TAccountSystemProgram;
+  clientAuthority: TransactionSigner<TAccountClientAuthority>;
+  payer: TransactionSigner<TAccountPayer>;
+  escrowConfig: Address<TAccountEscrowConfig>;
+  globalConfig: Address<TAccountGlobalConfig>;
+  marketplace: Address<TAccountMarketplace>;
+  client: Address<TAccountClient>;
+  provider: Address<TAccountProvider>;
+  offer: Address<TAccountOffer>;
+  integrator?: Address<TAccountIntegrator>;
+  agreement: Address<TAccountAgreement>;
+  escrowVault: Address<TAccountEscrowVault>;
+  clientTokenAccount: Address<TAccountClientTokenAccount>;
+  usdcMint: Address<TAccountUsdcMint>;
+  tokenProgram?: Address<TAccountTokenProgram>;
+  systemProgram?: Address<TAccountSystemProgram>;
   nonce: CreateFixedAgreementInstructionDataArgs["nonce"];
   milestoneAmounts: CreateFixedAgreementInstructionDataArgs["milestoneAmounts"];
   stepDurationSecs: CreateFixedAgreementInstructionDataArgs["stepDurationSecs"];
@@ -627,21 +468,21 @@ export type CreateFixedAgreementInput<
 };
 
 export function getCreateFixedAgreementInstruction<
-  TAccountClientAuthority extends InstructionSignerInput,
-  TAccountPayer extends InstructionSignerInput,
-  TAccountEscrowConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountOffer extends InstructionAccountInput,
-  TAccountIntegrator extends InstructionAccountInput,
-  TAccountAgreement extends InstructionAccountInput,
-  TAccountEscrowVault extends InstructionAccountInput,
-  TAccountClientTokenAccount extends InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountClientAuthority extends string,
+  TAccountPayer extends string,
+  TAccountEscrowConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountMarketplace extends string,
+  TAccountClient extends string,
+  TAccountProvider extends string,
+  TAccountOffer extends string,
+  TAccountIntegrator extends string,
+  TAccountAgreement extends string,
+  TAccountEscrowVault extends string,
+  TAccountClientTokenAccount extends string,
+  TAccountUsdcMint extends string,
+  TAccountTokenProgram extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_ESCROW_PROGRAM_ADDRESS,
 >(
   input: CreateFixedAgreementInput<
@@ -661,148 +502,52 @@ export function getCreateFixedAgreementInstruction<
     TAccountTokenProgram,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): CreateFixedAgreementInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountClientAuthority,
-    InstructionAccountInputAddress<TAccountClientAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountPayer,
-    InstructionAccountInputAddress<TAccountPayer>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountEscrowConfig,
-    InstructionAccountInputAddress<TAccountEscrowConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountMarketplace,
-    InstructionAccountInputAddress<TAccountMarketplace>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountClient,
-    InstructionAccountInputAddress<TAccountClient>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountProvider,
-    InstructionAccountInputAddress<TAccountProvider>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountOffer,
-    InstructionAccountInputAddress<TAccountOffer>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountIntegrator,
-    InstructionAccountInputAddress<TAccountIntegrator>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountAgreement,
-    InstructionAccountInputAddress<TAccountAgreement>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountEscrowVault,
-    InstructionAccountInputAddress<TAccountEscrowVault>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountClientTokenAccount,
-    InstructionAccountInputAddress<TAccountClientTokenAccount>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountUsdcMint,
-    InstructionAccountInputAddress<TAccountUsdcMint>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountTokenProgram,
-    InstructionAccountInputAddress<TAccountTokenProgram>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSystemProgram,
-    InstructionAccountInputAddress<TAccountSystemProgram>
-  >
+  TAccountClientAuthority,
+  TAccountPayer,
+  TAccountEscrowConfig,
+  TAccountGlobalConfig,
+  TAccountMarketplace,
+  TAccountClient,
+  TAccountProvider,
+  TAccountOffer,
+  TAccountIntegrator,
+  TAccountAgreement,
+  TAccountEscrowVault,
+  TAccountClientTokenAccount,
+  TAccountUsdcMint,
+  TAccountTokenProgram,
+  TAccountSystemProgram
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
     clientAuthority: {
       value: input.clientAuthority ?? null,
-      isSigner: true,
       isWritable: false,
     },
-    payer: { value: input.payer ?? null, isSigner: true, isWritable: true },
-    escrowConfig: {
-      value: input.escrowConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    client: { value: input.client ?? null, isSigner: false, isWritable: false },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    offer: { value: input.offer ?? null, isSigner: false, isWritable: false },
-    integrator: {
-      value: input.integrator ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    agreement: {
-      value: input.agreement ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    escrowVault: {
-      value: input.escrowVault ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    payer: { value: input.payer ?? null, isWritable: true },
+    escrowConfig: { value: input.escrowConfig ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    client: { value: input.client ?? null, isWritable: false },
+    provider: { value: input.provider ?? null, isWritable: false },
+    offer: { value: input.offer ?? null, isWritable: false },
+    integrator: { value: input.integrator ?? null, isWritable: false },
+    agreement: { value: input.agreement ?? null, isWritable: true },
+    escrowVault: { value: input.escrowVault ?? null, isWritable: true },
     clientTokenAccount: {
       value: input.clientTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    usdcMint: {
-      value: input.usdcMint ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    tokenProgram: {
-      value: input.tokenProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    usdcMint: { value: input.usdcMint ?? null, isWritable: false },
+    tokenProgram: { value: input.tokenProgram ?? null, isWritable: false },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -822,6 +567,7 @@ export function getCreateFixedAgreementInstruction<
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("clientAuthority", accounts.clientAuthority),
@@ -846,66 +592,21 @@ export function getCreateFixedAgreementInstruction<
     programAddress,
   } as CreateFixedAgreementInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountClientAuthority,
-      InstructionAccountInputAddress<TAccountClientAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPayer,
-      InstructionAccountInputAddress<TAccountPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowConfig,
-      InstructionAccountInputAddress<TAccountEscrowConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountOffer,
-      InstructionAccountInputAddress<TAccountOffer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountIntegrator,
-      InstructionAccountInputAddress<TAccountIntegrator>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAgreement,
-      InstructionAccountInputAddress<TAccountAgreement>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowVault,
-      InstructionAccountInputAddress<TAccountEscrowVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClientTokenAccount,
-      InstructionAccountInputAddress<TAccountClientTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountClientAuthority,
+    TAccountPayer,
+    TAccountEscrowConfig,
+    TAccountGlobalConfig,
+    TAccountMarketplace,
+    TAccountClient,
+    TAccountProvider,
+    TAccountOffer,
+    TAccountIntegrator,
+    TAccountAgreement,
+    TAccountEscrowVault,
+    TAccountClientTokenAccount,
+    TAccountUsdcMint,
+    TAccountTokenProgram,
+    TAccountSystemProgram
   >);
 }
 

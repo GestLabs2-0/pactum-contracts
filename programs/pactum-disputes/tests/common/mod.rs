@@ -20,7 +20,9 @@ use {
         },
     },
     pactum_disputes::{
-        constants::{DISPUTE_CONFIG_SEED, DISPUTE_SEED, POOL_LEAF_SEED, VOTE_RECORD_SEED},
+        constants::{
+            DISPUTE_CONFIG_SEED, DISPUTE_SEED, JURY_BOARD_SEED, POOL_LEAF_SEED, VOTE_RECORD_SEED,
+        },
         state::DisputeConfig,
         InitializeDisputeConfigParams,
     },
@@ -670,6 +672,14 @@ pub fn seed_agreement_with_vault(
 pub fn dispute_pda(agreement: &Pubkey) -> Pubkey {
     Pubkey::find_program_address(
         &[DISPUTE_SEED.as_bytes(), agreement.as_ref()],
+        &pactum_disputes::id(),
+    )
+    .0
+}
+
+pub fn jury_board_pda(dispute: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(
+        &[JURY_BOARD_SEED.as_bytes(), dispute.as_ref()],
         &pactum_disputes::id(),
     )
     .0

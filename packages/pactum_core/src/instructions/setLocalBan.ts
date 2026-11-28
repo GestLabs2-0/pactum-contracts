@@ -31,16 +31,13 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
   getAddressFromResolvedInstructionAccount,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import {
   findIntegratorPda,
@@ -147,33 +144,33 @@ export function getSetLocalBanInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type SetLocalBanAsyncInput<
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountCommittee extends InstructionSignerInput = InstructionSignerInput,
-  TAccountTarget extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountJudge extends InstructionAccountInput = InstructionAccountInput,
-  TAccountIntegrator extends InstructionAccountInput = InstructionAccountInput,
+  TAccountMarketplace extends string = string,
+  TAccountCommittee extends string = string,
+  TAccountTarget extends string = string,
+  TAccountClient extends string = string,
+  TAccountProvider extends string = string,
+  TAccountJudge extends string = string,
+  TAccountIntegrator extends string = string,
 > = {
-  marketplace: TAccountMarketplace;
-  committee: TAccountCommittee;
-  target: TAccountTarget;
-  client?: TAccountClient;
-  provider?: TAccountProvider;
-  judge?: TAccountJudge;
-  integrator?: TAccountIntegrator;
+  marketplace: Address<TAccountMarketplace>;
+  committee: TransactionSigner<TAccountCommittee>;
+  target: Address<TAccountTarget>;
+  client?: Address<TAccountClient>;
+  provider?: Address<TAccountProvider>;
+  judge?: Address<TAccountJudge>;
+  integrator?: Address<TAccountIntegrator>;
   role: SetLocalBanInstructionDataArgs["role"];
   banned: SetLocalBanInstructionDataArgs["banned"];
 };
 
 export async function getSetLocalBanInstructionAsync<
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountCommittee extends InstructionSignerInput,
-  TAccountTarget extends InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountJudge extends InstructionAccountInput,
-  TAccountIntegrator extends InstructionAccountInput,
+  TAccountMarketplace extends string,
+  TAccountCommittee extends string,
+  TAccountTarget extends string,
+  TAccountClient extends string,
+  TAccountProvider extends string,
+  TAccountJudge extends string,
+  TAccountIntegrator extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: SetLocalBanAsyncInput<
@@ -185,78 +182,31 @@ export async function getSetLocalBanInstructionAsync<
     TAccountJudge,
     TAccountIntegrator
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   SetLocalBanInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCommittee,
-      InstructionAccountInputAddress<TAccountCommittee>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTarget,
-      InstructionAccountInputAddress<TAccountTarget>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJudge,
-      InstructionAccountInputAddress<TAccountJudge>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountIntegrator,
-      InstructionAccountInputAddress<TAccountIntegrator>
-    >
+    TAccountMarketplace,
+    TAccountCommittee,
+    TAccountTarget,
+    TAccountClient,
+    TAccountProvider,
+    TAccountJudge,
+    TAccountIntegrator
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    committee: {
-      value: input.committee ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
-    target: { value: input.target ?? null, isSigner: false, isWritable: false },
-    client: { value: input.client ?? null, isSigner: false, isWritable: true },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    judge: { value: input.judge ?? null, isSigner: false, isWritable: true },
-    integrator: {
-      value: input.integrator ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    committee: { value: input.committee ?? null, isWritable: false },
+    target: { value: input.target ?? null, isWritable: false },
+    client: { value: input.client ?? null, isWritable: true },
+    provider: { value: input.provider ?? null, isWritable: true },
+    judge: { value: input.judge ?? null, isWritable: true },
+    integrator: { value: input.integrator ?? null, isWritable: true },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -268,66 +218,55 @@ export async function getSetLocalBanInstructionAsync<
 
   // Resolve default values.
   if (!accounts.client.value) {
-    accounts.client.value = await findSetLocalBanClientPda(
-      {
-        marketplace: getAddressFromResolvedInstructionAccount(
-          "marketplace",
-          accounts.marketplace.value,
-        ),
-        target: getAddressFromResolvedInstructionAccount(
-          "target",
-          accounts.target.value,
-        ),
-      },
-      { programAddress },
-    );
+    accounts.client.value = await findSetLocalBanClientPda({
+      marketplace: getAddressFromResolvedInstructionAccount(
+        "marketplace",
+        accounts.marketplace.value,
+      ),
+      target: getAddressFromResolvedInstructionAccount(
+        "target",
+        accounts.target.value,
+      ),
+    });
   }
   if (!accounts.provider.value) {
-    accounts.provider.value = await findSetLocalBanProviderPda(
-      {
-        marketplace: getAddressFromResolvedInstructionAccount(
-          "marketplace",
-          accounts.marketplace.value,
-        ),
-        target: getAddressFromResolvedInstructionAccount(
-          "target",
-          accounts.target.value,
-        ),
-      },
-      { programAddress },
-    );
+    accounts.provider.value = await findSetLocalBanProviderPda({
+      marketplace: getAddressFromResolvedInstructionAccount(
+        "marketplace",
+        accounts.marketplace.value,
+      ),
+      target: getAddressFromResolvedInstructionAccount(
+        "target",
+        accounts.target.value,
+      ),
+    });
   }
   if (!accounts.judge.value) {
-    accounts.judge.value = await findSetLocalBanJudgePda(
-      {
-        marketplace: getAddressFromResolvedInstructionAccount(
-          "marketplace",
-          accounts.marketplace.value,
-        ),
-        target: getAddressFromResolvedInstructionAccount(
-          "target",
-          accounts.target.value,
-        ),
-      },
-      { programAddress },
-    );
+    accounts.judge.value = await findSetLocalBanJudgePda({
+      marketplace: getAddressFromResolvedInstructionAccount(
+        "marketplace",
+        accounts.marketplace.value,
+      ),
+      target: getAddressFromResolvedInstructionAccount(
+        "target",
+        accounts.target.value,
+      ),
+    });
   }
   if (!accounts.integrator.value) {
-    accounts.integrator.value = await findIntegratorPda(
-      {
-        marketplace: getAddressFromResolvedInstructionAccount(
-          "marketplace",
-          accounts.marketplace.value,
-        ),
-        target: getAddressFromResolvedInstructionAccount(
-          "target",
-          accounts.target.value,
-        ),
-      },
-      { programAddress },
-    );
+    accounts.integrator.value = await findIntegratorPda({
+      marketplace: getAddressFromResolvedInstructionAccount(
+        "marketplace",
+        accounts.marketplace.value,
+      ),
+      target: getAddressFromResolvedInstructionAccount(
+        "target",
+        accounts.target.value,
+      ),
+    });
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("marketplace", accounts.marketplace),
@@ -344,65 +283,44 @@ export async function getSetLocalBanInstructionAsync<
     programAddress,
   } as SetLocalBanInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCommittee,
-      InstructionAccountInputAddress<TAccountCommittee>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTarget,
-      InstructionAccountInputAddress<TAccountTarget>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJudge,
-      InstructionAccountInputAddress<TAccountJudge>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountIntegrator,
-      InstructionAccountInputAddress<TAccountIntegrator>
-    >
+    TAccountMarketplace,
+    TAccountCommittee,
+    TAccountTarget,
+    TAccountClient,
+    TAccountProvider,
+    TAccountJudge,
+    TAccountIntegrator
   >);
 }
 
 export type SetLocalBanInput<
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountCommittee extends InstructionSignerInput = InstructionSignerInput,
-  TAccountTarget extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountJudge extends InstructionAccountInput = InstructionAccountInput,
-  TAccountIntegrator extends InstructionAccountInput = InstructionAccountInput,
+  TAccountMarketplace extends string = string,
+  TAccountCommittee extends string = string,
+  TAccountTarget extends string = string,
+  TAccountClient extends string = string,
+  TAccountProvider extends string = string,
+  TAccountJudge extends string = string,
+  TAccountIntegrator extends string = string,
 > = {
-  marketplace: TAccountMarketplace;
-  committee: TAccountCommittee;
-  target: TAccountTarget;
-  client?: TAccountClient;
-  provider?: TAccountProvider;
-  judge?: TAccountJudge;
-  integrator?: TAccountIntegrator;
+  marketplace: Address<TAccountMarketplace>;
+  committee: TransactionSigner<TAccountCommittee>;
+  target: Address<TAccountTarget>;
+  client?: Address<TAccountClient>;
+  provider?: Address<TAccountProvider>;
+  judge?: Address<TAccountJudge>;
+  integrator?: Address<TAccountIntegrator>;
   role: SetLocalBanInstructionDataArgs["role"];
   banned: SetLocalBanInstructionDataArgs["banned"];
 };
 
 export function getSetLocalBanInstruction<
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountCommittee extends InstructionSignerInput,
-  TAccountTarget extends InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountJudge extends InstructionAccountInput,
-  TAccountIntegrator extends InstructionAccountInput,
+  TAccountMarketplace extends string,
+  TAccountCommittee extends string,
+  TAccountTarget extends string,
+  TAccountClient extends string,
+  TAccountProvider extends string,
+  TAccountJudge extends string,
+  TAccountIntegrator extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: SetLocalBanInput<
@@ -414,76 +332,29 @@ export function getSetLocalBanInstruction<
     TAccountJudge,
     TAccountIntegrator
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): SetLocalBanInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountMarketplace,
-    InstructionAccountInputAddress<TAccountMarketplace>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCommittee,
-    InstructionAccountInputAddress<TAccountCommittee>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountTarget,
-    InstructionAccountInputAddress<TAccountTarget>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountClient,
-    InstructionAccountInputAddress<TAccountClient>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountProvider,
-    InstructionAccountInputAddress<TAccountProvider>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountJudge,
-    InstructionAccountInputAddress<TAccountJudge>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountIntegrator,
-    InstructionAccountInputAddress<TAccountIntegrator>
-  >
+  TAccountMarketplace,
+  TAccountCommittee,
+  TAccountTarget,
+  TAccountClient,
+  TAccountProvider,
+  TAccountJudge,
+  TAccountIntegrator
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    committee: {
-      value: input.committee ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
-    target: { value: input.target ?? null, isSigner: false, isWritable: false },
-    client: { value: input.client ?? null, isSigner: false, isWritable: true },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    judge: { value: input.judge ?? null, isSigner: false, isWritable: true },
-    integrator: {
-      value: input.integrator ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    committee: { value: input.committee ?? null, isWritable: false },
+    target: { value: input.target ?? null, isWritable: false },
+    client: { value: input.client ?? null, isWritable: true },
+    provider: { value: input.provider ?? null, isWritable: true },
+    judge: { value: input.judge ?? null, isWritable: true },
+    integrator: { value: input.integrator ?? null, isWritable: true },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -493,6 +364,7 @@ export function getSetLocalBanInstruction<
   // Original args.
   const args = { ...input };
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("marketplace", accounts.marketplace),
@@ -509,34 +381,13 @@ export function getSetLocalBanInstruction<
     programAddress,
   } as SetLocalBanInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCommittee,
-      InstructionAccountInputAddress<TAccountCommittee>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTarget,
-      InstructionAccountInputAddress<TAccountTarget>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJudge,
-      InstructionAccountInputAddress<TAccountJudge>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountIntegrator,
-      InstructionAccountInputAddress<TAccountIntegrator>
-    >
+    TAccountMarketplace,
+    TAccountCommittee,
+    TAccountTarget,
+    TAccountClient,
+    TAccountProvider,
+    TAccountJudge,
+    TAccountIntegrator
   >);
 }
 

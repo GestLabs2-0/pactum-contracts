@@ -30,16 +30,13 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
   getAddressFromResolvedInstructionAccount,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import {
   findClientCancelReservationEscrowVaultPda,
@@ -138,42 +135,37 @@ export function getProviderAcceptReservationInstructionDataCodec(): FixedSizeCod
 }
 
 export type ProviderAcceptReservationAsyncInput<
-  TAccountProviderAuthority extends InstructionSignerInput =
-    InstructionSignerInput,
-  TAccountEscrowConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountReservation extends InstructionAccountInput = InstructionAccountInput,
-  TAccountEscrowVault extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProviderTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountProviderAuthority extends string = string,
+  TAccountEscrowConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountProvider extends string = string,
+  TAccountReservation extends string = string,
+  TAccountEscrowVault extends string = string,
+  TAccountProviderTokenAccount extends string = string,
+  TAccountUsdcMint extends string = string,
+  TAccountTokenProgram extends string = string,
 > = {
-  providerAuthority: TAccountProviderAuthority;
-  escrowConfig?: TAccountEscrowConfig;
-  globalConfig?: TAccountGlobalConfig;
-  provider: TAccountProvider;
-  reservation: TAccountReservation;
-  escrowVault?: TAccountEscrowVault;
-  providerTokenAccount: TAccountProviderTokenAccount;
-  usdcMint: TAccountUsdcMint;
-  tokenProgram?: TAccountTokenProgram;
+  providerAuthority: TransactionSigner<TAccountProviderAuthority>;
+  escrowConfig?: Address<TAccountEscrowConfig>;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  provider: Address<TAccountProvider>;
+  reservation: Address<TAccountReservation>;
+  escrowVault?: Address<TAccountEscrowVault>;
+  providerTokenAccount: Address<TAccountProviderTokenAccount>;
+  usdcMint: Address<TAccountUsdcMint>;
+  tokenProgram?: Address<TAccountTokenProgram>;
 };
 
 export async function getProviderAcceptReservationInstructionAsync<
-  TAccountProviderAuthority extends InstructionSignerInput,
-  TAccountEscrowConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountReservation extends InstructionAccountInput,
-  TAccountEscrowVault extends InstructionAccountInput,
-  TAccountProviderTokenAccount extends InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput,
+  TAccountProviderAuthority extends string,
+  TAccountEscrowConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountProvider extends string,
+  TAccountReservation extends string,
+  TAccountEscrowVault extends string,
+  TAccountProviderTokenAccount extends string,
+  TAccountUsdcMint extends string,
+  TAccountTokenProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_ESCROW_PROGRAM_ADDRESS,
 >(
   input: ProviderAcceptReservationAsyncInput<
@@ -187,108 +179,42 @@ export async function getProviderAcceptReservationInstructionAsync<
     TAccountUsdcMint,
     TAccountTokenProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   ProviderAcceptReservationInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountProviderAuthority,
-      InstructionAccountInputAddress<TAccountProviderAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowConfig,
-      InstructionAccountInputAddress<TAccountEscrowConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountReservation,
-      InstructionAccountInputAddress<TAccountReservation>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowVault,
-      InstructionAccountInputAddress<TAccountEscrowVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProviderTokenAccount,
-      InstructionAccountInputAddress<TAccountProviderTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountProviderAuthority,
+    TAccountEscrowConfig,
+    TAccountGlobalConfig,
+    TAccountProvider,
+    TAccountReservation,
+    TAccountEscrowVault,
+    TAccountProviderTokenAccount,
+    TAccountUsdcMint,
+    TAccountTokenProgram
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
     providerAuthority: {
       value: input.providerAuthority ?? null,
-      isSigner: true,
       isWritable: false,
     },
-    escrowConfig: {
-      value: input.escrowConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    reservation: {
-      value: input.reservation ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    escrowVault: {
-      value: input.escrowVault ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    escrowConfig: { value: input.escrowConfig ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    provider: { value: input.provider ?? null, isWritable: false },
+    reservation: { value: input.reservation ?? null, isWritable: true },
+    escrowVault: { value: input.escrowVault ?? null, isWritable: true },
     providerTokenAccount: {
       value: input.providerTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    usdcMint: {
-      value: input.usdcMint ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    tokenProgram: {
-      value: input.tokenProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    usdcMint: { value: input.usdcMint ?? null, isWritable: false },
+    tokenProgram: { value: input.tokenProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -297,7 +223,7 @@ export async function getProviderAcceptReservationInstructionAsync<
 
   // Resolve default values.
   if (!accounts.escrowConfig.value) {
-    accounts.escrowConfig.value = await findEscrowConfigPda({ programAddress });
+    accounts.escrowConfig.value = await findEscrowConfigPda();
   }
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
@@ -314,21 +240,19 @@ export async function getProviderAcceptReservationInstructionAsync<
   }
   if (!accounts.escrowVault.value) {
     accounts.escrowVault.value =
-      await findClientCancelReservationEscrowVaultPda(
-        {
-          reservation: getAddressFromResolvedInstructionAccount(
-            "reservation",
-            accounts.reservation.value,
-          ),
-        },
-        { programAddress },
-      );
+      await findClientCancelReservationEscrowVaultPda({
+        reservation: getAddressFromResolvedInstructionAccount(
+          "reservation",
+          accounts.reservation.value,
+        ),
+      });
   }
   if (!accounts.tokenProgram.value) {
     accounts.tokenProgram.value =
       "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" as Address<"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("providerAuthority", accounts.providerAuthority),
@@ -345,82 +269,50 @@ export async function getProviderAcceptReservationInstructionAsync<
     programAddress,
   } as ProviderAcceptReservationInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountProviderAuthority,
-      InstructionAccountInputAddress<TAccountProviderAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowConfig,
-      InstructionAccountInputAddress<TAccountEscrowConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountReservation,
-      InstructionAccountInputAddress<TAccountReservation>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowVault,
-      InstructionAccountInputAddress<TAccountEscrowVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProviderTokenAccount,
-      InstructionAccountInputAddress<TAccountProviderTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountProviderAuthority,
+    TAccountEscrowConfig,
+    TAccountGlobalConfig,
+    TAccountProvider,
+    TAccountReservation,
+    TAccountEscrowVault,
+    TAccountProviderTokenAccount,
+    TAccountUsdcMint,
+    TAccountTokenProgram
   >);
 }
 
 export type ProviderAcceptReservationInput<
-  TAccountProviderAuthority extends InstructionSignerInput =
-    InstructionSignerInput,
-  TAccountEscrowConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountReservation extends InstructionAccountInput = InstructionAccountInput,
-  TAccountEscrowVault extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProviderTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountProviderAuthority extends string = string,
+  TAccountEscrowConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountProvider extends string = string,
+  TAccountReservation extends string = string,
+  TAccountEscrowVault extends string = string,
+  TAccountProviderTokenAccount extends string = string,
+  TAccountUsdcMint extends string = string,
+  TAccountTokenProgram extends string = string,
 > = {
-  providerAuthority: TAccountProviderAuthority;
-  escrowConfig: TAccountEscrowConfig;
-  globalConfig: TAccountGlobalConfig;
-  provider: TAccountProvider;
-  reservation: TAccountReservation;
-  escrowVault: TAccountEscrowVault;
-  providerTokenAccount: TAccountProviderTokenAccount;
-  usdcMint: TAccountUsdcMint;
-  tokenProgram?: TAccountTokenProgram;
+  providerAuthority: TransactionSigner<TAccountProviderAuthority>;
+  escrowConfig: Address<TAccountEscrowConfig>;
+  globalConfig: Address<TAccountGlobalConfig>;
+  provider: Address<TAccountProvider>;
+  reservation: Address<TAccountReservation>;
+  escrowVault: Address<TAccountEscrowVault>;
+  providerTokenAccount: Address<TAccountProviderTokenAccount>;
+  usdcMint: Address<TAccountUsdcMint>;
+  tokenProgram?: Address<TAccountTokenProgram>;
 };
 
 export function getProviderAcceptReservationInstruction<
-  TAccountProviderAuthority extends InstructionSignerInput,
-  TAccountEscrowConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountReservation extends InstructionAccountInput,
-  TAccountEscrowVault extends InstructionAccountInput,
-  TAccountProviderTokenAccount extends InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput,
+  TAccountProviderAuthority extends string,
+  TAccountEscrowConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountProvider extends string,
+  TAccountReservation extends string,
+  TAccountEscrowVault extends string,
+  TAccountProviderTokenAccount extends string,
+  TAccountUsdcMint extends string,
+  TAccountTokenProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_ESCROW_PROGRAM_ADDRESS,
 >(
   input: ProviderAcceptReservationInput<
@@ -434,106 +326,40 @@ export function getProviderAcceptReservationInstruction<
     TAccountUsdcMint,
     TAccountTokenProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): ProviderAcceptReservationInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountProviderAuthority,
-    InstructionAccountInputAddress<TAccountProviderAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountEscrowConfig,
-    InstructionAccountInputAddress<TAccountEscrowConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountProvider,
-    InstructionAccountInputAddress<TAccountProvider>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountReservation,
-    InstructionAccountInputAddress<TAccountReservation>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountEscrowVault,
-    InstructionAccountInputAddress<TAccountEscrowVault>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountProviderTokenAccount,
-    InstructionAccountInputAddress<TAccountProviderTokenAccount>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountUsdcMint,
-    InstructionAccountInputAddress<TAccountUsdcMint>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountTokenProgram,
-    InstructionAccountInputAddress<TAccountTokenProgram>
-  >
+  TAccountProviderAuthority,
+  TAccountEscrowConfig,
+  TAccountGlobalConfig,
+  TAccountProvider,
+  TAccountReservation,
+  TAccountEscrowVault,
+  TAccountProviderTokenAccount,
+  TAccountUsdcMint,
+  TAccountTokenProgram
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
     providerAuthority: {
       value: input.providerAuthority ?? null,
-      isSigner: true,
       isWritable: false,
     },
-    escrowConfig: {
-      value: input.escrowConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    reservation: {
-      value: input.reservation ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    escrowVault: {
-      value: input.escrowVault ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    escrowConfig: { value: input.escrowConfig ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    provider: { value: input.provider ?? null, isWritable: false },
+    reservation: { value: input.reservation ?? null, isWritable: true },
+    escrowVault: { value: input.escrowVault ?? null, isWritable: true },
     providerTokenAccount: {
       value: input.providerTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    usdcMint: {
-      value: input.usdcMint ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    tokenProgram: {
-      value: input.tokenProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    usdcMint: { value: input.usdcMint ?? null, isWritable: false },
+    tokenProgram: { value: input.tokenProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -546,6 +372,7 @@ export function getProviderAcceptReservationInstruction<
       "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" as Address<"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("providerAuthority", accounts.providerAuthority),
@@ -562,42 +389,15 @@ export function getProviderAcceptReservationInstruction<
     programAddress,
   } as ProviderAcceptReservationInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountProviderAuthority,
-      InstructionAccountInputAddress<TAccountProviderAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowConfig,
-      InstructionAccountInputAddress<TAccountEscrowConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountReservation,
-      InstructionAccountInputAddress<TAccountReservation>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowVault,
-      InstructionAccountInputAddress<TAccountEscrowVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProviderTokenAccount,
-      InstructionAccountInputAddress<TAccountProviderTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountProviderAuthority,
+    TAccountEscrowConfig,
+    TAccountGlobalConfig,
+    TAccountProvider,
+    TAccountReservation,
+    TAccountEscrowVault,
+    TAccountProviderTokenAccount,
+    TAccountUsdcMint,
+    TAccountTokenProgram
   >);
 }
 

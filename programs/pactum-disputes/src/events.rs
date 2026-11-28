@@ -106,6 +106,12 @@ pub struct JuryTallied {
 }
 
 #[event]
+pub struct JuryBoardSettled {
+    pub dispute: Pubkey,
+    pub settled_mask: u8,
+}
+
+#[event]
 pub struct DisputeClosed {
     pub dispute: Pubkey,
     pub agreement: Pubkey,

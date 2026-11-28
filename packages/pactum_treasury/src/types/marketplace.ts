@@ -32,7 +32,6 @@ import {
   type Codec,
   type Decoder,
   type Encoder,
-  type HasAddress,
   type Option,
   type OptionOrNullable,
 } from "@solana/kit";
@@ -104,7 +103,7 @@ export type MarketplaceArgs = {
   marketId: number | bigint;
   name: string;
   /** Committee pubkey controlling operating market kyb */
-  committee: Address | HasAddress;
+  committee: Address;
   /**
    * Dispute mode each option allow markets to follow different dispute modes:
    * to handle high risk operations with centralized enterprises in a decentralized environment you follow arbiter
@@ -120,7 +119,7 @@ export type MarketplaceArgs = {
   storageBackend: StorageBackendArgs;
   integratorPolicy: IntegratorPolicyArgs;
   /** Credential under which every identity will be published following SAS */
-  kybCredential: OptionOrNullable<Address | HasAddress>;
+  kybCredential: OptionOrNullable<Address>;
   /** Whether clients must hold a base Pactum-ally SAS KYC attestation */
   clientRequiresKyc: boolean;
   /** Identity policy and optional marketplace-specific SAS credential for providers */

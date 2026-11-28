@@ -30,16 +30,13 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
   getAddressFromResolvedInstructionAccount,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import {
   findClientCancelReservationEscrowVaultPda,
@@ -168,66 +165,58 @@ export function getProviderCancelReservationCrossYearInstructionDataCodec(): Fix
 }
 
 export type ProviderCancelReservationCrossYearAsyncInput<
-  TAccountProviderAuthority extends InstructionSignerInput =
-    InstructionSignerInput,
-  TAccountEscrowConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput = InstructionAccountInput,
-  TAccountBookingDays extends InstructionAccountInput = InstructionAccountInput,
-  TAccountBookingDaysNext extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountReservation extends InstructionAccountInput = InstructionAccountInput,
-  TAccountEscrowVault extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClientTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountProviderTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput = InstructionAccountInput,
-  TAccountRentPayer extends InstructionAccountInput = InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCoreProgram extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountProviderAuthority extends string = string,
+  TAccountEscrowConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountProvider extends string = string,
+  TAccountClient extends string = string,
+  TAccountBookingDays extends string = string,
+  TAccountBookingDaysNext extends string = string,
+  TAccountReservation extends string = string,
+  TAccountEscrowVault extends string = string,
+  TAccountClientTokenAccount extends string = string,
+  TAccountProviderTokenAccount extends string = string,
+  TAccountUsdcMint extends string = string,
+  TAccountRentPayer extends string = string,
+  TAccountCpiAuthority extends string = string,
+  TAccountCoreProgram extends string = string,
+  TAccountTokenProgram extends string = string,
 > = {
-  providerAuthority: TAccountProviderAuthority;
-  escrowConfig?: TAccountEscrowConfig;
-  globalConfig?: TAccountGlobalConfig;
-  provider: TAccountProvider;
-  client: TAccountClient;
-  bookingDays: TAccountBookingDays;
-  bookingDaysNext: TAccountBookingDaysNext;
-  reservation: TAccountReservation;
-  escrowVault?: TAccountEscrowVault;
-  clientTokenAccount: TAccountClientTokenAccount;
-  providerTokenAccount: TAccountProviderTokenAccount;
-  usdcMint: TAccountUsdcMint;
-  rentPayer: TAccountRentPayer;
-  cpiAuthority?: TAccountCpiAuthority;
-  coreProgram?: TAccountCoreProgram;
-  tokenProgram?: TAccountTokenProgram;
+  providerAuthority: TransactionSigner<TAccountProviderAuthority>;
+  escrowConfig?: Address<TAccountEscrowConfig>;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  provider: Address<TAccountProvider>;
+  client: Address<TAccountClient>;
+  bookingDays: Address<TAccountBookingDays>;
+  bookingDaysNext: Address<TAccountBookingDaysNext>;
+  reservation: Address<TAccountReservation>;
+  escrowVault?: Address<TAccountEscrowVault>;
+  clientTokenAccount: Address<TAccountClientTokenAccount>;
+  providerTokenAccount: Address<TAccountProviderTokenAccount>;
+  usdcMint: Address<TAccountUsdcMint>;
+  rentPayer: Address<TAccountRentPayer>;
+  cpiAuthority?: Address<TAccountCpiAuthority>;
+  coreProgram?: Address<TAccountCoreProgram>;
+  tokenProgram?: Address<TAccountTokenProgram>;
 };
 
 export async function getProviderCancelReservationCrossYearInstructionAsync<
-  TAccountProviderAuthority extends InstructionSignerInput,
-  TAccountEscrowConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput,
-  TAccountBookingDays extends InstructionAccountInput,
-  TAccountBookingDaysNext extends InstructionAccountInput,
-  TAccountReservation extends InstructionAccountInput,
-  TAccountEscrowVault extends InstructionAccountInput,
-  TAccountClientTokenAccount extends InstructionAccountInput,
-  TAccountProviderTokenAccount extends InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput,
-  TAccountRentPayer extends InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput,
-  TAccountCoreProgram extends InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput,
+  TAccountProviderAuthority extends string,
+  TAccountEscrowConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountProvider extends string,
+  TAccountClient extends string,
+  TAccountBookingDays extends string,
+  TAccountBookingDaysNext extends string,
+  TAccountReservation extends string,
+  TAccountEscrowVault extends string,
+  TAccountClientTokenAccount extends string,
+  TAccountProviderTokenAccount extends string,
+  TAccountUsdcMint extends string,
+  TAccountRentPayer extends string,
+  TAccountCpiAuthority extends string,
+  TAccountCoreProgram extends string,
+  TAccountTokenProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_ESCROW_PROGRAM_ADDRESS,
 >(
   input: ProviderCancelReservationCrossYearAsyncInput<
@@ -248,167 +237,59 @@ export async function getProviderCancelReservationCrossYearInstructionAsync<
     TAccountCoreProgram,
     TAccountTokenProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   ProviderCancelReservationCrossYearInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountProviderAuthority,
-      InstructionAccountInputAddress<TAccountProviderAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowConfig,
-      InstructionAccountInputAddress<TAccountEscrowConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountBookingDays,
-      InstructionAccountInputAddress<TAccountBookingDays>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountBookingDaysNext,
-      InstructionAccountInputAddress<TAccountBookingDaysNext>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountReservation,
-      InstructionAccountInputAddress<TAccountReservation>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowVault,
-      InstructionAccountInputAddress<TAccountEscrowVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClientTokenAccount,
-      InstructionAccountInputAddress<TAccountClientTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProviderTokenAccount,
-      InstructionAccountInputAddress<TAccountProviderTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRentPayer,
-      InstructionAccountInputAddress<TAccountRentPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreProgram,
-      InstructionAccountInputAddress<TAccountCoreProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountProviderAuthority,
+    TAccountEscrowConfig,
+    TAccountGlobalConfig,
+    TAccountProvider,
+    TAccountClient,
+    TAccountBookingDays,
+    TAccountBookingDaysNext,
+    TAccountReservation,
+    TAccountEscrowVault,
+    TAccountClientTokenAccount,
+    TAccountProviderTokenAccount,
+    TAccountUsdcMint,
+    TAccountRentPayer,
+    TAccountCpiAuthority,
+    TAccountCoreProgram,
+    TAccountTokenProgram
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
     providerAuthority: {
       value: input.providerAuthority ?? null,
-      isSigner: true,
       isWritable: false,
     },
-    escrowConfig: {
-      value: input.escrowConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    client: { value: input.client ?? null, isSigner: false, isWritable: true },
-    bookingDays: {
-      value: input.bookingDays ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    bookingDaysNext: {
-      value: input.bookingDaysNext ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    reservation: {
-      value: input.reservation ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    escrowVault: {
-      value: input.escrowVault ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    escrowConfig: { value: input.escrowConfig ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    provider: { value: input.provider ?? null, isWritable: true },
+    client: { value: input.client ?? null, isWritable: true },
+    bookingDays: { value: input.bookingDays ?? null, isWritable: true },
+    bookingDaysNext: { value: input.bookingDaysNext ?? null, isWritable: true },
+    reservation: { value: input.reservation ?? null, isWritable: true },
+    escrowVault: { value: input.escrowVault ?? null, isWritable: true },
     clientTokenAccount: {
       value: input.clientTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
     providerTokenAccount: {
       value: input.providerTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    usdcMint: {
-      value: input.usdcMint ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    rentPayer: {
-      value: input.rentPayer ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    cpiAuthority: {
-      value: input.cpiAuthority ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    coreProgram: {
-      value: input.coreProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    tokenProgram: {
-      value: input.tokenProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    usdcMint: { value: input.usdcMint ?? null, isWritable: false },
+    rentPayer: { value: input.rentPayer ?? null, isWritable: true },
+    cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
+    coreProgram: { value: input.coreProgram ?? null, isWritable: false },
+    tokenProgram: { value: input.tokenProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -417,7 +298,7 @@ export async function getProviderCancelReservationCrossYearInstructionAsync<
 
   // Resolve default values.
   if (!accounts.escrowConfig.value) {
-    accounts.escrowConfig.value = await findEscrowConfigPda({ programAddress });
+    accounts.escrowConfig.value = await findEscrowConfigPda();
   }
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
@@ -434,18 +315,15 @@ export async function getProviderCancelReservationCrossYearInstructionAsync<
   }
   if (!accounts.escrowVault.value) {
     accounts.escrowVault.value =
-      await findClientCancelReservationEscrowVaultPda(
-        {
-          reservation: getAddressFromResolvedInstructionAccount(
-            "reservation",
-            accounts.reservation.value,
-          ),
-        },
-        { programAddress },
-      );
+      await findClientCancelReservationEscrowVaultPda({
+        reservation: getAddressFromResolvedInstructionAccount(
+          "reservation",
+          accounts.reservation.value,
+        ),
+      });
   }
   if (!accounts.cpiAuthority.value) {
-    accounts.cpiAuthority.value = await findCpiAuthorityPda({ programAddress });
+    accounts.cpiAuthority.value = await findCpiAuthorityPda();
   }
   if (!accounts.coreProgram.value) {
     accounts.coreProgram.value =
@@ -456,6 +334,7 @@ export async function getProviderCancelReservationCrossYearInstructionAsync<
       "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" as Address<"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("providerAuthority", accounts.providerAuthority),
@@ -481,134 +360,78 @@ export async function getProviderCancelReservationCrossYearInstructionAsync<
     programAddress,
   } as ProviderCancelReservationCrossYearInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountProviderAuthority,
-      InstructionAccountInputAddress<TAccountProviderAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowConfig,
-      InstructionAccountInputAddress<TAccountEscrowConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountBookingDays,
-      InstructionAccountInputAddress<TAccountBookingDays>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountBookingDaysNext,
-      InstructionAccountInputAddress<TAccountBookingDaysNext>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountReservation,
-      InstructionAccountInputAddress<TAccountReservation>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowVault,
-      InstructionAccountInputAddress<TAccountEscrowVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClientTokenAccount,
-      InstructionAccountInputAddress<TAccountClientTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProviderTokenAccount,
-      InstructionAccountInputAddress<TAccountProviderTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRentPayer,
-      InstructionAccountInputAddress<TAccountRentPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreProgram,
-      InstructionAccountInputAddress<TAccountCoreProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountProviderAuthority,
+    TAccountEscrowConfig,
+    TAccountGlobalConfig,
+    TAccountProvider,
+    TAccountClient,
+    TAccountBookingDays,
+    TAccountBookingDaysNext,
+    TAccountReservation,
+    TAccountEscrowVault,
+    TAccountClientTokenAccount,
+    TAccountProviderTokenAccount,
+    TAccountUsdcMint,
+    TAccountRentPayer,
+    TAccountCpiAuthority,
+    TAccountCoreProgram,
+    TAccountTokenProgram
   >);
 }
 
 export type ProviderCancelReservationCrossYearInput<
-  TAccountProviderAuthority extends InstructionSignerInput =
-    InstructionSignerInput,
-  TAccountEscrowConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput = InstructionAccountInput,
-  TAccountBookingDays extends InstructionAccountInput = InstructionAccountInput,
-  TAccountBookingDaysNext extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountReservation extends InstructionAccountInput = InstructionAccountInput,
-  TAccountEscrowVault extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClientTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountProviderTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput = InstructionAccountInput,
-  TAccountRentPayer extends InstructionAccountInput = InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCoreProgram extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountProviderAuthority extends string = string,
+  TAccountEscrowConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountProvider extends string = string,
+  TAccountClient extends string = string,
+  TAccountBookingDays extends string = string,
+  TAccountBookingDaysNext extends string = string,
+  TAccountReservation extends string = string,
+  TAccountEscrowVault extends string = string,
+  TAccountClientTokenAccount extends string = string,
+  TAccountProviderTokenAccount extends string = string,
+  TAccountUsdcMint extends string = string,
+  TAccountRentPayer extends string = string,
+  TAccountCpiAuthority extends string = string,
+  TAccountCoreProgram extends string = string,
+  TAccountTokenProgram extends string = string,
 > = {
-  providerAuthority: TAccountProviderAuthority;
-  escrowConfig: TAccountEscrowConfig;
-  globalConfig: TAccountGlobalConfig;
-  provider: TAccountProvider;
-  client: TAccountClient;
-  bookingDays: TAccountBookingDays;
-  bookingDaysNext: TAccountBookingDaysNext;
-  reservation: TAccountReservation;
-  escrowVault: TAccountEscrowVault;
-  clientTokenAccount: TAccountClientTokenAccount;
-  providerTokenAccount: TAccountProviderTokenAccount;
-  usdcMint: TAccountUsdcMint;
-  rentPayer: TAccountRentPayer;
-  cpiAuthority: TAccountCpiAuthority;
-  coreProgram?: TAccountCoreProgram;
-  tokenProgram?: TAccountTokenProgram;
+  providerAuthority: TransactionSigner<TAccountProviderAuthority>;
+  escrowConfig: Address<TAccountEscrowConfig>;
+  globalConfig: Address<TAccountGlobalConfig>;
+  provider: Address<TAccountProvider>;
+  client: Address<TAccountClient>;
+  bookingDays: Address<TAccountBookingDays>;
+  bookingDaysNext: Address<TAccountBookingDaysNext>;
+  reservation: Address<TAccountReservation>;
+  escrowVault: Address<TAccountEscrowVault>;
+  clientTokenAccount: Address<TAccountClientTokenAccount>;
+  providerTokenAccount: Address<TAccountProviderTokenAccount>;
+  usdcMint: Address<TAccountUsdcMint>;
+  rentPayer: Address<TAccountRentPayer>;
+  cpiAuthority: Address<TAccountCpiAuthority>;
+  coreProgram?: Address<TAccountCoreProgram>;
+  tokenProgram?: Address<TAccountTokenProgram>;
 };
 
 export function getProviderCancelReservationCrossYearInstruction<
-  TAccountProviderAuthority extends InstructionSignerInput,
-  TAccountEscrowConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput,
-  TAccountBookingDays extends InstructionAccountInput,
-  TAccountBookingDaysNext extends InstructionAccountInput,
-  TAccountReservation extends InstructionAccountInput,
-  TAccountEscrowVault extends InstructionAccountInput,
-  TAccountClientTokenAccount extends InstructionAccountInput,
-  TAccountProviderTokenAccount extends InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput,
-  TAccountRentPayer extends InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput,
-  TAccountCoreProgram extends InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput,
+  TAccountProviderAuthority extends string,
+  TAccountEscrowConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountProvider extends string,
+  TAccountClient extends string,
+  TAccountBookingDays extends string,
+  TAccountBookingDaysNext extends string,
+  TAccountReservation extends string,
+  TAccountEscrowVault extends string,
+  TAccountClientTokenAccount extends string,
+  TAccountProviderTokenAccount extends string,
+  TAccountUsdcMint extends string,
+  TAccountRentPayer extends string,
+  TAccountCpiAuthority extends string,
+  TAccountCoreProgram extends string,
+  TAccountTokenProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_ESCROW_PROGRAM_ADDRESS,
 >(
   input: ProviderCancelReservationCrossYearInput<
@@ -629,165 +452,57 @@ export function getProviderCancelReservationCrossYearInstruction<
     TAccountCoreProgram,
     TAccountTokenProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): ProviderCancelReservationCrossYearInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountProviderAuthority,
-    InstructionAccountInputAddress<TAccountProviderAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountEscrowConfig,
-    InstructionAccountInputAddress<TAccountEscrowConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountProvider,
-    InstructionAccountInputAddress<TAccountProvider>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountClient,
-    InstructionAccountInputAddress<TAccountClient>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountBookingDays,
-    InstructionAccountInputAddress<TAccountBookingDays>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountBookingDaysNext,
-    InstructionAccountInputAddress<TAccountBookingDaysNext>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountReservation,
-    InstructionAccountInputAddress<TAccountReservation>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountEscrowVault,
-    InstructionAccountInputAddress<TAccountEscrowVault>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountClientTokenAccount,
-    InstructionAccountInputAddress<TAccountClientTokenAccount>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountProviderTokenAccount,
-    InstructionAccountInputAddress<TAccountProviderTokenAccount>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountUsdcMint,
-    InstructionAccountInputAddress<TAccountUsdcMint>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountRentPayer,
-    InstructionAccountInputAddress<TAccountRentPayer>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCpiAuthority,
-    InstructionAccountInputAddress<TAccountCpiAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCoreProgram,
-    InstructionAccountInputAddress<TAccountCoreProgram>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountTokenProgram,
-    InstructionAccountInputAddress<TAccountTokenProgram>
-  >
+  TAccountProviderAuthority,
+  TAccountEscrowConfig,
+  TAccountGlobalConfig,
+  TAccountProvider,
+  TAccountClient,
+  TAccountBookingDays,
+  TAccountBookingDaysNext,
+  TAccountReservation,
+  TAccountEscrowVault,
+  TAccountClientTokenAccount,
+  TAccountProviderTokenAccount,
+  TAccountUsdcMint,
+  TAccountRentPayer,
+  TAccountCpiAuthority,
+  TAccountCoreProgram,
+  TAccountTokenProgram
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_ESCROW_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
     providerAuthority: {
       value: input.providerAuthority ?? null,
-      isSigner: true,
       isWritable: false,
     },
-    escrowConfig: {
-      value: input.escrowConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    client: { value: input.client ?? null, isSigner: false, isWritable: true },
-    bookingDays: {
-      value: input.bookingDays ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    bookingDaysNext: {
-      value: input.bookingDaysNext ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    reservation: {
-      value: input.reservation ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    escrowVault: {
-      value: input.escrowVault ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    escrowConfig: { value: input.escrowConfig ?? null, isWritable: false },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    provider: { value: input.provider ?? null, isWritable: true },
+    client: { value: input.client ?? null, isWritable: true },
+    bookingDays: { value: input.bookingDays ?? null, isWritable: true },
+    bookingDaysNext: { value: input.bookingDaysNext ?? null, isWritable: true },
+    reservation: { value: input.reservation ?? null, isWritable: true },
+    escrowVault: { value: input.escrowVault ?? null, isWritable: true },
     clientTokenAccount: {
       value: input.clientTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
     providerTokenAccount: {
       value: input.providerTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    usdcMint: {
-      value: input.usdcMint ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    rentPayer: {
-      value: input.rentPayer ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    cpiAuthority: {
-      value: input.cpiAuthority ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    coreProgram: {
-      value: input.coreProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    tokenProgram: {
-      value: input.tokenProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    usdcMint: { value: input.usdcMint ?? null, isWritable: false },
+    rentPayer: { value: input.rentPayer ?? null, isWritable: true },
+    cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
+    coreProgram: { value: input.coreProgram ?? null, isWritable: false },
+    tokenProgram: { value: input.tokenProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -804,6 +519,7 @@ export function getProviderCancelReservationCrossYearInstruction<
       "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" as Address<"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("providerAuthority", accounts.providerAuthority),
@@ -829,70 +545,22 @@ export function getProviderCancelReservationCrossYearInstruction<
     programAddress,
   } as ProviderCancelReservationCrossYearInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountProviderAuthority,
-      InstructionAccountInputAddress<TAccountProviderAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowConfig,
-      InstructionAccountInputAddress<TAccountEscrowConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountBookingDays,
-      InstructionAccountInputAddress<TAccountBookingDays>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountBookingDaysNext,
-      InstructionAccountInputAddress<TAccountBookingDaysNext>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountReservation,
-      InstructionAccountInputAddress<TAccountReservation>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountEscrowVault,
-      InstructionAccountInputAddress<TAccountEscrowVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClientTokenAccount,
-      InstructionAccountInputAddress<TAccountClientTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProviderTokenAccount,
-      InstructionAccountInputAddress<TAccountProviderTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRentPayer,
-      InstructionAccountInputAddress<TAccountRentPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreProgram,
-      InstructionAccountInputAddress<TAccountCoreProgram>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountProviderAuthority,
+    TAccountEscrowConfig,
+    TAccountGlobalConfig,
+    TAccountProvider,
+    TAccountClient,
+    TAccountBookingDays,
+    TAccountBookingDaysNext,
+    TAccountReservation,
+    TAccountEscrowVault,
+    TAccountClientTokenAccount,
+    TAccountProviderTokenAccount,
+    TAccountUsdcMint,
+    TAccountRentPayer,
+    TAccountCpiAuthority,
+    TAccountCoreProgram,
+    TAccountTokenProgram
   >);
 }
 

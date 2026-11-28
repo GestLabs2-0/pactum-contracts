@@ -29,15 +29,12 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { PACTUM_DISPUTES_PROGRAM_ADDRESS } from "../programs";
 
@@ -116,23 +113,23 @@ export function getLinkEvidenceInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type LinkEvidenceInput<
-  TAccountDispute extends InstructionAccountInput = InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountSigner extends InstructionSignerInput = InstructionSignerInput,
+  TAccountDispute extends string = string,
+  TAccountClient extends string = string,
+  TAccountProvider extends string = string,
+  TAccountSigner extends string = string,
 > = {
-  dispute: TAccountDispute;
-  client: TAccountClient;
-  provider: TAccountProvider;
-  signer: TAccountSigner;
+  dispute: Address<TAccountDispute>;
+  client: Address<TAccountClient>;
+  provider: Address<TAccountProvider>;
+  signer: TransactionSigner<TAccountSigner>;
   evidenceHash: LinkEvidenceInstructionDataArgs["evidenceHash"];
 };
 
 export function getLinkEvidenceInstruction<
-  TAccountDispute extends InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountSigner extends InstructionSignerInput,
+  TAccountDispute extends string,
+  TAccountClient extends string,
+  TAccountProvider extends string,
+  TAccountSigner extends string,
   TProgramAddress extends Address = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
 >(
   input: LinkEvidenceInput<
@@ -141,53 +138,24 @@ export function getLinkEvidenceInstruction<
     TAccountProvider,
     TAccountSigner
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): LinkEvidenceInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountDispute,
-    InstructionAccountInputAddress<TAccountDispute>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountClient,
-    InstructionAccountInputAddress<TAccountClient>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountProvider,
-    InstructionAccountInputAddress<TAccountProvider>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSigner,
-    InstructionAccountInputAddress<TAccountSigner>
-  >
+  TAccountDispute,
+  TAccountClient,
+  TAccountProvider,
+  TAccountSigner
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    dispute: {
-      value: input.dispute ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    client: { value: input.client ?? null, isSigner: false, isWritable: false },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
+    dispute: { value: input.dispute ?? null, isWritable: true },
+    client: { value: input.client ?? null, isWritable: false },
+    provider: { value: input.provider ?? null, isWritable: false },
+    signer: { value: input.signer ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -197,6 +165,7 @@ export function getLinkEvidenceInstruction<
   // Original args.
   const args = { ...input };
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("dispute", accounts.dispute),
@@ -210,22 +179,10 @@ export function getLinkEvidenceInstruction<
     programAddress,
   } as LinkEvidenceInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountDispute,
-      InstructionAccountInputAddress<TAccountDispute>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSigner,
-      InstructionAccountInputAddress<TAccountSigner>
-    >
+    TAccountDispute,
+    TAccountClient,
+    TAccountProvider,
+    TAccountSigner
   >);
 }
 

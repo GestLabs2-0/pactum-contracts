@@ -33,16 +33,13 @@ import {
   type InstructionWithData,
   type ReadonlyAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
   type WritableSignerAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { findDisputeConfigPda } from "../pdas";
 import { PACTUM_DISPUTES_PROGRAM_ADDRESS } from "../programs";
@@ -141,18 +138,15 @@ export function getInitializeDisputeConfigInstructionDataCodec(): FixedSizeCodec
 }
 
 export type InitializeDisputeConfigAsyncInput<
-  TAccountDisputeConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountDisputeConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountAuthority extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  disputeConfig?: TAccountDisputeConfig;
-  globalConfig?: TAccountGlobalConfig;
-  authority: TAccountAuthority;
-  systemProgram?: TAccountSystemProgram;
+  disputeConfig?: Address<TAccountDisputeConfig>;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  authority: TransactionSigner<TAccountAuthority>;
+  systemProgram?: Address<TAccountSystemProgram>;
   p2pWindowSecs: InitializeDisputeConfigInstructionDataArgs["p2pWindowSecs"];
   voteWindowSecs: InitializeDisputeConfigInstructionDataArgs["voteWindowSecs"];
   revealWindowSecs: InitializeDisputeConfigInstructionDataArgs["revealWindowSecs"];
@@ -161,10 +155,10 @@ export type InitializeDisputeConfigAsyncInput<
 };
 
 export async function getInitializeDisputeConfigInstructionAsync<
-  TAccountDisputeConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountDisputeConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountAuthority extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
 >(
   input: InitializeDisputeConfigAsyncInput<
@@ -173,63 +167,26 @@ export async function getInitializeDisputeConfigInstructionAsync<
     TAccountAuthority,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   InitializeDisputeConfigInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountDisputeConfig,
-      InstructionAccountInputAddress<TAccountDisputeConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountDisputeConfig,
+    TAccountGlobalConfig,
+    TAccountAuthority,
+    TAccountSystemProgram
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    disputeConfig: {
-      value: input.disputeConfig ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: true,
-    },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    disputeConfig: { value: input.disputeConfig ?? null, isWritable: true },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    authority: { value: input.authority ?? null, isWritable: true },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -241,9 +198,7 @@ export async function getInitializeDisputeConfigInstructionAsync<
 
   // Resolve default values.
   if (!accounts.disputeConfig.value) {
-    accounts.disputeConfig.value = await findDisputeConfigPda({
-      programAddress,
-    });
+    accounts.disputeConfig.value = await findDisputeConfigPda();
   }
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
@@ -263,6 +218,7 @@ export async function getInitializeDisputeConfigInstructionAsync<
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("disputeConfig", accounts.disputeConfig),
@@ -276,38 +232,23 @@ export async function getInitializeDisputeConfigInstructionAsync<
     programAddress,
   } as InitializeDisputeConfigInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountDisputeConfig,
-      InstructionAccountInputAddress<TAccountDisputeConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountDisputeConfig,
+    TAccountGlobalConfig,
+    TAccountAuthority,
+    TAccountSystemProgram
   >);
 }
 
 export type InitializeDisputeConfigInput<
-  TAccountDisputeConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountDisputeConfig extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountAuthority extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  disputeConfig: TAccountDisputeConfig;
-  globalConfig: TAccountGlobalConfig;
-  authority: TAccountAuthority;
-  systemProgram?: TAccountSystemProgram;
+  disputeConfig: Address<TAccountDisputeConfig>;
+  globalConfig: Address<TAccountGlobalConfig>;
+  authority: TransactionSigner<TAccountAuthority>;
+  systemProgram?: Address<TAccountSystemProgram>;
   p2pWindowSecs: InitializeDisputeConfigInstructionDataArgs["p2pWindowSecs"];
   voteWindowSecs: InitializeDisputeConfigInstructionDataArgs["voteWindowSecs"];
   revealWindowSecs: InitializeDisputeConfigInstructionDataArgs["revealWindowSecs"];
@@ -316,10 +257,10 @@ export type InitializeDisputeConfigInput<
 };
 
 export function getInitializeDisputeConfigInstruction<
-  TAccountDisputeConfig extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountDisputeConfig extends string,
+  TAccountGlobalConfig extends string,
+  TAccountAuthority extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
 >(
   input: InitializeDisputeConfigInput<
@@ -328,61 +269,24 @@ export function getInitializeDisputeConfigInstruction<
     TAccountAuthority,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): InitializeDisputeConfigInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountDisputeConfig,
-    InstructionAccountInputAddress<TAccountDisputeConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountAuthority,
-    InstructionAccountInputAddress<TAccountAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSystemProgram,
-    InstructionAccountInputAddress<TAccountSystemProgram>
-  >
+  TAccountDisputeConfig,
+  TAccountGlobalConfig,
+  TAccountAuthority,
+  TAccountSystemProgram
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    disputeConfig: {
-      value: input.disputeConfig ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: true,
-    },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    disputeConfig: { value: input.disputeConfig ?? null, isWritable: true },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    authority: { value: input.authority ?? null, isWritable: true },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -398,6 +302,7 @@ export function getInitializeDisputeConfigInstruction<
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("disputeConfig", accounts.disputeConfig),
@@ -411,22 +316,10 @@ export function getInitializeDisputeConfigInstruction<
     programAddress,
   } as InitializeDisputeConfigInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountDisputeConfig,
-      InstructionAccountInputAddress<TAccountDisputeConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountDisputeConfig,
+    TAccountGlobalConfig,
+    TAccountAuthority,
+    TAccountSystemProgram
   >);
 }
 

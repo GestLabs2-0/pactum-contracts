@@ -7,6 +7,9 @@ pub const DISPUTE_CONFIG_SEED: &str = "dispute_config";
 pub const DISPUTE_SEED: &str = "dispute";
 
 #[constant]
+pub const JURY_BOARD_SEED: &str = "jury_board";
+
+#[constant]
 pub const VOTE_RECORD_SEED: &str = "vote_record";
 
 #[constant]

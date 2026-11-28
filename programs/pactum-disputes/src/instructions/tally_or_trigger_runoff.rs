@@ -1,30 +1,26 @@
 use anchor_lang::prelude::*;
 use pactum_config::{GlobalConfig, GLOBAL_CONFIG_SEED};
 use pactum_core::{
-    constants::{CLIENT_SEED, MARKETPLACE_SEED, PROVIDER_SEED},
-    cpi::accounts::{CpiRecordJudgeVote, CpiUpdateActiveDisputes},
-    cpi::{cpi_record_judge_vote, cpi_update_active_disputes},
+    constants::{CLIENT_SEED, PROVIDER_SEED},
     program::PactumCore,
-    state::{Client, Judge, Marketplace, ParticipantRole, Provider},
+    state::{Client, Provider},
 };
 use pactum_escrow::{
     program::PactumEscrow,
     state::{Agreement, DateRangeAgreement},
     SettleDisputedParams,
 };
-use pactum_treasury::{
-    cpi::accounts::CpiSlashStake, cpi::cpi_slash_stake, program::PactumTreasury,
-};
 
 use crate::{
     constants::{
-        BPS_DENOMINATOR, CPI_AUTHORITY_SEED, DEFAULT_JURY_SLASH_BPS, DISPUTE_CONFIG_SEED,
-        DISPUTE_SEED, JURY_PANEL_SIZE, ROUND_INITIAL, ROUND_RUNOFF, VOTE_RECORD_SEED,
+        CPI_AUTHORITY_SEED, DISPUTE_CONFIG_SEED, DISPUTE_SEED, JURY_BOARD_SEED, JURY_PANEL_SIZE,
+        ROUND_INITIAL, ROUND_RUNOFF, VOTE_RECORD_SEED,
     },
     error::PactumDisputesError,
     events::{JuryRunoffTriggered, JuryTallied},
     state::{
-        Dispute, DisputeConfig, DisputeMode, DisputeOutcome, DisputeStatus, VoteChoice, VoteRecord,
+        Dispute, DisputeConfig, DisputeMode, DisputeOutcome, DisputeStatus, JuryBoard, VoteChoice,
+        VoteRecord,
     },
     utils::{
         compute_verdict_payouts, extract_agreement_snapshot, invoke_record_dispute_result,
@@ -44,19 +40,19 @@ pub struct TallyOrTriggerRunoff<'info> {
     pub dispute: Box<Account<'info, Dispute>>,
 
     #[account(
+        mut,
+        seeds = [JURY_BOARD_SEED.as_bytes(), dispute.key().as_ref()],
+        bump = jury_board.bump,
+        constraint = jury_board.dispute == dispute.key() @ PactumDisputesError::InvalidJuryAccounts,
+    )]
+    pub jury_board: Box<Account<'info, JuryBoard>>,
+
+    #[account(
         seeds = [DISPUTE_CONFIG_SEED.as_bytes()],
         bump = dispute_config.bump,
         constraint = dispute_config.is_initialized @ PactumDisputesError::ConfigNotInitialized,
     )]
     pub dispute_config: Box<Account<'info, DisputeConfig>>,
-
-    #[account(
-        seeds = [MARKETPLACE_SEED.as_bytes(), marketplace.market_id.to_le_bytes().as_ref()],
-        bump = marketplace.bump,
-        seeds::program = pactum_core::ID,
-        constraint = marketplace.key() == dispute.marketplace @ PactumDisputesError::InvalidPartyAccount,
-    )]
-    pub marketplace: Box<Account<'info, Marketplace>>,
 
     #[account(
         mut,
@@ -94,7 +90,7 @@ pub struct TallyOrTriggerRunoff<'info> {
     #[account(mut)]
     pub provider_token_account: UncheckedAccount<'info>,
 
-    /// CHECK: Verified by `pactum-escrow` and `pactum-treasury`.
+    /// CHECK: Verified by `pactum-escrow`.
     #[account(mut)]
     pub platform_vault: UncheckedAccount<'info>,
 
@@ -102,11 +98,7 @@ pub struct TallyOrTriggerRunoff<'info> {
     #[account(mut)]
     pub fee_destination: UncheckedAccount<'info>,
 
-    /// CHECK: Verified by `pactum-treasury` `cpi_slash_stake`.
-    #[account(mut)]
-    pub judge_stake_vault: UncheckedAccount<'info>,
-
-    /// CHECK: Verified by `pactum-escrow` / `pactum-treasury`.
+    /// CHECK: Verified by `pactum-escrow`.
     pub usdc_mint: UncheckedAccount<'info>,
 
     /// CHECK: Verified in `pactum-escrow` against `agreement.rent_payer`.
@@ -115,9 +107,6 @@ pub struct TallyOrTriggerRunoff<'info> {
 
     /// CHECK: Verified by `pactum-escrow`.
     pub escrow_config: UncheckedAccount<'info>,
-
-    /// CHECK: Verified by `pactum-treasury`.
-    pub treasury_config: UncheckedAccount<'info>,
 
     #[account(
         seeds = [GLOBAL_CONFIG_SEED.as_bytes()],
@@ -133,13 +122,9 @@ pub struct TallyOrTriggerRunoff<'info> {
     /// CHECK: Escrow CPI authority PDA forwarded to `pactum-escrow`.
     pub escrow_cpi_authority: UncheckedAccount<'info>,
 
-    /// CHECK: Treasury CPI authority PDA forwarded to `pactum-treasury`.
-    pub treasury_cpi_authority: UncheckedAccount<'info>,
-
     pub escrow_program: Program<'info, PactumEscrow>,
-    pub treasury_program: Program<'info, PactumTreasury>,
     pub core_program: Program<'info, PactumCore>,
-    /// CHECK: SPL Token program forwarded to CPIs.
+    /// CHECK: SPL Token program forwarded to `pactum-escrow`.
     pub token_program: UncheckedAccount<'info>,
 }
 
@@ -161,48 +146,29 @@ pub fn handler_tally_or_trigger_runoff<'info>(
         .ok_or(PactumDisputesError::MathOverflow)?;
     require!(now >= deadline, PactumDisputesError::RevealWindowNotElapsed);
 
-    let panel_size = ctx.accounts.dispute.panel_size as usize;
+    let panel_size = ctx.accounts.jury_board.panel_size as usize;
     require!(
         panel_size > 0 && panel_size <= JURY_PANEL_SIZE,
         PactumDisputesError::InvalidJuryAccounts
     );
     require!(
-        ctx.remaining_accounts.len() == panel_size * 2,
+        ctx.remaining_accounts.len() == panel_size,
         PactumDisputesError::InvalidJuryAccounts
     );
 
-    let mut counts = [0u8; 3]; // [ClientWins, ProviderWins, NoFault]
-    let mut revealed_choices: [Option<VoteChoice>; JURY_PANEL_SIZE] = [None; JURY_PANEL_SIZE];
+    let mut counts = [0u8; 3];
     let mut revealed_total: u8 = 0;
+    let dispute_key = ctx.accounts.dispute.key();
+    let round = ctx.accounts.jury_board.round;
+    let runoff_choices = ctx.accounts.jury_board.runoff_choices;
 
-    for (i, slot) in revealed_choices.iter_mut().enumerate().take(panel_size) {
-        let judge_info = &ctx.remaining_accounts[i * 2];
-        let vote_info = &ctx.remaining_accounts[i * 2 + 1];
-        let expected_leaf = ctx.accounts.dispute.selected_leaves[i];
-
-        require_keys_eq!(
-            *judge_info.owner,
-            pactum_core::ID,
-            PactumDisputesError::InvalidJuryAccounts
-        );
-        let judge_data = judge_info.try_borrow_data()?;
-        let mut judge_slice: &[u8] = &judge_data;
-        let judge = Judge::try_deserialize(&mut judge_slice)?;
-        require_keys_eq!(
-            judge.marketplace,
-            ctx.accounts.dispute.marketplace,
-            PactumDisputesError::InvalidJuryAccounts
-        );
-        require!(
-            judge.leaf_index == expected_leaf,
-            PactumDisputesError::InvalidJuryAccounts
-        );
-
+    for (i, vote_info) in ctx.remaining_accounts.iter().enumerate().take(panel_size) {
+        let expected_leaf = ctx.accounts.jury_board.selected_leaves[i];
         let (expected_vote_pda, _) = Pubkey::find_program_address(
             &[
                 VOTE_RECORD_SEED.as_bytes(),
-                ctx.accounts.dispute.key().as_ref(),
-                &[ctx.accounts.dispute.round],
+                dispute_key.as_ref(),
+                &[round],
                 &expected_leaf.to_le_bytes(),
             ],
             &crate::ID,
@@ -219,17 +185,16 @@ pub fn handler_tally_or_trigger_runoff<'info>(
             let vr = VoteRecord::try_deserialize(&mut vote_slice)?;
             require_keys_eq!(
                 vr.dispute,
-                ctx.accounts.dispute.key(),
+                dispute_key,
                 PactumDisputesError::VoteRecordMismatch
             );
             if vr.has_revealed {
                 if let Some(choice) = vr.revealed_choice {
-                    let allowed = match ctx.accounts.dispute.runoff_choices {
+                    let allowed = match runoff_choices {
                         Some(pair) => choice == pair[0] || choice == pair[1],
                         None => true,
                     };
                     if allowed {
-                        *slot = Some(choice);
                         revealed_total = revealed_total.saturating_add(1);
                         let idx = choice_index(choice);
                         counts[idx] = counts[idx].saturating_add(1);
@@ -249,14 +214,13 @@ pub fn handler_tally_or_trigger_runoff<'info>(
             VoteChoice::ProviderWins
         } else if counts[2] > majority {
             VoteChoice::NoFault
-        } else if ctx.accounts.dispute.round == ROUND_INITIAL {
+        } else if round == ROUND_INITIAL {
             let pair = top_two_choices(counts);
-            let dispute = &mut ctx.accounts.dispute;
-            dispute.round = ROUND_RUNOFF;
-            dispute.runoff_choices = Some(pair);
-            dispute.phase_started_at = now;
+            ctx.accounts.jury_board.round = ROUND_RUNOFF;
+            ctx.accounts.jury_board.runoff_choices = Some(pair);
+            ctx.accounts.dispute.phase_started_at = now;
             emit!(JuryRunoffTriggered {
-                dispute: dispute.key(),
+                dispute: dispute_key,
                 round: ROUND_RUNOFF,
                 choices: pair,
             });
@@ -333,83 +297,13 @@ pub fn handler_tally_or_trigger_runoff<'info>(
         outcome_to_winner(outcome),
     )?;
 
-    let seeds: &[&[u8]] = &[CPI_AUTHORITY_SEED.as_bytes(), &[ctx.bumps.cpi_authority]];
-    let signer = &[seeds];
-
-    for (i, revealed) in revealed_choices.iter().enumerate().take(panel_size) {
-        let judge_info = &ctx.remaining_accounts[i * 2];
-        let in_consensus = *revealed == Some(winning_choice);
-
-        let vote_cpi = CpiContext::new_with_signer(
-            ctx.accounts.core_program.key(),
-            CpiRecordJudgeVote {
-                judge: judge_info.clone(),
-                global_config: ctx.accounts.global_config.to_account_info(),
-                cpi_authority: ctx.accounts.cpi_authority.to_account_info(),
-            },
-            signer,
-        );
-        cpi_record_judge_vote(vote_cpi, in_consensus)?;
-
-        let active_cpi = CpiContext::new_with_signer(
-            ctx.accounts.core_program.key(),
-            CpiUpdateActiveDisputes {
-                judge: Some(judge_info.clone()),
-                arbiter_profile: None,
-                global_config: ctx.accounts.global_config.to_account_info(),
-                cpi_authority: ctx.accounts.cpi_authority.to_account_info(),
-            },
-            signer,
-        );
-        cpi_update_active_disputes(active_cpi, ParticipantRole::Judge, -1)?;
-
-        if !in_consensus {
-            let staked = {
-                let judge_data = judge_info.try_borrow_data()?;
-                let mut judge_slice: &[u8] = &judge_data;
-                Judge::try_deserialize(&mut judge_slice)?.staked_amount
-            };
-            let slash_amount = u64::try_from(
-                (staked as u128)
-                    .checked_mul(DEFAULT_JURY_SLASH_BPS as u128)
-                    .ok_or(PactumDisputesError::MathOverflow)?
-                    / BPS_DENOMINATOR,
-            )
-            .map_err(|_| PactumDisputesError::MathOverflow)?;
-            if slash_amount > 0 {
-                let slash_ctx = CpiContext::new_with_signer(
-                    ctx.accounts.treasury_program.key(),
-                    CpiSlashStake {
-                        cpi_authority: ctx.accounts.cpi_authority.to_account_info(),
-                        config: ctx.accounts.treasury_config.to_account_info(),
-                        global_config: ctx.accounts.global_config.to_account_info(),
-                        marketplace: ctx.accounts.marketplace.to_account_info(),
-                        judge: Some(judge_info.clone()),
-                        arbiter_profile: None,
-                        stake_vault: ctx.accounts.judge_stake_vault.to_account_info(),
-                        recipient_token_account: ctx.accounts.platform_vault.to_account_info(),
-                        usdc_mint: ctx.accounts.usdc_mint.to_account_info(),
-                        treasury_cpi_authority: ctx
-                            .accounts
-                            .treasury_cpi_authority
-                            .to_account_info(),
-                        core_program: ctx.accounts.core_program.to_account_info(),
-                        token_program: ctx.accounts.token_program.to_account_info(),
-                    },
-                    signer,
-                );
-                cpi_slash_stake(slash_ctx, ParticipantRole::Judge, slash_amount)?;
-            }
-        }
-    }
-
-    let dispute = &mut ctx.accounts.dispute;
-    dispute.status = DisputeStatus::Resolved;
-    dispute.outcome = Some(outcome);
+    ctx.accounts.jury_board.fee_pool = fee_payout;
+    ctx.accounts.dispute.status = DisputeStatus::Resolved;
+    ctx.accounts.dispute.outcome = Some(outcome);
 
     emit!(JuryTallied {
-        dispute: dispute.key(),
-        round: dispute.round,
+        dispute: dispute_key,
+        round,
         outcome,
         fee_payout,
     });

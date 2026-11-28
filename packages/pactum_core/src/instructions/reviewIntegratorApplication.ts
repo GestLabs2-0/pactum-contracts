@@ -30,16 +30,13 @@ import {
   type InstructionWithData,
   type ReadonlyAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
   type WritableSignerAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { PACTUM_CORE_PROGRAM_ADDRESS } from "../programs";
 
@@ -129,32 +126,29 @@ export function getReviewIntegratorApplicationInstructionDataCodec(): FixedSizeC
 }
 
 export type ReviewIntegratorApplicationInput<
-  TAccountIntegratorApplication extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountCommittee extends InstructionSignerInput = InstructionSignerInput,
-  TAccountIntegratorProfile extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountRentPayer extends InstructionAccountInput = InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountIntegratorApplication extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountCommittee extends string = string,
+  TAccountIntegratorProfile extends string = string,
+  TAccountRentPayer extends string = string,
+  TAccountSystemProgram extends string = string,
 > = {
-  integratorApplication: TAccountIntegratorApplication;
-  marketplace: TAccountMarketplace;
-  committee: TAccountCommittee;
-  integratorProfile: TAccountIntegratorProfile;
-  rentPayer: TAccountRentPayer;
-  systemProgram?: TAccountSystemProgram;
+  integratorApplication: Address<TAccountIntegratorApplication>;
+  marketplace: Address<TAccountMarketplace>;
+  committee: TransactionSigner<TAccountCommittee>;
+  integratorProfile: Address<TAccountIntegratorProfile>;
+  rentPayer: Address<TAccountRentPayer>;
+  systemProgram?: Address<TAccountSystemProgram>;
   approve: ReviewIntegratorApplicationInstructionDataArgs["approve"];
 };
 
 export function getReviewIntegratorApplicationInstruction<
-  TAccountIntegratorApplication extends InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountCommittee extends InstructionSignerInput,
-  TAccountIntegratorProfile extends InstructionAccountInput,
-  TAccountRentPayer extends InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountIntegratorApplication extends string,
+  TAccountMarketplace extends string,
+  TAccountCommittee extends string,
+  TAccountIntegratorProfile extends string,
+  TAccountRentPayer extends string,
+  TAccountSystemProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: ReviewIntegratorApplicationInput<
@@ -165,79 +159,33 @@ export function getReviewIntegratorApplicationInstruction<
     TAccountRentPayer,
     TAccountSystemProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): ReviewIntegratorApplicationInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountIntegratorApplication,
-    InstructionAccountInputAddress<TAccountIntegratorApplication>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountMarketplace,
-    InstructionAccountInputAddress<TAccountMarketplace>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCommittee,
-    InstructionAccountInputAddress<TAccountCommittee>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountIntegratorProfile,
-    InstructionAccountInputAddress<TAccountIntegratorProfile>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountRentPayer,
-    InstructionAccountInputAddress<TAccountRentPayer>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSystemProgram,
-    InstructionAccountInputAddress<TAccountSystemProgram>
-  >
+  TAccountIntegratorApplication,
+  TAccountMarketplace,
+  TAccountCommittee,
+  TAccountIntegratorProfile,
+  TAccountRentPayer,
+  TAccountSystemProgram
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
     integratorApplication: {
       value: input.integratorApplication ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    committee: {
-      value: input.committee ?? null,
-      isSigner: true,
-      isWritable: true,
-    },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    committee: { value: input.committee ?? null, isWritable: true },
     integratorProfile: {
       value: input.integratorProfile ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    rentPayer: {
-      value: input.rentPayer ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    rentPayer: { value: input.rentPayer ?? null, isWritable: true },
+    systemProgram: { value: input.systemProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -253,6 +201,7 @@ export function getReviewIntegratorApplicationInstruction<
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("integratorApplication", accounts.integratorApplication),
@@ -268,30 +217,12 @@ export function getReviewIntegratorApplicationInstruction<
     programAddress,
   } as ReviewIntegratorApplicationInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountIntegratorApplication,
-      InstructionAccountInputAddress<TAccountIntegratorApplication>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCommittee,
-      InstructionAccountInputAddress<TAccountCommittee>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountIntegratorProfile,
-      InstructionAccountInputAddress<TAccountIntegratorProfile>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRentPayer,
-      InstructionAccountInputAddress<TAccountRentPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
+    TAccountIntegratorApplication,
+    TAccountMarketplace,
+    TAccountCommittee,
+    TAccountIntegratorProfile,
+    TAccountRentPayer,
+    TAccountSystemProgram
   >);
 }
 

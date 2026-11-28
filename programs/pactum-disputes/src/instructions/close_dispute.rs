@@ -2,10 +2,10 @@ use anchor_lang::prelude::*;
 use anchor_lang::system_program;
 
 use crate::{
-    constants::DISPUTE_SEED,
+    constants::{DISPUTE_SEED, JURY_BOARD_SEED},
     error::PactumDisputesError,
     events::DisputeClosed,
-    state::{Dispute, DisputeStatus, VoteRecord},
+    state::{Dispute, DisputeStatus, JuryBoard, VoteRecord},
 };
 
 #[derive(Accounts)]
@@ -20,12 +20,38 @@ pub struct CloseDispute<'info> {
     )]
     pub dispute: Account<'info, Dispute>,
 
+    #[account(
+        mut,
+        close = jury_board_rent_payer,
+        seeds = [JURY_BOARD_SEED.as_bytes(), dispute.key().as_ref()],
+        bump = jury_board.bump,
+        constraint = jury_board.dispute == dispute.key() @ PactumDisputesError::InvalidJuryAccounts,
+    )]
+    pub jury_board: Option<Account<'info, JuryBoard>>,
+
+    /// CHECK: Verified against `jury_board.rent_payer` in handler when `jury_board` is `Some`.
+    #[account(mut)]
+    pub jury_board_rent_payer: Option<UncheckedAccount<'info>>,
+
     /// CHECK: Verified via `has_one = rent_payer` on `Dispute`.
     #[account(mut)]
     pub rent_payer: UncheckedAccount<'info>,
 }
 
 pub fn handler_close_dispute(ctx: Context<CloseDispute>) -> Result<()> {
+    if let Some(board) = &ctx.accounts.jury_board {
+        let board_payer = ctx
+            .accounts
+            .jury_board_rent_payer
+            .as_ref()
+            .ok_or(PactumDisputesError::InvalidRentPayer)?;
+        require_keys_eq!(
+            board_payer.key(),
+            board.rent_payer,
+            PactumDisputesError::InvalidRentPayer
+        );
+    }
+
     require!(
         ctx.remaining_accounts.len().is_multiple_of(2),
         PactumDisputesError::InvalidJuryAccounts

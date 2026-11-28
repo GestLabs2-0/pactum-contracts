@@ -24,7 +24,6 @@ import {
   type FixedSizeCodec,
   type FixedSizeDecoder,
   type FixedSizeEncoder,
-  type HasAddress,
 } from "@solana/kit";
 
 /** Seeds: `[PROVIDER_SEED.as_bytes(), marketplace.key().as_ref(), authority.key().as_ref()]` (`["provider", marketplace, authority]`). */
@@ -43,8 +42,8 @@ export type Provider = {
 };
 
 export type ProviderArgs = {
-  marketplace: Address | HasAddress;
-  authority: Address | HasAddress;
+  marketplace: Address;
+  authority: Address;
   isBanned: boolean;
   offerCount: number;
   completedAgreements: number;

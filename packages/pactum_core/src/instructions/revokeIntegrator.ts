@@ -29,15 +29,12 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { PACTUM_CORE_PROGRAM_ADDRESS } from "../programs";
 
@@ -104,20 +101,19 @@ export function getRevokeIntegratorInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type RevokeIntegratorInput<
-  TAccountIntegratorProfile extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput = InstructionAccountInput,
-  TAccountCommittee extends InstructionSignerInput = InstructionSignerInput,
+  TAccountIntegratorProfile extends string = string,
+  TAccountMarketplace extends string = string,
+  TAccountCommittee extends string = string,
 > = {
-  integratorProfile: TAccountIntegratorProfile;
-  marketplace: TAccountMarketplace;
-  committee: TAccountCommittee;
+  integratorProfile: Address<TAccountIntegratorProfile>;
+  marketplace: Address<TAccountMarketplace>;
+  committee: TransactionSigner<TAccountCommittee>;
 };
 
 export function getRevokeIntegratorInstruction<
-  TAccountIntegratorProfile extends InstructionAccountInput,
-  TAccountMarketplace extends InstructionAccountInput,
-  TAccountCommittee extends InstructionSignerInput,
+  TAccountIntegratorProfile extends string,
+  TAccountMarketplace extends string,
+  TAccountCommittee extends string,
   TProgramAddress extends Address = typeof PACTUM_CORE_PROGRAM_ADDRESS,
 >(
   input: RevokeIntegratorInput<
@@ -125,58 +121,31 @@ export function getRevokeIntegratorInstruction<
     TAccountMarketplace,
     TAccountCommittee
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): RevokeIntegratorInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountIntegratorProfile,
-    InstructionAccountInputAddress<TAccountIntegratorProfile>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountMarketplace,
-    InstructionAccountInputAddress<TAccountMarketplace>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCommittee,
-    InstructionAccountInputAddress<TAccountCommittee>
-  >
+  TAccountIntegratorProfile,
+  TAccountMarketplace,
+  TAccountCommittee
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const programAddress = config?.programAddress ?? PACTUM_CORE_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
     integratorProfile: {
       value: input.integratorProfile ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    marketplace: {
-      value: input.marketplace ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    committee: {
-      value: input.committee ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
+    marketplace: { value: input.marketplace ?? null, isWritable: false },
+    committee: { value: input.committee ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
     ResolvedInstructionAccount
   >;
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("integratorProfile", accounts.integratorProfile),
@@ -187,18 +156,9 @@ export function getRevokeIntegratorInstruction<
     programAddress,
   } as RevokeIntegratorInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountIntegratorProfile,
-      InstructionAccountInputAddress<TAccountIntegratorProfile>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountMarketplace,
-      InstructionAccountInputAddress<TAccountMarketplace>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCommittee,
-      InstructionAccountInputAddress<TAccountCommittee>
-    >
+    TAccountIntegratorProfile,
+    TAccountMarketplace,
+    TAccountCommittee
   >);
 }
 

@@ -31,15 +31,12 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { findGlobalConfigPda, findPlatformVaultPdaPda } from "../pdas";
 import { PACTUM_CONFIG_PROGRAM_ADDRESS } from "../programs";
@@ -130,37 +127,32 @@ export function getWithdrawFeesInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type WithdrawFeesAsyncInput<
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountPlatformVaultPda extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountPlatformVault extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountDestinationTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountGlobalConfig extends string = string,
+  TAccountAuthority extends string = string,
+  TAccountPlatformVaultPda extends string = string,
+  TAccountPlatformVault extends string = string,
+  TAccountDestinationTokenAccount extends string = string,
+  TAccountUsdcMint extends string = string,
+  TAccountTokenProgram extends string = string,
 > = {
-  globalConfig?: TAccountGlobalConfig;
-  authority: TAccountAuthority;
-  platformVaultPda?: TAccountPlatformVaultPda;
-  platformVault: TAccountPlatformVault;
-  destinationTokenAccount: TAccountDestinationTokenAccount;
-  usdcMint: TAccountUsdcMint;
-  tokenProgram?: TAccountTokenProgram;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  authority: TransactionSigner<TAccountAuthority>;
+  platformVaultPda?: Address<TAccountPlatformVaultPda>;
+  platformVault: Address<TAccountPlatformVault>;
+  destinationTokenAccount: Address<TAccountDestinationTokenAccount>;
+  usdcMint: Address<TAccountUsdcMint>;
+  tokenProgram?: Address<TAccountTokenProgram>;
   amount: WithdrawFeesInstructionDataArgs["amount"];
 };
 
 export async function getWithdrawFeesInstructionAsync<
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountPlatformVaultPda extends InstructionAccountInput,
-  TAccountPlatformVault extends InstructionAccountInput,
-  TAccountDestinationTokenAccount extends InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput,
+  TAccountGlobalConfig extends string,
+  TAccountAuthority extends string,
+  TAccountPlatformVaultPda extends string,
+  TAccountPlatformVault extends string,
+  TAccountDestinationTokenAccount extends string,
+  TAccountUsdcMint extends string,
+  TAccountTokenProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_CONFIG_PROGRAM_ADDRESS,
 >(
   input: WithdrawFeesAsyncInput<
@@ -172,90 +164,38 @@ export async function getWithdrawFeesInstructionAsync<
     TAccountUsdcMint,
     TAccountTokenProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   WithdrawFeesInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPlatformVaultPda,
-      InstructionAccountInputAddress<TAccountPlatformVaultPda>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPlatformVault,
-      InstructionAccountInputAddress<TAccountPlatformVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountDestinationTokenAccount,
-      InstructionAccountInputAddress<TAccountDestinationTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountGlobalConfig,
+    TAccountAuthority,
+    TAccountPlatformVaultPda,
+    TAccountPlatformVault,
+    TAccountDestinationTokenAccount,
+    TAccountUsdcMint,
+    TAccountTokenProgram
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CONFIG_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_CONFIG_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    authority: { value: input.authority ?? null, isWritable: false },
     platformVaultPda: {
       value: input.platformVaultPda ?? null,
-      isSigner: false,
       isWritable: false,
     },
-    platformVault: {
-      value: input.platformVault ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    platformVault: { value: input.platformVault ?? null, isWritable: true },
     destinationTokenAccount: {
       value: input.destinationTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    usdcMint: {
-      value: input.usdcMint ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    tokenProgram: {
-      value: input.tokenProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    usdcMint: { value: input.usdcMint ?? null, isWritable: false },
+    tokenProgram: { value: input.tokenProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -267,18 +207,17 @@ export async function getWithdrawFeesInstructionAsync<
 
   // Resolve default values.
   if (!accounts.globalConfig.value) {
-    accounts.globalConfig.value = await findGlobalConfigPda({ programAddress });
+    accounts.globalConfig.value = await findGlobalConfigPda();
   }
   if (!accounts.platformVaultPda.value) {
-    accounts.platformVaultPda.value = await findPlatformVaultPdaPda({
-      programAddress,
-    });
+    accounts.platformVaultPda.value = await findPlatformVaultPdaPda();
   }
   if (!accounts.tokenProgram.value) {
     accounts.tokenProgram.value =
       "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" as Address<"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("globalConfig", accounts.globalConfig),
@@ -298,69 +237,43 @@ export async function getWithdrawFeesInstructionAsync<
     programAddress,
   } as WithdrawFeesInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPlatformVaultPda,
-      InstructionAccountInputAddress<TAccountPlatformVaultPda>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPlatformVault,
-      InstructionAccountInputAddress<TAccountPlatformVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountDestinationTokenAccount,
-      InstructionAccountInputAddress<TAccountDestinationTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountGlobalConfig,
+    TAccountAuthority,
+    TAccountPlatformVaultPda,
+    TAccountPlatformVault,
+    TAccountDestinationTokenAccount,
+    TAccountUsdcMint,
+    TAccountTokenProgram
   >);
 }
 
 export type WithdrawFeesInput<
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
-  TAccountPlatformVaultPda extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountPlatformVault extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountDestinationTokenAccount extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput =
-    InstructionAccountInput,
+  TAccountGlobalConfig extends string = string,
+  TAccountAuthority extends string = string,
+  TAccountPlatformVaultPda extends string = string,
+  TAccountPlatformVault extends string = string,
+  TAccountDestinationTokenAccount extends string = string,
+  TAccountUsdcMint extends string = string,
+  TAccountTokenProgram extends string = string,
 > = {
-  globalConfig: TAccountGlobalConfig;
-  authority: TAccountAuthority;
-  platformVaultPda: TAccountPlatformVaultPda;
-  platformVault: TAccountPlatformVault;
-  destinationTokenAccount: TAccountDestinationTokenAccount;
-  usdcMint: TAccountUsdcMint;
-  tokenProgram?: TAccountTokenProgram;
+  globalConfig: Address<TAccountGlobalConfig>;
+  authority: TransactionSigner<TAccountAuthority>;
+  platformVaultPda: Address<TAccountPlatformVaultPda>;
+  platformVault: Address<TAccountPlatformVault>;
+  destinationTokenAccount: Address<TAccountDestinationTokenAccount>;
+  usdcMint: Address<TAccountUsdcMint>;
+  tokenProgram?: Address<TAccountTokenProgram>;
   amount: WithdrawFeesInstructionDataArgs["amount"];
 };
 
 export function getWithdrawFeesInstruction<
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountAuthority extends InstructionSignerInput,
-  TAccountPlatformVaultPda extends InstructionAccountInput,
-  TAccountPlatformVault extends InstructionAccountInput,
-  TAccountDestinationTokenAccount extends InstructionAccountInput,
-  TAccountUsdcMint extends InstructionAccountInput,
-  TAccountTokenProgram extends InstructionAccountInput,
+  TAccountGlobalConfig extends string,
+  TAccountAuthority extends string,
+  TAccountPlatformVaultPda extends string,
+  TAccountPlatformVault extends string,
+  TAccountDestinationTokenAccount extends string,
+  TAccountUsdcMint extends string,
+  TAccountTokenProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_CONFIG_PROGRAM_ADDRESS,
 >(
   input: WithdrawFeesInput<
@@ -372,88 +285,36 @@ export function getWithdrawFeesInstruction<
     TAccountUsdcMint,
     TAccountTokenProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): WithdrawFeesInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountAuthority,
-    InstructionAccountInputAddress<TAccountAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountPlatformVaultPda,
-    InstructionAccountInputAddress<TAccountPlatformVaultPda>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountPlatformVault,
-    InstructionAccountInputAddress<TAccountPlatformVault>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountDestinationTokenAccount,
-    InstructionAccountInputAddress<TAccountDestinationTokenAccount>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountUsdcMint,
-    InstructionAccountInputAddress<TAccountUsdcMint>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountTokenProgram,
-    InstructionAccountInputAddress<TAccountTokenProgram>
-  >
+  TAccountGlobalConfig,
+  TAccountAuthority,
+  TAccountPlatformVaultPda,
+  TAccountPlatformVault,
+  TAccountDestinationTokenAccount,
+  TAccountUsdcMint,
+  TAccountTokenProgram
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_CONFIG_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_CONFIG_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    authority: {
-      value: input.authority ?? null,
-      isSigner: true,
-      isWritable: false,
-    },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    authority: { value: input.authority ?? null, isWritable: false },
     platformVaultPda: {
       value: input.platformVaultPda ?? null,
-      isSigner: false,
       isWritable: false,
     },
-    platformVault: {
-      value: input.platformVault ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
+    platformVault: { value: input.platformVault ?? null, isWritable: true },
     destinationTokenAccount: {
       value: input.destinationTokenAccount ?? null,
-      isSigner: false,
       isWritable: true,
     },
-    usdcMint: {
-      value: input.usdcMint ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    tokenProgram: {
-      value: input.tokenProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    usdcMint: { value: input.usdcMint ?? null, isWritable: false },
+    tokenProgram: { value: input.tokenProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -469,6 +330,7 @@ export function getWithdrawFeesInstruction<
       "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" as Address<"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("globalConfig", accounts.globalConfig),
@@ -488,34 +350,13 @@ export function getWithdrawFeesInstruction<
     programAddress,
   } as WithdrawFeesInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountAuthority,
-      InstructionAccountInputAddress<TAccountAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPlatformVaultPda,
-      InstructionAccountInputAddress<TAccountPlatformVaultPda>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountPlatformVault,
-      InstructionAccountInputAddress<TAccountPlatformVault>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountDestinationTokenAccount,
-      InstructionAccountInputAddress<TAccountDestinationTokenAccount>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountUsdcMint,
-      InstructionAccountInputAddress<TAccountUsdcMint>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountTokenProgram,
-      InstructionAccountInputAddress<TAccountTokenProgram>
-    >
+    TAccountGlobalConfig,
+    TAccountAuthority,
+    TAccountPlatformVaultPda,
+    TAccountPlatformVault,
+    TAccountDestinationTokenAccount,
+    TAccountUsdcMint,
+    TAccountTokenProgram
   >);
 }
 

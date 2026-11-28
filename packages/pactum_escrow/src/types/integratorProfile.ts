@@ -26,7 +26,6 @@ import {
   type Codec,
   type Decoder,
   type Encoder,
-  type HasAddress,
   type Option,
   type OptionOrNullable,
 } from "@solana/kit";
@@ -44,9 +43,9 @@ export type IntegratorProfile = {
 };
 
 export type IntegratorProfileArgs = {
-  marketplace: Address | HasAddress;
-  authority: Address | HasAddress;
-  sasKybAttestation: OptionOrNullable<Address | HasAddress>;
+  marketplace: Address;
+  authority: Address;
+  sasKybAttestation: OptionOrNullable<Address>;
   defaultFeeBps: number;
   fallbackResolutions: number;
   isActive: boolean;

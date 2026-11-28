@@ -11,26 +11,20 @@ import {
   getBytesEncoder,
   getProgramDerivedAddress,
   type Address,
-  type HasAddress,
   type ProgramDerivedAddress,
 } from "@solana/kit";
 
 export type EscrowVaultSeeds = {
-  agreement: Address | HasAddress;
+  agreement: Address;
 };
 
 export async function findEscrowVaultPda(
   seeds: EscrowVaultSeeds,
-  config: { programAddress?: Address | HasAddress | undefined } = {},
+  config: { programAddress?: Address | undefined } = {},
 ): Promise<ProgramDerivedAddress> {
   const {
-    programAddress:
-      programAddressInput = "68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a" as Address<"68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a">,
+    programAddress = "68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a" as Address<"68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a">,
   } = config;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
   return await getProgramDerivedAddress({
     programAddress,
     seeds: [

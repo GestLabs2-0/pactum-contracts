@@ -20,10 +20,8 @@ import {
   type ClientWithRpc,
   type ClientWithTransactionPlanning,
   type ClientWithTransactionSending,
-  type ExtendedClient,
   type GetAccountInfoApi,
   type GetMultipleAccountsApi,
-  type HasAddress,
   type Instruction,
   type InstructionWithData,
   type ReadonlyUint8Array,
@@ -84,54 +82,6 @@ export function identifyPactumConfigAccount(
   throw new SolanaError(
     SOLANA_ERROR__PROGRAM_CLIENTS__FAILED_TO_IDENTIFY_ACCOUNT,
     { accountData: data, programName: "pactumConfig" },
-  );
-}
-
-export enum PactumConfigEvent {
-  ConfigInitialized,
-  ConfigUpdated,
-  FeesWithdrawn,
-}
-
-export function identifyPactumConfigEvent(
-  event: { data: ReadonlyUint8Array } | ReadonlyUint8Array,
-): PactumConfigEvent {
-  const data = "data" in event ? event.data : event;
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([181, 49, 200, 156, 19, 167, 178, 91]),
-      ),
-      0,
-    )
-  ) {
-    return PactumConfigEvent.ConfigInitialized;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([40, 241, 230, 122, 11, 19, 198, 194]),
-      ),
-      0,
-    )
-  ) {
-    return PactumConfigEvent.ConfigUpdated;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([234, 15, 0, 119, 148, 241, 40, 21]),
-      ),
-      0,
-    )
-  ) {
-    return PactumConfigEvent.FeesWithdrawn;
-  }
-  throw new Error(
-    "The provided event could not be identified as a pactumConfig event.",
   );
 }
 
@@ -238,9 +188,6 @@ export type PactumConfigPlugin = {
   accounts: PactumConfigPluginAccounts;
   instructions: PactumConfigPluginInstructions;
   pdas: PactumConfigPluginPdas;
-  identifyAccount: typeof identifyPactumConfigAccount;
-  identifyInstruction: typeof identifyPactumConfigInstruction;
-  parseInstruction: typeof parsePactumConfigInstruction;
 };
 
 export type PactumConfigPluginAccounts = {
@@ -251,17 +198,14 @@ export type PactumConfigPluginAccounts = {
 export type PactumConfigPluginInstructions = {
   initializeConfig: (
     input: InitializeConfigAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getInitializeConfigInstructionAsync> &
     SelfPlanAndSendFunctions;
   updateConfig: (
     input: UpdateConfigAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getUpdateConfigInstructionAsync> &
     SelfPlanAndSendFunctions;
   withdrawFees: (
     input: WithdrawFeesAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getWithdrawFeesInstructionAsync> &
     SelfPlanAndSendFunctions;
 };
@@ -278,63 +222,37 @@ export type PactumConfigPluginRequirements = ClientWithRpc<
   ClientWithTransactionPlanning &
   ClientWithTransactionSending;
 
-export function pactumConfigProgram(
-  config: { programAddress?: Address | HasAddress } = {},
-) {
+export function pactumConfigProgram() {
   return <T extends PactumConfigPluginRequirements>(
     client: T,
-  ): ExtendedClient<T, { pactumConfig: PactumConfigPlugin }> => {
+  ): Omit<T, "pactumConfig"> & { pactumConfig: PactumConfigPlugin } => {
     return extendClient(client, {
       pactumConfig: <PactumConfigPlugin>{
         accounts: {
           globalConfig: addSelfFetchFunctions(client, getGlobalConfigCodec()),
         },
         instructions: {
-          initializeConfig: (input, instructionConfig) =>
+          initializeConfig: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getInitializeConfigInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getInitializeConfigInstructionAsync(input),
             ),
-          updateConfig: (input, instructionConfig) =>
+          updateConfig: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getUpdateConfigInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getUpdateConfigInstructionAsync(input),
             ),
-          withdrawFees: (input, instructionConfig) =>
+          withdrawFees: (input) =>
             addSelfPlanAndSendFunctions(
               client,
-              getWithdrawFeesInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
+              getWithdrawFeesInstructionAsync(input),
             ),
         },
         pdas: {
-          globalConfig: (pdaConfig) =>
-            findGlobalConfigPda({
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          platformVaultPda: (pdaConfig) =>
-            findPlatformVaultPdaPda({
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          platformVault: (pdaConfig) =>
-            findPlatformVaultPda({
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
+          globalConfig: findGlobalConfigPda,
+          platformVaultPda: findPlatformVaultPdaPda,
+          platformVault: findPlatformVaultPda,
         },
-        identifyAccount: identifyPactumConfigAccount,
-        identifyInstruction: identifyPactumConfigInstruction,
-        parseInstruction: parsePactumConfigInstruction,
       },
     });
   };

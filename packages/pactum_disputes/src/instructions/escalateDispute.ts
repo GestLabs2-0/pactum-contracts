@@ -30,15 +30,12 @@ import {
   type ReadonlyAccount,
   type ReadonlySignerAccount,
   type ReadonlyUint8Array,
+  type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
 import {
   getAccountMetaFactory,
-  type InstructionAccountInput,
-  type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
-  type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
 import { findCpiAuthorityPda, findDisputeConfigPda } from "../pdas";
 import { PACTUM_DISPUTES_PROGRAM_ADDRESS } from "../programs";
@@ -136,45 +133,40 @@ export function getEscalateDisputeInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type EscalateDisputeAsyncInput<
-  TAccountDispute extends InstructionAccountInput = InstructionAccountInput,
-  TAccountDisputeConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountArbiterProfile extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountSigner extends InstructionSignerInput = InstructionSignerInput,
-  TAccountCounterpartySigner extends InstructionSignerInput =
-    InstructionSignerInput,
-  TAccountCoreProgram extends InstructionAccountInput = InstructionAccountInput,
+  TAccountDispute extends string = string,
+  TAccountDisputeConfig extends string = string,
+  TAccountClient extends string = string,
+  TAccountProvider extends string = string,
+  TAccountArbiterProfile extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountCpiAuthority extends string = string,
+  TAccountSigner extends string = string,
+  TAccountCounterpartySigner extends string = string,
+  TAccountCoreProgram extends string = string,
 > = {
-  dispute: TAccountDispute;
-  disputeConfig?: TAccountDisputeConfig;
-  client: TAccountClient;
-  provider: TAccountProvider;
-  arbiterProfile?: TAccountArbiterProfile;
-  globalConfig?: TAccountGlobalConfig;
-  cpiAuthority?: TAccountCpiAuthority;
-  signer: TAccountSigner;
-  counterpartySigner?: TAccountCounterpartySigner;
-  coreProgram?: TAccountCoreProgram;
+  dispute: Address<TAccountDispute>;
+  disputeConfig?: Address<TAccountDisputeConfig>;
+  client: Address<TAccountClient>;
+  provider: Address<TAccountProvider>;
+  arbiterProfile?: Address<TAccountArbiterProfile>;
+  globalConfig?: Address<TAccountGlobalConfig>;
+  cpiAuthority?: Address<TAccountCpiAuthority>;
+  signer: TransactionSigner<TAccountSigner>;
+  counterpartySigner?: TransactionSigner<TAccountCounterpartySigner>;
+  coreProgram?: Address<TAccountCoreProgram>;
 };
 
 export async function getEscalateDisputeInstructionAsync<
-  TAccountDispute extends InstructionAccountInput,
-  TAccountDisputeConfig extends InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountArbiterProfile extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput,
-  TAccountSigner extends InstructionSignerInput,
-  TAccountCounterpartySigner extends InstructionSignerInput,
-  TAccountCoreProgram extends InstructionAccountInput,
+  TAccountDispute extends string,
+  TAccountDisputeConfig extends string,
+  TAccountClient extends string,
+  TAccountProvider extends string,
+  TAccountArbiterProfile extends string,
+  TAccountGlobalConfig extends string,
+  TAccountCpiAuthority extends string,
+  TAccountSigner extends string,
+  TAccountCounterpartySigner extends string,
+  TAccountCoreProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
 >(
   input: EscalateDisputeAsyncInput<
@@ -189,109 +181,41 @@ export async function getEscalateDisputeInstructionAsync<
     TAccountCounterpartySigner,
     TAccountCoreProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): Promise<
   EscalateDisputeInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountDispute,
-      InstructionAccountInputAddress<TAccountDispute>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountDisputeConfig,
-      InstructionAccountInputAddress<TAccountDisputeConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountArbiterProfile,
-      InstructionAccountInputAddress<TAccountArbiterProfile>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSigner,
-      InstructionAccountInputAddress<TAccountSigner>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCounterpartySigner,
-      InstructionAccountInputAddress<TAccountCounterpartySigner>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreProgram,
-      InstructionAccountInputAddress<TAccountCoreProgram>
-    >
+    TAccountDispute,
+    TAccountDisputeConfig,
+    TAccountClient,
+    TAccountProvider,
+    TAccountArbiterProfile,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority,
+    TAccountSigner,
+    TAccountCounterpartySigner,
+    TAccountCoreProgram
   >
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    dispute: {
-      value: input.dispute ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    disputeConfig: {
-      value: input.disputeConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    client: { value: input.client ?? null, isSigner: false, isWritable: false },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    arbiterProfile: {
-      value: input.arbiterProfile ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    cpiAuthority: {
-      value: input.cpiAuthority ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
+    dispute: { value: input.dispute ?? null, isWritable: true },
+    disputeConfig: { value: input.disputeConfig ?? null, isWritable: false },
+    client: { value: input.client ?? null, isWritable: false },
+    provider: { value: input.provider ?? null, isWritable: false },
+    arbiterProfile: { value: input.arbiterProfile ?? null, isWritable: true },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
+    signer: { value: input.signer ?? null, isWritable: false },
     counterpartySigner: {
       value: input.counterpartySigner ?? null,
-      isSigner: true,
       isWritable: false,
     },
-    coreProgram: {
-      value: input.coreProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    coreProgram: { value: input.coreProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -300,9 +224,7 @@ export async function getEscalateDisputeInstructionAsync<
 
   // Resolve default values.
   if (!accounts.disputeConfig.value) {
-    accounts.disputeConfig.value = await findDisputeConfigPda({
-      programAddress,
-    });
+    accounts.disputeConfig.value = await findDisputeConfigPda();
   }
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
@@ -318,13 +240,14 @@ export async function getEscalateDisputeInstructionAsync<
     });
   }
   if (!accounts.cpiAuthority.value) {
-    accounts.cpiAuthority.value = await findCpiAuthorityPda({ programAddress });
+    accounts.cpiAuthority.value = await findCpiAuthorityPda();
   }
   if (!accounts.coreProgram.value) {
     accounts.coreProgram.value =
       "9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW" as Address<"9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("dispute", accounts.dispute),
@@ -342,89 +265,54 @@ export async function getEscalateDisputeInstructionAsync<
     programAddress,
   } as EscalateDisputeInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountDispute,
-      InstructionAccountInputAddress<TAccountDispute>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountDisputeConfig,
-      InstructionAccountInputAddress<TAccountDisputeConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountArbiterProfile,
-      InstructionAccountInputAddress<TAccountArbiterProfile>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSigner,
-      InstructionAccountInputAddress<TAccountSigner>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCounterpartySigner,
-      InstructionAccountInputAddress<TAccountCounterpartySigner>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreProgram,
-      InstructionAccountInputAddress<TAccountCoreProgram>
-    >
+    TAccountDispute,
+    TAccountDisputeConfig,
+    TAccountClient,
+    TAccountProvider,
+    TAccountArbiterProfile,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority,
+    TAccountSigner,
+    TAccountCounterpartySigner,
+    TAccountCoreProgram
   >);
 }
 
 export type EscalateDisputeInput<
-  TAccountDispute extends InstructionAccountInput = InstructionAccountInput,
-  TAccountDisputeConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput = InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput = InstructionAccountInput,
-  TAccountArbiterProfile extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountSigner extends InstructionSignerInput = InstructionSignerInput,
-  TAccountCounterpartySigner extends InstructionSignerInput =
-    InstructionSignerInput,
-  TAccountCoreProgram extends InstructionAccountInput = InstructionAccountInput,
+  TAccountDispute extends string = string,
+  TAccountDisputeConfig extends string = string,
+  TAccountClient extends string = string,
+  TAccountProvider extends string = string,
+  TAccountArbiterProfile extends string = string,
+  TAccountGlobalConfig extends string = string,
+  TAccountCpiAuthority extends string = string,
+  TAccountSigner extends string = string,
+  TAccountCounterpartySigner extends string = string,
+  TAccountCoreProgram extends string = string,
 > = {
-  dispute: TAccountDispute;
-  disputeConfig: TAccountDisputeConfig;
-  client: TAccountClient;
-  provider: TAccountProvider;
-  arbiterProfile?: TAccountArbiterProfile;
-  globalConfig: TAccountGlobalConfig;
-  cpiAuthority: TAccountCpiAuthority;
-  signer: TAccountSigner;
-  counterpartySigner?: TAccountCounterpartySigner;
-  coreProgram?: TAccountCoreProgram;
+  dispute: Address<TAccountDispute>;
+  disputeConfig: Address<TAccountDisputeConfig>;
+  client: Address<TAccountClient>;
+  provider: Address<TAccountProvider>;
+  arbiterProfile?: Address<TAccountArbiterProfile>;
+  globalConfig: Address<TAccountGlobalConfig>;
+  cpiAuthority: Address<TAccountCpiAuthority>;
+  signer: TransactionSigner<TAccountSigner>;
+  counterpartySigner?: TransactionSigner<TAccountCounterpartySigner>;
+  coreProgram?: Address<TAccountCoreProgram>;
 };
 
 export function getEscalateDisputeInstruction<
-  TAccountDispute extends InstructionAccountInput,
-  TAccountDisputeConfig extends InstructionAccountInput,
-  TAccountClient extends InstructionAccountInput,
-  TAccountProvider extends InstructionAccountInput,
-  TAccountArbiterProfile extends InstructionAccountInput,
-  TAccountGlobalConfig extends InstructionAccountInput,
-  TAccountCpiAuthority extends InstructionAccountInput,
-  TAccountSigner extends InstructionSignerInput,
-  TAccountCounterpartySigner extends InstructionSignerInput,
-  TAccountCoreProgram extends InstructionAccountInput,
+  TAccountDispute extends string,
+  TAccountDisputeConfig extends string,
+  TAccountClient extends string,
+  TAccountProvider extends string,
+  TAccountArbiterProfile extends string,
+  TAccountGlobalConfig extends string,
+  TAccountCpiAuthority extends string,
+  TAccountSigner extends string,
+  TAccountCounterpartySigner extends string,
+  TAccountCoreProgram extends string,
   TProgramAddress extends Address = typeof PACTUM_DISPUTES_PROGRAM_ADDRESS,
 >(
   input: EscalateDisputeInput<
@@ -439,107 +327,39 @@ export function getEscalateDisputeInstruction<
     TAccountCounterpartySigner,
     TAccountCoreProgram
   >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
+  config?: { programAddress?: TProgramAddress },
 ): EscalateDisputeInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountDispute,
-    InstructionAccountInputAddress<TAccountDispute>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountDisputeConfig,
-    InstructionAccountInputAddress<TAccountDisputeConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountClient,
-    InstructionAccountInputAddress<TAccountClient>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountProvider,
-    InstructionAccountInputAddress<TAccountProvider>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountArbiterProfile,
-    InstructionAccountInputAddress<TAccountArbiterProfile>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountGlobalConfig,
-    InstructionAccountInputAddress<TAccountGlobalConfig>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCpiAuthority,
-    InstructionAccountInputAddress<TAccountCpiAuthority>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSigner,
-    InstructionAccountInputAddress<TAccountSigner>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCounterpartySigner,
-    InstructionAccountInputAddress<TAccountCounterpartySigner>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountCoreProgram,
-    InstructionAccountInputAddress<TAccountCoreProgram>
-  >
+  TAccountDispute,
+  TAccountDisputeConfig,
+  TAccountClient,
+  TAccountProvider,
+  TAccountArbiterProfile,
+  TAccountGlobalConfig,
+  TAccountCpiAuthority,
+  TAccountSigner,
+  TAccountCounterpartySigner,
+  TAccountCoreProgram
 > {
   // Program address.
-  const programAddressInput =
-    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
   const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+    config?.programAddress ?? PACTUM_DISPUTES_PROGRAM_ADDRESS;
 
   // Original accounts.
   const originalAccounts = {
-    dispute: {
-      value: input.dispute ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    disputeConfig: {
-      value: input.disputeConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    client: { value: input.client ?? null, isSigner: false, isWritable: false },
-    provider: {
-      value: input.provider ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    arbiterProfile: {
-      value: input.arbiterProfile ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    globalConfig: {
-      value: input.globalConfig ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    cpiAuthority: {
-      value: input.cpiAuthority ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
+    dispute: { value: input.dispute ?? null, isWritable: true },
+    disputeConfig: { value: input.disputeConfig ?? null, isWritable: false },
+    client: { value: input.client ?? null, isWritable: false },
+    provider: { value: input.provider ?? null, isWritable: false },
+    arbiterProfile: { value: input.arbiterProfile ?? null, isWritable: true },
+    globalConfig: { value: input.globalConfig ?? null, isWritable: false },
+    cpiAuthority: { value: input.cpiAuthority ?? null, isWritable: false },
+    signer: { value: input.signer ?? null, isWritable: false },
     counterpartySigner: {
       value: input.counterpartySigner ?? null,
-      isSigner: true,
       isWritable: false,
     },
-    coreProgram: {
-      value: input.coreProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
+    coreProgram: { value: input.coreProgram ?? null, isWritable: false },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -552,6 +372,7 @@ export function getEscalateDisputeInstruction<
       "9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW" as Address<"9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW">;
   }
 
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
   return Object.freeze({
     accounts: [
       getAccountMeta("dispute", accounts.dispute),
@@ -569,46 +390,16 @@ export function getEscalateDisputeInstruction<
     programAddress,
   } as EscalateDisputeInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountDispute,
-      InstructionAccountInputAddress<TAccountDispute>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountDisputeConfig,
-      InstructionAccountInputAddress<TAccountDisputeConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountClient,
-      InstructionAccountInputAddress<TAccountClient>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountProvider,
-      InstructionAccountInputAddress<TAccountProvider>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountArbiterProfile,
-      InstructionAccountInputAddress<TAccountArbiterProfile>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountGlobalConfig,
-      InstructionAccountInputAddress<TAccountGlobalConfig>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCpiAuthority,
-      InstructionAccountInputAddress<TAccountCpiAuthority>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSigner,
-      InstructionAccountInputAddress<TAccountSigner>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCounterpartySigner,
-      InstructionAccountInputAddress<TAccountCounterpartySigner>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountCoreProgram,
-      InstructionAccountInputAddress<TAccountCoreProgram>
-    >
+    TAccountDispute,
+    TAccountDisputeConfig,
+    TAccountClient,
+    TAccountProvider,
+    TAccountArbiterProfile,
+    TAccountGlobalConfig,
+    TAccountCpiAuthority,
+    TAccountSigner,
+    TAccountCounterpartySigner,
+    TAccountCoreProgram
   >);
 }
 
