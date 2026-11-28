@@ -1157,7 +1157,7 @@ export type PactumEscrowPluginRequirements = ClientWithRpc<
 export function pactumEscrowProgram() {
   return <T extends PactumEscrowPluginRequirements>(
     client: T,
-  ): Omit<T, "pactumEscrow"> & { pactumEscrow: PactumEscrowPlugin } => {
+  ) => {
     return extendClient(client, {
       pactumEscrow: <PactumEscrowPlugin>{
         accounts: {

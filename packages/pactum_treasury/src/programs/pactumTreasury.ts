@@ -255,7 +255,7 @@ export type PactumTreasuryPluginRequirements = ClientWithRpc<
 export function pactumTreasuryProgram() {
   return <T extends PactumTreasuryPluginRequirements>(
     client: T,
-  ): Omit<T, "pactumTreasury"> & { pactumTreasury: PactumTreasuryPlugin } => {
+  ) => {
     return extendClient(client, {
       pactumTreasury: <PactumTreasuryPlugin>{
         accounts: {

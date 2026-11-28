@@ -472,7 +472,7 @@ export type PactumDisputesPluginRequirements = ClientWithRpc<
 export function pactumDisputesProgram() {
   return <T extends PactumDisputesPluginRequirements>(
     client: T,
-  ): Omit<T, "pactumDisputes"> & { pactumDisputes: PactumDisputesPlugin } => {
+  ) => {
     return extendClient(client, {
       pactumDisputes: <PactumDisputesPlugin>{
         accounts: {
