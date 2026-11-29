@@ -1,19 +1,25 @@
+pub mod claim_jury_fee;
 pub mod close_dispute;
 pub mod escalate_dispute;
+pub mod init_pool_registry;
 pub mod initialize_dispute_config;
 pub mod link_evidence;
 pub mod open_dispute;
+pub mod register_jury_pool;
 pub mod resolve_by_integrator;
 pub mod settle_jury_board;
 pub mod solve_p2p_agreement;
 pub mod tally_or_trigger_runoff;
 pub mod update_dispute_config;
 
+pub use claim_jury_fee::*;
 pub use close_dispute::*;
 pub use escalate_dispute::*;
+pub use init_pool_registry::*;
 pub use initialize_dispute_config::*;
 pub use link_evidence::*;
 pub use open_dispute::*;
+pub use register_jury_pool::*;
 pub use resolve_by_integrator::*;
 pub use settle_jury_board::*;
 pub use solve_p2p_agreement::*;

@@ -99,6 +99,11 @@ fn settle_jury_board_unfreezes_consensus_and_slashes_outlier() {
         )
         .unwrap();
 
+    let (cpi_authority, _) =
+        Pubkey::find_program_address(&[CPI_AUTHORITY_SEED.as_bytes()], &pactum_disputes::id());
+    let fee_vault =
+        common::create_token_account(&mut env.svm, &env.usdc_mint, &cpi_authority, 2_000_000);
+
     let (jury_board, jb_bump) = Pubkey::find_program_address(
         &[JURY_BOARD_SEED.as_bytes(), dispute.as_ref()],
         &pactum_disputes::id(),
@@ -112,6 +117,9 @@ fn settle_jury_board_unfreezes_consensus_and_slashes_outlier() {
         round: ROUND_INITIAL,
         runoff_choices: None,
         fee_pool: 2_000_000,
+        fee_vault,
+        consensus_count: 2,
+        fee_claimed_mask: 0,
         settled_mask: 0,
         rent_payer: env.authority.pubkey(),
         bump: jb_bump,
@@ -169,8 +177,6 @@ fn settle_jury_board_unfreezes_consensus_and_slashes_outlier() {
     let vr2 = seed_vr(&mut env.svm, 2, VoteChoice::ClientWins);
     let vr3 = seed_vr(&mut env.svm, 3, VoteChoice::ProviderWins);
 
-    let (cpi_authority, _) =
-        Pubkey::find_program_address(&[CPI_AUTHORITY_SEED.as_bytes()], &pactum_disputes::id());
     let (treasury_cpi_authority, _) =
         Pubkey::find_program_address(&[TREASURY_CPI_SEED.as_bytes()], &pactum_treasury::id());
 
@@ -179,7 +185,7 @@ fn settle_jury_board_unfreezes_consensus_and_slashes_outlier() {
         jury_board,
         marketplace: market,
         judge_stake_vault: judge_vault_pda(&market),
-        platform_vault: env.platform_vault,
+        fee_vault,
         usdc_mint: env.usdc_mint,
         treasury_config: env.treasury_config,
         global_config: env.global_config,
@@ -212,7 +218,7 @@ fn settle_jury_board_unfreezes_consensus_and_slashes_outlier() {
     )
     .unwrap();
 
-    assert_eq!(token_account_amount(&env.svm, &env.platform_vault), 500_000);
+    assert_eq!(token_account_amount(&env.svm, &fee_vault), 2_500_000);
 
     let judge1: Judge = deserialize_account(&env.svm, &j1);
     let judge3: Judge = deserialize_account(&env.svm, &j3);
@@ -229,6 +235,7 @@ fn settle_jury_board_unfreezes_consensus_and_slashes_outlier() {
 
     let jb_after: JuryBoard = deserialize_account(&env.svm, &jury_board);
     assert_eq!(jb_after.settled_mask, 0b111);
+    assert_eq!(jb_after.fee_pool, 2_500_000);
 
     // Double settlement is rejected.
     let dup_ix = Instruction::new_with_bytes(

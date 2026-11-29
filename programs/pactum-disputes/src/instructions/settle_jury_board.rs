@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use anchor_spl::token::TokenAccount;
 use pactum_config::{GlobalConfig, GLOBAL_CONFIG_SEED};
 use pactum_core::{
     constants::MARKETPLACE_SEED,
@@ -28,7 +29,10 @@ pub struct SettleJuryBoard<'info> {
     #[account(
         seeds = [DISPUTE_SEED.as_bytes(), dispute.agreement.as_ref()],
         bump = dispute.bump,
-        constraint = dispute.status == DisputeStatus::Resolved @ PactumDisputesError::InvalidDisputeStatus,
+        constraint = (
+            dispute.status == DisputeStatus::Resolved
+                || dispute.status == DisputeStatus::VrfPending
+        ) @ PactumDisputesError::InvalidDisputeStatus,
         constraint = dispute.mode == DisputeMode::DecentralizedJury @ PactumDisputesError::InvalidDisputeMode,
     )]
     pub dispute: Box<Account<'info, Dispute>>,
@@ -53,9 +57,14 @@ pub struct SettleJuryBoard<'info> {
     #[account(mut)]
     pub judge_stake_vault: UncheckedAccount<'info>,
 
-    /// CHECK: Verified by `pactum-treasury` `cpi_slash_stake`.
-    #[account(mut)]
-    pub platform_vault: UncheckedAccount<'info>,
+    /// Jury fee vault token account owned by `cpi_authority` that receives outlier slashes.
+    #[account(
+        mut,
+        constraint = fee_vault.key() == jury_board.fee_vault @ PactumDisputesError::InvalidTokenAccount,
+        token::mint = global_config.usdc_mint,
+        token::authority = cpi_authority,
+    )]
+    pub fee_vault: Box<Account<'info, TokenAccount>>,
 
     /// CHECK: Verified by `pactum-treasury`.
     pub usdc_mint: UncheckedAccount<'info>,
@@ -87,10 +96,13 @@ pub fn handler_settle_jury_board<'info>(
     ctx: Context<'info, SettleJuryBoard<'info>>,
     juror_indices: Vec<u8>,
 ) -> Result<()> {
-    let winning_choice = match ctx.accounts.dispute.outcome {
-        Some(DisputeOutcome::ClientWins) => VoteChoice::ClientWins,
-        Some(DisputeOutcome::ProviderWins) => VoteChoice::ProviderWins,
-        Some(DisputeOutcome::NoFault) => VoteChoice::NoFault,
+    let winning_choice = match (ctx.accounts.dispute.status, ctx.accounts.dispute.outcome) {
+        (DisputeStatus::Resolved, Some(DisputeOutcome::ClientWins)) => Some(VoteChoice::ClientWins),
+        (DisputeStatus::Resolved, Some(DisputeOutcome::ProviderWins)) => {
+            Some(VoteChoice::ProviderWins)
+        }
+        (DisputeStatus::Resolved, Some(DisputeOutcome::NoFault)) => Some(VoteChoice::NoFault),
+        (DisputeStatus::VrfPending, None) => None,
         _ => return err!(PactumDisputesError::InvalidDisputeStatus),
     };
 
@@ -168,12 +180,12 @@ pub fn handler_settle_jury_board<'info>(
                 PactumDisputesError::VoteRecordMismatch
             );
             if vr.has_revealed {
-                if let Some(choice) = vr.revealed_choice {
+                if let (Some(choice), Some(wc)) = (vr.revealed_choice, winning_choice) {
                     let allowed = match runoff_choices {
                         Some(pair) => choice == pair[0] || choice == pair[1],
                         None => true,
                     };
-                    if allowed && choice == winning_choice {
+                    if allowed && choice == wc {
                         in_consensus = true;
                     }
                 }
@@ -238,7 +250,7 @@ pub fn handler_settle_jury_board<'info>(
                         marketplace: ctx.accounts.marketplace.to_account_info(),
                         judge: Some(judge_info.clone()),
                         stake_vault: ctx.accounts.judge_stake_vault.to_account_info(),
-                        recipient_token_account: ctx.accounts.platform_vault.to_account_info(),
+                        recipient_token_account: ctx.accounts.fee_vault.to_account_info(),
                         usdc_mint: ctx.accounts.usdc_mint.to_account_info(),
                         treasury_cpi_authority: ctx
                             .accounts
@@ -250,6 +262,12 @@ pub fn handler_settle_jury_board<'info>(
                     signer,
                 );
                 cpi_slash_stake(slash_ctx, ParticipantRole::Judge, slash_amount)?;
+                ctx.accounts.jury_board.fee_pool = ctx
+                    .accounts
+                    .jury_board
+                    .fee_pool
+                    .checked_add(slash_amount)
+                    .ok_or(PactumDisputesError::MathOverflow)?;
             }
         }
     }

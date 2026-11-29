@@ -85,6 +85,9 @@ fn seed_voting_dispute_and_board(
         round: ROUND_INITIAL,
         runoff_choices: None,
         fee_pool: 0,
+        fee_vault: Pubkey::default(),
+        consensus_count: 0,
+        fee_claimed_mask: 0,
         settled_mask: 0,
         rent_payer,
         bump: board_bump,
@@ -229,8 +232,7 @@ fn tally_or_trigger_runoff_settles_escrow_and_records_fee_pool() {
 
     let client_ta = create_token_account(&mut env.svm, &env.usdc_mint, &client_kp.pubkey(), 0);
     let provider_ta = create_token_account(&mut env.svm, &env.usdc_mint, &provider_kp.pubkey(), 0);
-    let fee_dest_ta =
-        create_token_account(&mut env.svm, &env.usdc_mint, &env.authority.pubkey(), 0);
+    let fee_dest_ta = create_token_account(&mut env.svm, &env.usdc_mint, &cpi_authority, 0);
 
     warp_to_ts(&mut env.svm, 1_000 + 172_800 + 86_400);
 
@@ -340,8 +342,7 @@ fn tally_or_trigger_runoff_triggers_round_2_on_round_1_tie() {
 
     let client_ta = create_token_account(&mut env.svm, &env.usdc_mint, &client_kp.pubkey(), 0);
     let provider_ta = create_token_account(&mut env.svm, &env.usdc_mint, &provider_kp.pubkey(), 0);
-    let fee_dest_ta =
-        create_token_account(&mut env.svm, &env.usdc_mint, &env.authority.pubkey(), 0);
+    let fee_dest_ta = create_token_account(&mut env.svm, &env.usdc_mint, &cpi_authority, 0);
 
     warp_to_ts(&mut env.svm, 1_000 + 172_800 + 86_400);
 
@@ -387,4 +388,91 @@ fn tally_or_trigger_runoff_triggers_round_2_on_round_1_tie() {
     let jb: JuryBoard = deserialize_account(&env.svm, &jury_board_pda(&dispute));
     assert_eq!(jb.round, ROUND_RUNOFF);
     assert!(jb.runoff_choices.is_some());
+}
+
+#[test]
+fn tally_or_trigger_runoff_returns_to_vrf_pending_when_no_juror_reveals() {
+    let mut env = setup_svm(true);
+    let client_kp = Keypair::new();
+    let provider_kp = Keypair::new();
+    env.svm.airdrop(&client_kp.pubkey(), 1_000_000_000).unwrap();
+
+    let market = seed_marketplace(&mut env.svm, 3, MarketDisputeMode::DecentralizedJury);
+    let client = seed_client(&mut env.svm, &market, &client_kp.pubkey());
+    let provider = seed_provider(&mut env.svm, &market, &provider_kp.pubkey());
+    let offer = seed_offer(&mut env.svm, &provider, 1);
+    let (agreement, vault) = seed_agreement_with_vault(
+        &mut env.svm,
+        &env.usdc_mint,
+        &offer,
+        &client,
+        &provider,
+        None,
+        1,
+        10_000_000,
+        1_000_000,
+        2_000_000,
+        &client_kp.pubkey(),
+    );
+
+    let (dispute, jury_board) = seed_voting_dispute_and_board(
+        &mut env.svm,
+        agreement,
+        market,
+        (client, provider, client_kp.pubkey()),
+        [1, 0, 0, 0, 0],
+        1,
+        1_000,
+    );
+
+    let (cpi_authority, _) =
+        Pubkey::find_program_address(&[CPI_AUTHORITY_SEED.as_bytes()], &pactum_disputes::id());
+    let (escrow_cpi_authority, _) =
+        Pubkey::find_program_address(&[ESCROW_CPI_SEED.as_bytes()], &pactum_escrow::id());
+
+    let client_ta = create_token_account(&mut env.svm, &env.usdc_mint, &client_kp.pubkey(), 0);
+    let provider_ta = create_token_account(&mut env.svm, &env.usdc_mint, &provider_kp.pubkey(), 0);
+    let fee_dest_ta = create_token_account(&mut env.svm, &env.usdc_mint, &cpi_authority, 0);
+    let missing_vr = vote_record_pda(&dispute, ROUND_INITIAL, 1);
+
+    warp_to_ts(&mut env.svm, 1_000 + 172_800 + 86_400);
+
+    let mut metas = pactum_disputes::accounts::TallyOrTriggerRunoff {
+        dispute,
+        jury_board,
+        dispute_config: env.dispute_config,
+        client,
+        provider,
+        agreement: Some(agreement),
+        reservation: None,
+        escrow_vault: vault,
+        client_token_account: client_ta,
+        provider_token_account: provider_ta,
+        platform_vault: env.platform_vault,
+        fee_destination: fee_dest_ta,
+        usdc_mint: env.usdc_mint,
+        rent_payer: client_kp.pubkey(),
+        escrow_config: env.escrow_config,
+        global_config: env.global_config,
+        cpi_authority,
+        escrow_cpi_authority,
+        escrow_program: pactum_escrow::id(),
+        core_program: pactum_core::id(),
+        token_program: common::TOKEN_PROGRAM_ID,
+    }
+    .to_account_metas(None);
+    metas.push(AccountMeta::new_readonly(missing_vr, false));
+
+    let ix = Instruction::new_with_bytes(
+        pactum_disputes::id(),
+        &pactum_disputes::instruction::TallyOrTriggerRunoff {}.data(),
+        metas,
+    );
+    send_ix(&mut env.svm, ix, &client_kp, &[&client_kp]).unwrap();
+
+    let d: Dispute = deserialize_account(&env.svm, &dispute);
+    assert_eq!(d.status, DisputeStatus::VrfPending);
+    assert_eq!(d.outcome, None);
+    // Escrow remains funded/frozen because no verdict was reached.
+    assert_eq!(token_account_amount(&env.svm, &vault), 16_000_000);
 }

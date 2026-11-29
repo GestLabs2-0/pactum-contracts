@@ -81,4 +81,16 @@ pub enum PactumDisputesError {
     /// Provided `Client` or `Provider` account does not match the dispute.
     #[msg("Invalid party profile account")]
     InvalidPartyAccount,
+
+    /// Juror already claimed their jury fee share for this dispute.
+    #[msg("Jury fee already claimed")]
+    JuryFeeAlreadyClaimed,
+
+    /// Juror did not reveal a vote matching the winning consensus outcome.
+    #[msg("Juror is not in consensus")]
+    NotConsensusJuror,
+
+    /// Pool registry capacity reached or pool creation preconditions not met.
+    #[msg("Invalid jury pool registration")]
+    InvalidPoolRegistration,
 }

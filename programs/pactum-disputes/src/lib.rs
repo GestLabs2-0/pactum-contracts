@@ -74,7 +74,19 @@ pub mod pactum_disputes {
         handler_settle_jury_board(ctx, juror_indices)
     }
 
+    pub fn claim_jury_fee(ctx: Context<ClaimJuryFee>, juror_index: u8) -> Result<()> {
+        handler_claim_jury_fee(ctx, juror_index)
+    }
+
     pub fn close_dispute(ctx: Context<CloseDispute>) -> Result<()> {
         handler_close_dispute(ctx)
+    }
+
+    pub fn init_pool_registry(ctx: Context<InitPoolRegistry>) -> Result<()> {
+        handler_init_pool_registry(ctx)
+    }
+
+    pub fn register_jury_pool(ctx: Context<RegisterJuryPool>, pool_id: u16) -> Result<()> {
+        handler_register_jury_pool(ctx, pool_id)
     }
 }

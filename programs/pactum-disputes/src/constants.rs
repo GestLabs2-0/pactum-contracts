@@ -16,6 +16,9 @@ pub const VOTE_RECORD_SEED: &str = "vote_record";
 pub const JURY_POOL_SEED: &str = "jury_pool";
 
 #[constant]
+pub const POOL_REGISTRY_SEED: &str = "pool_registry";
+
+#[constant]
 pub const POOL_LEAF_SEED: &str = "pool_leaf";
 
 #[constant]
@@ -36,6 +39,10 @@ pub const BPS_DENOMINATOR: u128 = 10_000;
 pub const MAX_BPS: u16 = 10_000;
 
 pub const JURY_PANEL_SIZE: usize = 5;
+
+pub const POOL_CAPACITY: usize = 512;
+
+pub const POOL_REGISTRY_CAPACITY: usize = 1024;
 
 pub const ROUND_INITIAL: u8 = 1;
 

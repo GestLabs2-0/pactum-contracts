@@ -70,6 +70,12 @@ pub struct JuryRunoffTriggered {
 }
 
 #[event]
+pub struct JuryNoQuorum {
+    pub dispute: Pubkey,
+    pub round: u8,
+}
+
+#[event]
 pub struct JuryTallied {
     pub dispute: Pubkey,
     pub round: u8,
@@ -81,6 +87,28 @@ pub struct JuryTallied {
 pub struct JuryBoardSettled {
     pub dispute: Pubkey,
     pub settled_mask: u8,
+}
+
+#[event]
+pub struct JuryFeeClaimed {
+    pub dispute: Pubkey,
+    pub judge: Pubkey,
+    pub juror_index: u8,
+    pub amount: u64,
+}
+
+#[event]
+pub struct PoolRegistryInitialized {
+    pub marketplace: Pubkey,
+    pub registry: Pubkey,
+}
+
+#[event]
+pub struct JuryPoolRegistered {
+    pub marketplace: Pubkey,
+    pub registry: Pubkey,
+    pub jury_pool: Pubkey,
+    pub pool_id: u16,
 }
 
 #[event]
