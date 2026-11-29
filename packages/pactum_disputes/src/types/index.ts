@@ -20,6 +20,7 @@ export * from "./globalConfig";
 export * from "./identityPolicy";
 export * from "./integratorPolicy";
 export * from "./integratorProfile";
+export * from "./judge";
 export * from "./marketplace";
 export * from "./pactumCoreStateMarketplaceDisputeMode";
 export * from "./pactumDisputesStateDisputeDisputeMode";

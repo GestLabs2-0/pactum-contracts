@@ -14,46 +14,66 @@ import {
 } from "@solana/kit";
 import { PACTUM_DISPUTES_PROGRAM_ADDRESS } from "../programs";
 
+/** InvalidRequestJuryVrf: Can not request an already selected vrf */
+export const PACTUM_DISPUTES_ERROR__INVALID_REQUEST_JURY_VRF = 0x1770; // 6000
+/** InvalidRequestNotVrf: Request invalid, randomnes have not been set */
+export const PACTUM_DISPUTES_ERROR__INVALID_REQUEST_NOT_VRF = 0x1771; // 6001
 /** Unauthorized: Unauthorized */
-export const PACTUM_DISPUTES_ERROR__UNAUTHORIZED = 0x1770; // 6000
+export const PACTUM_DISPUTES_ERROR__UNAUTHORIZED = 0x1772; // 6002
 /** AlreadyInitialized: Dispute config is already initialized */
-export const PACTUM_DISPUTES_ERROR__ALREADY_INITIALIZED = 0x1771; // 6001
+export const PACTUM_DISPUTES_ERROR__ALREADY_INITIALIZED = 0x1773; // 6003
 /** ConfigNotInitialized: Dispute config is not initialized */
-export const PACTUM_DISPUTES_ERROR__CONFIG_NOT_INITIALIZED = 0x1772; // 6002
+export const PACTUM_DISPUTES_ERROR__CONFIG_NOT_INITIALIZED = 0x1774; // 6004
 /** InvalidConfig: Invalid dispute configuration parameter */
-export const PACTUM_DISPUTES_ERROR__INVALID_CONFIG = 0x1773; // 6003
+export const PACTUM_DISPUTES_ERROR__INVALID_CONFIG = 0x1775; // 6005
 /** MathOverflow: Math overflow */
-export const PACTUM_DISPUTES_ERROR__MATH_OVERFLOW = 0x1774; // 6004
+export const PACTUM_DISPUTES_ERROR__MATH_OVERFLOW = 0x1776; // 6006
 /** InvalidAgreementStatus: Invalid agreement status */
-export const PACTUM_DISPUTES_ERROR__INVALID_AGREEMENT_STATUS = 0x1775; // 6005
+export const PACTUM_DISPUTES_ERROR__INVALID_AGREEMENT_STATUS = 0x1777; // 6007
 /** InvalidAgreementTarget: Provide exactly one of agreement or reservation */
-export const PACTUM_DISPUTES_ERROR__INVALID_AGREEMENT_TARGET = 0x1776; // 6006
+export const PACTUM_DISPUTES_ERROR__INVALID_AGREEMENT_TARGET = 0x1778; // 6008
 /** InvalidDisputeStatus: Invalid dispute status */
-export const PACTUM_DISPUTES_ERROR__INVALID_DISPUTE_STATUS = 0x1777; // 6007
+export const PACTUM_DISPUTES_ERROR__INVALID_DISPUTE_STATUS = 0x1779; // 6009
 /** InvalidDisputeMode: Invalid dispute mode */
-export const PACTUM_DISPUTES_ERROR__INVALID_DISPUTE_MODE = 0x1778; // 6008
+export const PACTUM_DISPUTES_ERROR__INVALID_DISPUTE_MODE = 0x177a; // 6010
 /** IncompatibleDisputeMode: Incompatible marketplace dispute mode and agreement dispute configuration */
-export const PACTUM_DISPUTES_ERROR__INCOMPATIBLE_DISPUTE_MODE = 0x1779; // 6009
+export const PACTUM_DISPUTES_ERROR__INCOMPATIBLE_DISPUTE_MODE = 0x177b; // 6011
 /** EvidenceAlreadySubmitted: Evidence already submitted by this party */
-export const PACTUM_DISPUTES_ERROR__EVIDENCE_ALREADY_SUBMITTED = 0x177a; // 6010
+export const PACTUM_DISPUTES_ERROR__EVIDENCE_ALREADY_SUBMITTED = 0x177c; // 6012
 /** InvalidSettlementSplit: Invalid P2P settlement split */
-export const PACTUM_DISPUTES_ERROR__INVALID_SETTLEMENT_SPLIT = 0x177b; // 6011
+export const PACTUM_DISPUTES_ERROR__INVALID_SETTLEMENT_SPLIT = 0x177d; // 6013
 /** P2pWindowNotElapsed: P2P window has not elapsed */
-export const PACTUM_DISPUTES_ERROR__P2P_WINDOW_NOT_ELAPSED = 0x177c; // 6012
+export const PACTUM_DISPUTES_ERROR__P2P_WINDOW_NOT_ELAPSED = 0x177e; // 6014
 /** InvalidIntegrator: Invalid integrator fallback account */
-export const PACTUM_DISPUTES_ERROR__INVALID_INTEGRATOR = 0x177d; // 6013
+export const PACTUM_DISPUTES_ERROR__INVALID_INTEGRATOR = 0x177f; // 6015
 /** RevealWindowNotElapsed: Reveal window has not elapsed */
-export const PACTUM_DISPUTES_ERROR__REVEAL_WINDOW_NOT_ELAPSED = 0x177e; // 6014
+export const PACTUM_DISPUTES_ERROR__REVEAL_WINDOW_NOT_ELAPSED = 0x1780; // 6016
 /** InvalidJuryAccounts: Invalid jury accounts */
-export const PACTUM_DISPUTES_ERROR__INVALID_JURY_ACCOUNTS = 0x177f; // 6015
+export const PACTUM_DISPUTES_ERROR__INVALID_JURY_ACCOUNTS = 0x1781; // 6017
 /** VoteRecordMismatch: Vote record or pool leaf mismatch */
-export const PACTUM_DISPUTES_ERROR__VOTE_RECORD_MISMATCH = 0x1780; // 6016
+export const PACTUM_DISPUTES_ERROR__VOTE_RECORD_MISMATCH = 0x1782; // 6018
 /** InvalidRentPayer: Invalid rent payer */
-export const PACTUM_DISPUTES_ERROR__INVALID_RENT_PAYER = 0x1781; // 6017
+export const PACTUM_DISPUTES_ERROR__INVALID_RENT_PAYER = 0x1783; // 6019
 /** InvalidTokenAccount: Invalid token account or mint */
-export const PACTUM_DISPUTES_ERROR__INVALID_TOKEN_ACCOUNT = 0x1782; // 6018
+export const PACTUM_DISPUTES_ERROR__INVALID_TOKEN_ACCOUNT = 0x1784; // 6020
 /** InvalidPartyAccount: Invalid party profile account */
-export const PACTUM_DISPUTES_ERROR__INVALID_PARTY_ACCOUNT = 0x1783; // 6019
+export const PACTUM_DISPUTES_ERROR__INVALID_PARTY_ACCOUNT = 0x1785; // 6021
+/** JuryFeeAlreadyClaimed: Jury fee already claimed */
+export const PACTUM_DISPUTES_ERROR__JURY_FEE_ALREADY_CLAIMED = 0x1786; // 6022
+/** NotConsensusJuror: Juror is not in consensus */
+export const PACTUM_DISPUTES_ERROR__NOT_CONSENSUS_JUROR = 0x1787; // 6023
+/** InvalidPoolRegistration: Invalid jury pool registration */
+export const PACTUM_DISPUTES_ERROR__INVALID_POOL_REGISTRATION = 0x1788; // 6024
+/** InvalidVrfState: Invalid VRF state */
+export const PACTUM_DISPUTES_ERROR__INVALID_VRF_STATE = 0x1789; // 6025
+/** VotingWindowClosed: Voting window has closed */
+export const PACTUM_DISPUTES_ERROR__VOTING_WINDOW_CLOSED = 0x178a; // 6026
+/** OutsideRevealWindow: Outside reveal window */
+export const PACTUM_DISPUTES_ERROR__OUTSIDE_REVEAL_WINDOW = 0x178b; // 6027
+/** VoteAlreadyRevealed: Vote already revealed */
+export const PACTUM_DISPUTES_ERROR__VOTE_ALREADY_REVEALED = 0x178c; // 6028
+/** InvalidVoteCommit: Invalid vote commitment */
+export const PACTUM_DISPUTES_ERROR__INVALID_VOTE_COMMIT = 0x178d; // 6029
 
 export type PactumDisputesError =
   | typeof PACTUM_DISPUTES_ERROR__ALREADY_INITIALIZED
@@ -68,14 +88,24 @@ export type PactumDisputesError =
   | typeof PACTUM_DISPUTES_ERROR__INVALID_INTEGRATOR
   | typeof PACTUM_DISPUTES_ERROR__INVALID_JURY_ACCOUNTS
   | typeof PACTUM_DISPUTES_ERROR__INVALID_PARTY_ACCOUNT
+  | typeof PACTUM_DISPUTES_ERROR__INVALID_POOL_REGISTRATION
   | typeof PACTUM_DISPUTES_ERROR__INVALID_RENT_PAYER
+  | typeof PACTUM_DISPUTES_ERROR__INVALID_REQUEST_JURY_VRF
+  | typeof PACTUM_DISPUTES_ERROR__INVALID_REQUEST_NOT_VRF
   | typeof PACTUM_DISPUTES_ERROR__INVALID_SETTLEMENT_SPLIT
   | typeof PACTUM_DISPUTES_ERROR__INVALID_TOKEN_ACCOUNT
+  | typeof PACTUM_DISPUTES_ERROR__INVALID_VOTE_COMMIT
+  | typeof PACTUM_DISPUTES_ERROR__INVALID_VRF_STATE
+  | typeof PACTUM_DISPUTES_ERROR__JURY_FEE_ALREADY_CLAIMED
   | typeof PACTUM_DISPUTES_ERROR__MATH_OVERFLOW
+  | typeof PACTUM_DISPUTES_ERROR__NOT_CONSENSUS_JUROR
+  | typeof PACTUM_DISPUTES_ERROR__OUTSIDE_REVEAL_WINDOW
   | typeof PACTUM_DISPUTES_ERROR__P2P_WINDOW_NOT_ELAPSED
   | typeof PACTUM_DISPUTES_ERROR__REVEAL_WINDOW_NOT_ELAPSED
   | typeof PACTUM_DISPUTES_ERROR__UNAUTHORIZED
-  | typeof PACTUM_DISPUTES_ERROR__VOTE_RECORD_MISMATCH;
+  | typeof PACTUM_DISPUTES_ERROR__VOTE_ALREADY_REVEALED
+  | typeof PACTUM_DISPUTES_ERROR__VOTE_RECORD_MISMATCH
+  | typeof PACTUM_DISPUTES_ERROR__VOTING_WINDOW_CLOSED;
 
 let pactumDisputesErrorMessages:
   | Record<PactumDisputesError, string>
@@ -94,14 +124,24 @@ if (process.env["NODE_ENV"] !== "production") {
     [PACTUM_DISPUTES_ERROR__INVALID_INTEGRATOR]: `Invalid integrator fallback account`,
     [PACTUM_DISPUTES_ERROR__INVALID_JURY_ACCOUNTS]: `Invalid jury accounts`,
     [PACTUM_DISPUTES_ERROR__INVALID_PARTY_ACCOUNT]: `Invalid party profile account`,
+    [PACTUM_DISPUTES_ERROR__INVALID_POOL_REGISTRATION]: `Invalid jury pool registration`,
     [PACTUM_DISPUTES_ERROR__INVALID_RENT_PAYER]: `Invalid rent payer`,
+    [PACTUM_DISPUTES_ERROR__INVALID_REQUEST_JURY_VRF]: `Can not request an already selected vrf`,
+    [PACTUM_DISPUTES_ERROR__INVALID_REQUEST_NOT_VRF]: `Request invalid, randomnes have not been set`,
     [PACTUM_DISPUTES_ERROR__INVALID_SETTLEMENT_SPLIT]: `Invalid P2P settlement split`,
     [PACTUM_DISPUTES_ERROR__INVALID_TOKEN_ACCOUNT]: `Invalid token account or mint`,
+    [PACTUM_DISPUTES_ERROR__INVALID_VOTE_COMMIT]: `Invalid vote commitment`,
+    [PACTUM_DISPUTES_ERROR__INVALID_VRF_STATE]: `Invalid VRF state`,
+    [PACTUM_DISPUTES_ERROR__JURY_FEE_ALREADY_CLAIMED]: `Jury fee already claimed`,
     [PACTUM_DISPUTES_ERROR__MATH_OVERFLOW]: `Math overflow`,
+    [PACTUM_DISPUTES_ERROR__NOT_CONSENSUS_JUROR]: `Juror is not in consensus`,
+    [PACTUM_DISPUTES_ERROR__OUTSIDE_REVEAL_WINDOW]: `Outside reveal window`,
     [PACTUM_DISPUTES_ERROR__P2P_WINDOW_NOT_ELAPSED]: `P2P window has not elapsed`,
     [PACTUM_DISPUTES_ERROR__REVEAL_WINDOW_NOT_ELAPSED]: `Reveal window has not elapsed`,
     [PACTUM_DISPUTES_ERROR__UNAUTHORIZED]: `Unauthorized`,
+    [PACTUM_DISPUTES_ERROR__VOTE_ALREADY_REVEALED]: `Vote already revealed`,
     [PACTUM_DISPUTES_ERROR__VOTE_RECORD_MISMATCH]: `Vote record or pool leaf mismatch`,
+    [PACTUM_DISPUTES_ERROR__VOTING_WINDOW_CLOSED]: `Voting window has closed`,
   };
 }
 

@@ -58,7 +58,7 @@ import {
 } from "../pdas";
 
 export const PACTUM_CONFIG_PROGRAM_ADDRESS =
-  "9ESE5Ztpr8zWbLyXCyiB5QqcjxHghotT8zqJxD2S3zaT" as Address<"9ESE5Ztpr8zWbLyXCyiB5QqcjxHghotT8zqJxD2S3zaT">;
+  "GWvCWTytpdnL9TsjXwZkcamFyBQPYVWkduCAC4N11PrV" as Address<"GWvCWTytpdnL9TsjXwZkcamFyBQPYVWkduCAC4N11PrV">;
 
 export enum PactumConfigAccount {
   GlobalConfig,
@@ -135,7 +135,7 @@ export function identifyPactumConfigInstruction(
 }
 
 export type ParsedPactumConfigInstruction<
-  TProgram extends string = "9ESE5Ztpr8zWbLyXCyiB5QqcjxHghotT8zqJxD2S3zaT",
+  TProgram extends string = "GWvCWTytpdnL9TsjXwZkcamFyBQPYVWkduCAC4N11PrV",
 > =
   | ({
       instructionType: PactumConfigInstruction.InitializeConfig;

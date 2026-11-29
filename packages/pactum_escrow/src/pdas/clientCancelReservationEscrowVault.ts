@@ -23,7 +23,7 @@ export async function findClientCancelReservationEscrowVaultPda(
   config: { programAddress?: Address | undefined } = {},
 ): Promise<ProgramDerivedAddress> {
   const {
-    programAddress = "68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a" as Address<"68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a">,
+    programAddress = "D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw" as Address<"D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw">,
   } = config;
   return await getProgramDerivedAddress({
     programAddress,

@@ -15,7 +15,7 @@ pub use instructions::*;
 pub use state::*;
 
 // Must match Anchor.toml [programs.devnet] and pactum_config::DISPUTES_PROGRAM_ID.
-declare_id!("8vgDvWkdqhpGBPAczpmZ3DJahVgNN36soRnyw6MbfMCJ");
+declare_id!("4W4YXjnDxL3XThzPSimX629hrp2BLDpGH2DcFqRhrfne");
 
 #[program]
 pub mod pactum_disputes {
@@ -74,7 +74,58 @@ pub mod pactum_disputes {
         handler_settle_jury_board(ctx, juror_indices)
     }
 
+    pub fn claim_jury_fee(ctx: Context<ClaimJuryFee>, juror_index: u8) -> Result<()> {
+        handler_claim_jury_fee(ctx, juror_index)
+    }
+
     pub fn close_dispute(ctx: Context<CloseDispute>) -> Result<()> {
         handler_close_dispute(ctx)
+    }
+
+    pub fn init_pool_registry(ctx: Context<InitPoolRegistry>) -> Result<()> {
+        handler_init_pool_registry(ctx)
+    }
+
+    pub fn register_jury_pool(ctx: Context<RegisterJuryPool>, pool_id: u16) -> Result<()> {
+        handler_register_jury_pool(ctx, pool_id)
+    }
+
+    pub fn sync_pool_leaf(ctx: Context<SyncPoolLeaf>, pool_id: u16, leaf_index: u32) -> Result<()> {
+        handler_sync_pool_leaf(ctx, pool_id, leaf_index)
+    }
+
+    pub fn request_jury_vrf(ctx: Context<RequestJuryVrf>, caller_seed: [u8; 32]) -> Result<()> {
+        handler_request_jury_vrf(ctx, caller_seed)
+    }
+
+    pub fn fulfill_jury_vrf(ctx: Context<FulfillJuryVrf>, randomness: [u8; 32]) -> Result<()> {
+        handler_fulfill_jury_vrf(ctx, randomness)
+    }
+
+    pub fn select_jurors(ctx: Context<SelectJurors>) -> Result<()> {
+        handler_select_jurors(ctx)
+    }
+
+    pub fn lock_selected_jurors<'info>(
+        ctx: Context<'info, LockSelectedJurors<'info>>,
+    ) -> Result<()> {
+        handler_lock_selected_jurors(ctx)
+    }
+
+    pub fn commit_vote(
+        ctx: Context<CommitVote>,
+        juror_index: u8,
+        commit_hash: [u8; 32],
+    ) -> Result<()> {
+        handler_commit_vote(ctx, juror_index, commit_hash)
+    }
+
+    pub fn reveal_vote(
+        ctx: Context<RevealVote>,
+        juror_index: u8,
+        choice: VoteChoice,
+        salt: [u8; 32],
+    ) -> Result<()> {
+        handler_reveal_vote(ctx, juror_index, choice, salt)
     }
 }

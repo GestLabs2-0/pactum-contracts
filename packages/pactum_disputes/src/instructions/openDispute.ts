@@ -72,7 +72,7 @@ export type OpenDisputeInstruction<
   TAccountSigner extends string | AccountMeta<string> = string,
   TAccountPayer extends string | AccountMeta<string> = string,
   TAccountEscrowProgram extends string | AccountMeta<string> =
-    "68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a",
+    "D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw",
   TAccountSystemProgram extends string | AccountMeta<string> =
     "11111111111111111111111111111111",
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
@@ -293,7 +293,7 @@ export async function getOpenDisputeInstructionAsync<
   if (!accounts.escrowConfig.value) {
     accounts.escrowConfig.value = await getProgramDerivedAddress({
       programAddress:
-        "68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a" as Address<"68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a">,
+        "D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw" as Address<"D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw">,
       seeds: [
         getBytesEncoder().encode(
           new Uint8Array([
@@ -306,7 +306,7 @@ export async function getOpenDisputeInstructionAsync<
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
       programAddress:
-        "9ESE5Ztpr8zWbLyXCyiB5QqcjxHghotT8zqJxD2S3zaT" as Address<"9ESE5Ztpr8zWbLyXCyiB5QqcjxHghotT8zqJxD2S3zaT">,
+        "GWvCWTytpdnL9TsjXwZkcamFyBQPYVWkduCAC4N11PrV" as Address<"GWvCWTytpdnL9TsjXwZkcamFyBQPYVWkduCAC4N11PrV">,
       seeds: [
         getBytesEncoder().encode(
           new Uint8Array([
@@ -321,7 +321,7 @@ export async function getOpenDisputeInstructionAsync<
   }
   if (!accounts.escrowProgram.value) {
     accounts.escrowProgram.value =
-      "68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a" as Address<"68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a">;
+      "D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw" as Address<"D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw">;
   }
   if (!accounts.systemProgram.value) {
     accounts.systemProgram.value =
@@ -490,7 +490,7 @@ export function getOpenDisputeInstruction<
   // Resolve default values.
   if (!accounts.escrowProgram.value) {
     accounts.escrowProgram.value =
-      "68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a" as Address<"68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a">;
+      "D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw" as Address<"D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw">;
   }
   if (!accounts.systemProgram.value) {
     accounts.systemProgram.value =

@@ -9,3 +9,7 @@
 export * from "./dispute";
 export * from "./disputeConfig";
 export * from "./juryBoard";
+export * from "./juryPool";
+export * from "./poolLeaf";
+export * from "./poolRegistry";
+export * from "./voteRecord";

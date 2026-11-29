@@ -62,7 +62,7 @@ import {
 } from "../pdas";
 
 export const PACTUM_TREASURY_PROGRAM_ADDRESS =
-  "HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY" as Address<"HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY">;
+  "GCwpuc9nmJBCFPcVadRwcUMYSnBVZkbBfz1jhSAn1nov" as Address<"GCwpuc9nmJBCFPcVadRwcUMYSnBVZkbBfz1jhSAn1nov">;
 
 export enum PactumTreasuryAccount {
   TreasuryConfig,
@@ -151,7 +151,7 @@ export function identifyPactumTreasuryInstruction(
 }
 
 export type ParsedPactumTreasuryInstruction<
-  TProgram extends string = "HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY",
+  TProgram extends string = "GCwpuc9nmJBCFPcVadRwcUMYSnBVZkbBfz1jhSAn1nov",
 > =
   | ({
       instructionType: PactumTreasuryInstruction.CpiSlashStake;

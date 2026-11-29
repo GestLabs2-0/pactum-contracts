@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use anchor_spl::token::TokenAccount;
 use pactum_config::{GlobalConfig, GLOBAL_CONFIG_SEED};
 use pactum_core::{
     constants::{CLIENT_SEED, PROVIDER_SEED},
@@ -17,7 +18,7 @@ use crate::{
         ROUND_INITIAL, ROUND_RUNOFF, VOTE_RECORD_SEED,
     },
     error::PactumDisputesError,
-    events::{JuryRunoffTriggered, JuryTallied},
+    events::{JuryNoQuorum, JuryRunoffTriggered, JuryTallied},
     state::{
         Dispute, DisputeConfig, DisputeMode, DisputeOutcome, DisputeStatus, JuryBoard, VoteChoice,
         VoteRecord,
@@ -94,9 +95,12 @@ pub struct TallyOrTriggerRunoff<'info> {
     #[account(mut)]
     pub platform_vault: UncheckedAccount<'info>,
 
-    /// CHECK: Jury fee destination token account verified by `pactum-escrow`.
-    #[account(mut)]
-    pub fee_destination: UncheckedAccount<'info>,
+    #[account(
+        mut,
+        token::mint = global_config.usdc_mint,
+        token::authority = cpi_authority,
+    )]
+    pub fee_destination: Account<'info, TokenAccount>,
 
     /// CHECK: Verified by `pactum-escrow`.
     pub usdc_mint: UncheckedAccount<'info>,
@@ -204,30 +208,37 @@ pub fn handler_tally_or_trigger_runoff<'info>(
         }
     }
 
-    let winning_choice = if revealed_total == 0 {
+    if revealed_total == 0 {
+        ctx.accounts.jury_board.fee_vault = ctx.accounts.fee_destination.key();
+        ctx.accounts.dispute.status = DisputeStatus::VrfPending;
+        ctx.accounts.dispute.phase_started_at = now;
+        emit!(JuryNoQuorum {
+            dispute: dispute_key,
+            round,
+        });
+        return Ok(());
+    }
+
+    let majority = revealed_total / 2;
+    let winning_choice = if counts[0] > majority {
+        VoteChoice::ClientWins
+    } else if counts[1] > majority {
+        VoteChoice::ProviderWins
+    } else if counts[2] > majority {
         VoteChoice::NoFault
+    } else if round == ROUND_INITIAL {
+        let pair = top_two_choices(counts);
+        ctx.accounts.jury_board.round = ROUND_RUNOFF;
+        ctx.accounts.jury_board.runoff_choices = Some(pair);
+        ctx.accounts.dispute.phase_started_at = now;
+        emit!(JuryRunoffTriggered {
+            dispute: dispute_key,
+            round: ROUND_RUNOFF,
+            choices: pair,
+        });
+        return Ok(());
     } else {
-        let majority = revealed_total / 2;
-        if counts[0] > majority {
-            VoteChoice::ClientWins
-        } else if counts[1] > majority {
-            VoteChoice::ProviderWins
-        } else if counts[2] > majority {
-            VoteChoice::NoFault
-        } else if round == ROUND_INITIAL {
-            let pair = top_two_choices(counts);
-            ctx.accounts.jury_board.round = ROUND_RUNOFF;
-            ctx.accounts.jury_board.runoff_choices = Some(pair);
-            ctx.accounts.dispute.phase_started_at = now;
-            emit!(JuryRunoffTriggered {
-                dispute: dispute_key,
-                round: ROUND_RUNOFF,
-                choices: pair,
-            });
-            return Ok(());
-        } else {
-            VoteChoice::NoFault
-        }
+        VoteChoice::NoFault
     };
 
     let outcome = match winning_choice {
@@ -298,6 +309,9 @@ pub fn handler_tally_or_trigger_runoff<'info>(
     )?;
 
     ctx.accounts.jury_board.fee_pool = fee_payout;
+    ctx.accounts.jury_board.fee_vault = ctx.accounts.fee_destination.key();
+    ctx.accounts.jury_board.consensus_count = counts[choice_index(winning_choice)];
+    ctx.accounts.jury_board.fee_claimed_mask = 0;
     ctx.accounts.dispute.status = DisputeStatus::Resolved;
     ctx.accounts.dispute.outcome = Some(outcome);
 

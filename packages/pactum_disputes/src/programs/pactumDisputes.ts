@@ -37,52 +37,104 @@ import {
   getDisputeCodec,
   getDisputeConfigCodec,
   getJuryBoardCodec,
+  getJuryPoolCodec,
+  getPoolLeafCodec,
+  getPoolRegistryCodec,
+  getVoteRecordCodec,
   type Dispute,
   type DisputeArgs,
   type DisputeConfig,
   type DisputeConfigArgs,
   type JuryBoard,
   type JuryBoardArgs,
+  type JuryPool,
+  type JuryPoolArgs,
+  type PoolLeaf,
+  type PoolLeafArgs,
+  type PoolRegistry,
+  type PoolRegistryArgs,
+  type VoteRecord,
+  type VoteRecordArgs,
 } from "../accounts";
 import {
+  getClaimJuryFeeInstructionAsync,
   getCloseDisputeInstructionAsync,
+  getCommitVoteInstructionAsync,
   getEscalateDisputeInstructionAsync,
+  getFulfillJuryVrfInstructionAsync,
   getInitializeDisputeConfigInstructionAsync,
+  getInitPoolRegistryInstructionAsync,
   getLinkEvidenceInstruction,
+  getLockSelectedJurorsInstructionAsync,
   getOpenDisputeInstructionAsync,
+  getRegisterJuryPoolInstructionAsync,
+  getRequestJuryVrfInstructionAsync,
   getResolveByIntegratorInstructionAsync,
+  getRevealVoteInstructionAsync,
+  getSelectJurorsInstructionAsync,
   getSettleJuryBoardInstructionAsync,
   getSolveP2pAgreementInstructionAsync,
+  getSyncPoolLeafInstructionAsync,
   getTallyOrTriggerRunoffInstructionAsync,
   getUpdateDisputeConfigInstructionAsync,
+  parseClaimJuryFeeInstruction,
   parseCloseDisputeInstruction,
+  parseCommitVoteInstruction,
   parseEscalateDisputeInstruction,
+  parseFulfillJuryVrfInstruction,
   parseInitializeDisputeConfigInstruction,
+  parseInitPoolRegistryInstruction,
   parseLinkEvidenceInstruction,
+  parseLockSelectedJurorsInstruction,
   parseOpenDisputeInstruction,
+  parseRegisterJuryPoolInstruction,
+  parseRequestJuryVrfInstruction,
   parseResolveByIntegratorInstruction,
+  parseRevealVoteInstruction,
+  parseSelectJurorsInstruction,
   parseSettleJuryBoardInstruction,
   parseSolveP2pAgreementInstruction,
+  parseSyncPoolLeafInstruction,
   parseTallyOrTriggerRunoffInstruction,
   parseUpdateDisputeConfigInstruction,
+  type ClaimJuryFeeAsyncInput,
   type CloseDisputeAsyncInput,
+  type CommitVoteAsyncInput,
   type EscalateDisputeAsyncInput,
+  type FulfillJuryVrfAsyncInput,
   type InitializeDisputeConfigAsyncInput,
+  type InitPoolRegistryAsyncInput,
   type LinkEvidenceInput,
+  type LockSelectedJurorsAsyncInput,
   type OpenDisputeAsyncInput,
+  type ParsedClaimJuryFeeInstruction,
   type ParsedCloseDisputeInstruction,
+  type ParsedCommitVoteInstruction,
   type ParsedEscalateDisputeInstruction,
+  type ParsedFulfillJuryVrfInstruction,
   type ParsedInitializeDisputeConfigInstruction,
+  type ParsedInitPoolRegistryInstruction,
   type ParsedLinkEvidenceInstruction,
+  type ParsedLockSelectedJurorsInstruction,
   type ParsedOpenDisputeInstruction,
+  type ParsedRegisterJuryPoolInstruction,
+  type ParsedRequestJuryVrfInstruction,
   type ParsedResolveByIntegratorInstruction,
+  type ParsedRevealVoteInstruction,
+  type ParsedSelectJurorsInstruction,
   type ParsedSettleJuryBoardInstruction,
   type ParsedSolveP2pAgreementInstruction,
+  type ParsedSyncPoolLeafInstruction,
   type ParsedTallyOrTriggerRunoffInstruction,
   type ParsedUpdateDisputeConfigInstruction,
+  type RegisterJuryPoolAsyncInput,
+  type RequestJuryVrfAsyncInput,
   type ResolveByIntegratorAsyncInput,
+  type RevealVoteAsyncInput,
+  type SelectJurorsAsyncInput,
   type SettleJuryBoardAsyncInput,
   type SolveP2pAgreementAsyncInput,
+  type SyncPoolLeafAsyncInput,
   type TallyOrTriggerRunoffAsyncInput,
   type UpdateDisputeConfigAsyncInput,
 } from "../instructions";
@@ -91,15 +143,23 @@ import {
   findDisputeConfigPda,
   findDisputePda,
   findJuryBoardPda,
+  findJuryPoolPda,
+  findPoolLeafPda,
+  findPoolRegistryPda,
+  findProgramIdentityPda,
 } from "../pdas";
 
 export const PACTUM_DISPUTES_PROGRAM_ADDRESS =
-  "8vgDvWkdqhpGBPAczpmZ3DJahVgNN36soRnyw6MbfMCJ" as Address<"8vgDvWkdqhpGBPAczpmZ3DJahVgNN36soRnyw6MbfMCJ">;
+  "4W4YXjnDxL3XThzPSimX629hrp2BLDpGH2DcFqRhrfne" as Address<"4W4YXjnDxL3XThzPSimX629hrp2BLDpGH2DcFqRhrfne">;
 
 export enum PactumDisputesAccount {
   Dispute,
   DisputeConfig,
   JuryBoard,
+  JuryPool,
+  PoolLeaf,
+  PoolRegistry,
+  VoteRecord,
 }
 
 export function identifyPactumDisputesAccount(
@@ -139,6 +199,50 @@ export function identifyPactumDisputesAccount(
   ) {
     return PactumDisputesAccount.JuryBoard;
   }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([205, 92, 60, 129, 194, 107, 209, 101]),
+      ),
+      0,
+    )
+  ) {
+    return PactumDisputesAccount.JuryPool;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([182, 165, 50, 124, 247, 5, 101, 176]),
+      ),
+      0,
+    )
+  ) {
+    return PactumDisputesAccount.PoolLeaf;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([113, 149, 124, 60, 130, 240, 64, 157]),
+      ),
+      0,
+    )
+  ) {
+    return PactumDisputesAccount.PoolRegistry;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([112, 9, 123, 165, 234, 9, 157, 167]),
+      ),
+      0,
+    )
+  ) {
+    return PactumDisputesAccount.VoteRecord;
+  }
   throw new SolanaError(
     SOLANA_ERROR__PROGRAM_CLIENTS__FAILED_TO_IDENTIFY_ACCOUNT,
     { accountData: data, programName: "pactumDisputes" },
@@ -146,14 +250,24 @@ export function identifyPactumDisputesAccount(
 }
 
 export enum PactumDisputesInstruction {
+  ClaimJuryFee,
   CloseDispute,
+  CommitVote,
   EscalateDispute,
+  FulfillJuryVrf,
+  InitPoolRegistry,
   InitializeDisputeConfig,
   LinkEvidence,
+  LockSelectedJurors,
   OpenDispute,
+  RegisterJuryPool,
+  RequestJuryVrf,
   ResolveByIntegrator,
+  RevealVote,
+  SelectJurors,
   SettleJuryBoard,
   SolveP2pAgreement,
+  SyncPoolLeaf,
   TallyOrTriggerRunoff,
   UpdateDisputeConfig,
 }
@@ -162,6 +276,17 @@ export function identifyPactumDisputesInstruction(
   instruction: { data: ReadonlyUint8Array } | ReadonlyUint8Array,
 ): PactumDisputesInstruction {
   const data = "data" in instruction ? instruction.data : instruction;
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([56, 32, 152, 242, 135, 187, 235, 203]),
+      ),
+      0,
+    )
+  ) {
+    return PactumDisputesInstruction.ClaimJuryFee;
+  }
   if (
     containsBytes(
       data,
@@ -177,12 +302,45 @@ export function identifyPactumDisputesInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([134, 97, 90, 126, 91, 66, 16, 26]),
+      ),
+      0,
+    )
+  ) {
+    return PactumDisputesInstruction.CommitVote;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([129, 70, 111, 75, 130, 29, 225, 35]),
       ),
       0,
     )
   ) {
     return PactumDisputesInstruction.EscalateDispute;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([245, 102, 228, 203, 122, 9, 23, 182]),
+      ),
+      0,
+    )
+  ) {
+    return PactumDisputesInstruction.FulfillJuryVrf;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([11, 39, 7, 224, 7, 146, 147, 217]),
+      ),
+      0,
+    )
+  ) {
+    return PactumDisputesInstruction.InitPoolRegistry;
   }
   if (
     containsBytes(
@@ -210,6 +368,17 @@ export function identifyPactumDisputesInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([215, 190, 117, 224, 254, 252, 77, 65]),
+      ),
+      0,
+    )
+  ) {
+    return PactumDisputesInstruction.LockSelectedJurors;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([137, 25, 99, 119, 23, 223, 161, 42]),
       ),
       0,
@@ -221,12 +390,56 @@ export function identifyPactumDisputesInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([231, 32, 92, 124, 100, 120, 86, 157]),
+      ),
+      0,
+    )
+  ) {
+    return PactumDisputesInstruction.RegisterJuryPool;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([181, 28, 85, 6, 50, 103, 130, 171]),
+      ),
+      0,
+    )
+  ) {
+    return PactumDisputesInstruction.RequestJuryVrf;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([198, 42, 18, 253, 45, 99, 240, 35]),
       ),
       0,
     )
   ) {
     return PactumDisputesInstruction.ResolveByIntegrator;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([100, 157, 139, 17, 186, 75, 185, 149]),
+      ),
+      0,
+    )
+  ) {
+    return PactumDisputesInstruction.RevealVote;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([184, 221, 180, 115, 136, 228, 130, 117]),
+      ),
+      0,
+    )
+  ) {
+    return PactumDisputesInstruction.SelectJurors;
   }
   if (
     containsBytes(
@@ -249,6 +462,17 @@ export function identifyPactumDisputesInstruction(
     )
   ) {
     return PactumDisputesInstruction.SolveP2pAgreement;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([25, 6, 55, 132, 236, 232, 37, 246]),
+      ),
+      0,
+    )
+  ) {
+    return PactumDisputesInstruction.SyncPoolLeaf;
   }
   if (
     containsBytes(
@@ -279,14 +503,26 @@ export function identifyPactumDisputesInstruction(
 }
 
 export type ParsedPactumDisputesInstruction<
-  TProgram extends string = "8vgDvWkdqhpGBPAczpmZ3DJahVgNN36soRnyw6MbfMCJ",
+  TProgram extends string = "4W4YXjnDxL3XThzPSimX629hrp2BLDpGH2DcFqRhrfne",
 > =
+  | ({
+      instructionType: PactumDisputesInstruction.ClaimJuryFee;
+    } & ParsedClaimJuryFeeInstruction<TProgram>)
   | ({
       instructionType: PactumDisputesInstruction.CloseDispute;
     } & ParsedCloseDisputeInstruction<TProgram>)
   | ({
+      instructionType: PactumDisputesInstruction.CommitVote;
+    } & ParsedCommitVoteInstruction<TProgram>)
+  | ({
       instructionType: PactumDisputesInstruction.EscalateDispute;
     } & ParsedEscalateDisputeInstruction<TProgram>)
+  | ({
+      instructionType: PactumDisputesInstruction.FulfillJuryVrf;
+    } & ParsedFulfillJuryVrfInstruction<TProgram>)
+  | ({
+      instructionType: PactumDisputesInstruction.InitPoolRegistry;
+    } & ParsedInitPoolRegistryInstruction<TProgram>)
   | ({
       instructionType: PactumDisputesInstruction.InitializeDisputeConfig;
     } & ParsedInitializeDisputeConfigInstruction<TProgram>)
@@ -294,17 +530,35 @@ export type ParsedPactumDisputesInstruction<
       instructionType: PactumDisputesInstruction.LinkEvidence;
     } & ParsedLinkEvidenceInstruction<TProgram>)
   | ({
+      instructionType: PactumDisputesInstruction.LockSelectedJurors;
+    } & ParsedLockSelectedJurorsInstruction<TProgram>)
+  | ({
       instructionType: PactumDisputesInstruction.OpenDispute;
     } & ParsedOpenDisputeInstruction<TProgram>)
   | ({
+      instructionType: PactumDisputesInstruction.RegisterJuryPool;
+    } & ParsedRegisterJuryPoolInstruction<TProgram>)
+  | ({
+      instructionType: PactumDisputesInstruction.RequestJuryVrf;
+    } & ParsedRequestJuryVrfInstruction<TProgram>)
+  | ({
       instructionType: PactumDisputesInstruction.ResolveByIntegrator;
     } & ParsedResolveByIntegratorInstruction<TProgram>)
+  | ({
+      instructionType: PactumDisputesInstruction.RevealVote;
+    } & ParsedRevealVoteInstruction<TProgram>)
+  | ({
+      instructionType: PactumDisputesInstruction.SelectJurors;
+    } & ParsedSelectJurorsInstruction<TProgram>)
   | ({
       instructionType: PactumDisputesInstruction.SettleJuryBoard;
     } & ParsedSettleJuryBoardInstruction<TProgram>)
   | ({
       instructionType: PactumDisputesInstruction.SolveP2pAgreement;
     } & ParsedSolveP2pAgreementInstruction<TProgram>)
+  | ({
+      instructionType: PactumDisputesInstruction.SyncPoolLeaf;
+    } & ParsedSyncPoolLeafInstruction<TProgram>)
   | ({
       instructionType: PactumDisputesInstruction.TallyOrTriggerRunoff;
     } & ParsedTallyOrTriggerRunoffInstruction<TProgram>)
@@ -317,6 +571,13 @@ export function parsePactumDisputesInstruction<TProgram extends string>(
 ): ParsedPactumDisputesInstruction<TProgram> {
   const instructionType = identifyPactumDisputesInstruction(instruction);
   switch (instructionType) {
+    case PactumDisputesInstruction.ClaimJuryFee: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: PactumDisputesInstruction.ClaimJuryFee,
+        ...parseClaimJuryFeeInstruction(instruction),
+      };
+    }
     case PactumDisputesInstruction.CloseDispute: {
       assertIsInstructionWithAccounts(instruction);
       return {
@@ -324,11 +585,32 @@ export function parsePactumDisputesInstruction<TProgram extends string>(
         ...parseCloseDisputeInstruction(instruction),
       };
     }
+    case PactumDisputesInstruction.CommitVote: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: PactumDisputesInstruction.CommitVote,
+        ...parseCommitVoteInstruction(instruction),
+      };
+    }
     case PactumDisputesInstruction.EscalateDispute: {
       assertIsInstructionWithAccounts(instruction);
       return {
         instructionType: PactumDisputesInstruction.EscalateDispute,
         ...parseEscalateDisputeInstruction(instruction),
+      };
+    }
+    case PactumDisputesInstruction.FulfillJuryVrf: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: PactumDisputesInstruction.FulfillJuryVrf,
+        ...parseFulfillJuryVrfInstruction(instruction),
+      };
+    }
+    case PactumDisputesInstruction.InitPoolRegistry: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: PactumDisputesInstruction.InitPoolRegistry,
+        ...parseInitPoolRegistryInstruction(instruction),
       };
     }
     case PactumDisputesInstruction.InitializeDisputeConfig: {
@@ -345,6 +627,13 @@ export function parsePactumDisputesInstruction<TProgram extends string>(
         ...parseLinkEvidenceInstruction(instruction),
       };
     }
+    case PactumDisputesInstruction.LockSelectedJurors: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: PactumDisputesInstruction.LockSelectedJurors,
+        ...parseLockSelectedJurorsInstruction(instruction),
+      };
+    }
     case PactumDisputesInstruction.OpenDispute: {
       assertIsInstructionWithAccounts(instruction);
       return {
@@ -352,11 +641,39 @@ export function parsePactumDisputesInstruction<TProgram extends string>(
         ...parseOpenDisputeInstruction(instruction),
       };
     }
+    case PactumDisputesInstruction.RegisterJuryPool: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: PactumDisputesInstruction.RegisterJuryPool,
+        ...parseRegisterJuryPoolInstruction(instruction),
+      };
+    }
+    case PactumDisputesInstruction.RequestJuryVrf: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: PactumDisputesInstruction.RequestJuryVrf,
+        ...parseRequestJuryVrfInstruction(instruction),
+      };
+    }
     case PactumDisputesInstruction.ResolveByIntegrator: {
       assertIsInstructionWithAccounts(instruction);
       return {
         instructionType: PactumDisputesInstruction.ResolveByIntegrator,
         ...parseResolveByIntegratorInstruction(instruction),
+      };
+    }
+    case PactumDisputesInstruction.RevealVote: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: PactumDisputesInstruction.RevealVote,
+        ...parseRevealVoteInstruction(instruction),
+      };
+    }
+    case PactumDisputesInstruction.SelectJurors: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: PactumDisputesInstruction.SelectJurors,
+        ...parseSelectJurorsInstruction(instruction),
       };
     }
     case PactumDisputesInstruction.SettleJuryBoard: {
@@ -371,6 +688,13 @@ export function parsePactumDisputesInstruction<TProgram extends string>(
       return {
         instructionType: PactumDisputesInstruction.SolveP2pAgreement,
         ...parseSolveP2pAgreementInstruction(instruction),
+      };
+    }
+    case PactumDisputesInstruction.SyncPoolLeaf: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: PactumDisputesInstruction.SyncPoolLeaf,
+        ...parseSyncPoolLeafInstruction(instruction),
       };
     }
     case PactumDisputesInstruction.TallyOrTriggerRunoff: {
@@ -411,16 +735,40 @@ export type PactumDisputesPluginAccounts = {
     SelfFetchFunctions<DisputeConfigArgs, DisputeConfig>;
   juryBoard: ReturnType<typeof getJuryBoardCodec> &
     SelfFetchFunctions<JuryBoardArgs, JuryBoard>;
+  juryPool: ReturnType<typeof getJuryPoolCodec> &
+    SelfFetchFunctions<JuryPoolArgs, JuryPool>;
+  poolLeaf: ReturnType<typeof getPoolLeafCodec> &
+    SelfFetchFunctions<PoolLeafArgs, PoolLeaf>;
+  poolRegistry: ReturnType<typeof getPoolRegistryCodec> &
+    SelfFetchFunctions<PoolRegistryArgs, PoolRegistry>;
+  voteRecord: ReturnType<typeof getVoteRecordCodec> &
+    SelfFetchFunctions<VoteRecordArgs, VoteRecord>;
 };
 
 export type PactumDisputesPluginInstructions = {
+  claimJuryFee: (
+    input: ClaimJuryFeeAsyncInput,
+  ) => ReturnType<typeof getClaimJuryFeeInstructionAsync> &
+    SelfPlanAndSendFunctions;
   closeDispute: (
     input: CloseDisputeAsyncInput,
   ) => ReturnType<typeof getCloseDisputeInstructionAsync> &
     SelfPlanAndSendFunctions;
+  commitVote: (
+    input: CommitVoteAsyncInput,
+  ) => ReturnType<typeof getCommitVoteInstructionAsync> &
+    SelfPlanAndSendFunctions;
   escalateDispute: (
     input: EscalateDisputeAsyncInput,
   ) => ReturnType<typeof getEscalateDisputeInstructionAsync> &
+    SelfPlanAndSendFunctions;
+  fulfillJuryVrf: (
+    input: FulfillJuryVrfAsyncInput,
+  ) => ReturnType<typeof getFulfillJuryVrfInstructionAsync> &
+    SelfPlanAndSendFunctions;
+  initPoolRegistry: (
+    input: MakeOptional<InitPoolRegistryAsyncInput, "payer">,
+  ) => ReturnType<typeof getInitPoolRegistryInstructionAsync> &
     SelfPlanAndSendFunctions;
   initializeDisputeConfig: (
     input: InitializeDisputeConfigAsyncInput,
@@ -429,13 +777,33 @@ export type PactumDisputesPluginInstructions = {
   linkEvidence: (
     input: LinkEvidenceInput,
   ) => ReturnType<typeof getLinkEvidenceInstruction> & SelfPlanAndSendFunctions;
+  lockSelectedJurors: (
+    input: LockSelectedJurorsAsyncInput,
+  ) => ReturnType<typeof getLockSelectedJurorsInstructionAsync> &
+    SelfPlanAndSendFunctions;
   openDispute: (
     input: MakeOptional<OpenDisputeAsyncInput, "payer">,
   ) => ReturnType<typeof getOpenDisputeInstructionAsync> &
     SelfPlanAndSendFunctions;
+  registerJuryPool: (
+    input: MakeOptional<RegisterJuryPoolAsyncInput, "payer">,
+  ) => ReturnType<typeof getRegisterJuryPoolInstructionAsync> &
+    SelfPlanAndSendFunctions;
+  requestJuryVrf: (
+    input: MakeOptional<RequestJuryVrfAsyncInput, "payer">,
+  ) => ReturnType<typeof getRequestJuryVrfInstructionAsync> &
+    SelfPlanAndSendFunctions;
   resolveByIntegrator: (
     input: ResolveByIntegratorAsyncInput,
   ) => ReturnType<typeof getResolveByIntegratorInstructionAsync> &
+    SelfPlanAndSendFunctions;
+  revealVote: (
+    input: RevealVoteAsyncInput,
+  ) => ReturnType<typeof getRevealVoteInstructionAsync> &
+    SelfPlanAndSendFunctions;
+  selectJurors: (
+    input: SelectJurorsAsyncInput,
+  ) => ReturnType<typeof getSelectJurorsInstructionAsync> &
     SelfPlanAndSendFunctions;
   settleJuryBoard: (
     input: SettleJuryBoardAsyncInput,
@@ -444,6 +812,10 @@ export type PactumDisputesPluginInstructions = {
   solveP2pAgreement: (
     input: SolveP2pAgreementAsyncInput,
   ) => ReturnType<typeof getSolveP2pAgreementInstructionAsync> &
+    SelfPlanAndSendFunctions;
+  syncPoolLeaf: (
+    input: SyncPoolLeafAsyncInput,
+  ) => ReturnType<typeof getSyncPoolLeafInstructionAsync> &
     SelfPlanAndSendFunctions;
   tallyOrTriggerRunoff: (
     input: TallyOrTriggerRunoffAsyncInput,
@@ -457,9 +829,13 @@ export type PactumDisputesPluginInstructions = {
 
 export type PactumDisputesPluginPdas = {
   juryBoard: typeof findJuryBoardPda;
-  disputeConfig: typeof findDisputeConfigPda;
-  dispute: typeof findDisputePda;
   cpiAuthority: typeof findCpiAuthorityPda;
+  disputeConfig: typeof findDisputeConfigPda;
+  poolRegistry: typeof findPoolRegistryPda;
+  dispute: typeof findDisputePda;
+  juryPool: typeof findJuryPoolPda;
+  programIdentity: typeof findProgramIdentityPda;
+  poolLeaf: typeof findPoolLeafPda;
 };
 
 export type PactumDisputesPluginRequirements = ClientWithRpc<
@@ -479,17 +855,44 @@ export function pactumDisputesProgram() {
           dispute: addSelfFetchFunctions(client, getDisputeCodec()),
           disputeConfig: addSelfFetchFunctions(client, getDisputeConfigCodec()),
           juryBoard: addSelfFetchFunctions(client, getJuryBoardCodec()),
+          juryPool: addSelfFetchFunctions(client, getJuryPoolCodec()),
+          poolLeaf: addSelfFetchFunctions(client, getPoolLeafCodec()),
+          poolRegistry: addSelfFetchFunctions(client, getPoolRegistryCodec()),
+          voteRecord: addSelfFetchFunctions(client, getVoteRecordCodec()),
         },
         instructions: {
+          claimJuryFee: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getClaimJuryFeeInstructionAsync(input),
+            ),
           closeDispute: (input) =>
             addSelfPlanAndSendFunctions(
               client,
               getCloseDisputeInstructionAsync(input),
             ),
+          commitVote: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCommitVoteInstructionAsync(input),
+            ),
           escalateDispute: (input) =>
             addSelfPlanAndSendFunctions(
               client,
               getEscalateDisputeInstructionAsync(input),
+            ),
+          fulfillJuryVrf: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getFulfillJuryVrfInstructionAsync(input),
+            ),
+          initPoolRegistry: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getInitPoolRegistryInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
+              }),
             ),
           initializeDisputeConfig: (input) =>
             addSelfPlanAndSendFunctions(
@@ -501,6 +904,11 @@ export function pactumDisputesProgram() {
               client,
               getLinkEvidenceInstruction(input),
             ),
+          lockSelectedJurors: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getLockSelectedJurorsInstructionAsync(input),
+            ),
           openDispute: (input) =>
             addSelfPlanAndSendFunctions(
               client,
@@ -509,10 +917,36 @@ export function pactumDisputesProgram() {
                 payer: input.payer ?? client.payer,
               }),
             ),
+          registerJuryPool: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getRegisterJuryPoolInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
+              }),
+            ),
+          requestJuryVrf: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getRequestJuryVrfInstructionAsync({
+                ...input,
+                payer: input.payer ?? client.payer,
+              }),
+            ),
           resolveByIntegrator: (input) =>
             addSelfPlanAndSendFunctions(
               client,
               getResolveByIntegratorInstructionAsync(input),
+            ),
+          revealVote: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getRevealVoteInstructionAsync(input),
+            ),
+          selectJurors: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getSelectJurorsInstructionAsync(input),
             ),
           settleJuryBoard: (input) =>
             addSelfPlanAndSendFunctions(
@@ -523,6 +957,11 @@ export function pactumDisputesProgram() {
             addSelfPlanAndSendFunctions(
               client,
               getSolveP2pAgreementInstructionAsync(input),
+            ),
+          syncPoolLeaf: (input) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getSyncPoolLeafInstructionAsync(input),
             ),
           tallyOrTriggerRunoff: (input) =>
             addSelfPlanAndSendFunctions(
@@ -537,9 +976,13 @@ export function pactumDisputesProgram() {
         },
         pdas: {
           juryBoard: findJuryBoardPda,
-          disputeConfig: findDisputeConfigPda,
-          dispute: findDisputePda,
           cpiAuthority: findCpiAuthorityPda,
+          disputeConfig: findDisputeConfigPda,
+          poolRegistry: findPoolRegistryPda,
+          dispute: findDisputePda,
+          juryPool: findJuryPoolPda,
+          programIdentity: findProgramIdentityPda,
+          poolLeaf: findPoolLeafPda,
         },
       },
     });

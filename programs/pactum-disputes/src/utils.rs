@@ -242,6 +242,89 @@ pub fn outcome_to_winner(outcome: DisputeOutcome) -> Option<DisputeParty> {
     }
 }
 
+/// Computes `sum(0..end_1_based)` over a 1-indexed Fenwick tree stored in `nodes[0..cap]`.
+pub fn fenwick_prefix_sum(nodes: &[u64], end_1_based: usize) -> Result<u64> {
+    let mut sum = 0u64;
+    let mut i = end_1_based;
+    while i > 0 {
+        sum = sum
+            .checked_add(nodes[i - 1])
+            .ok_or(PactumDisputesError::MathOverflow)?;
+        i -= i & i.wrapping_neg();
+    }
+    Ok(sum)
+}
+
+/// Sets the weight at 0-based `index` to `new_weight`, updating `nodes` and `total_weight`.
+pub fn fenwick_set(
+    nodes: &mut [u64],
+    total_weight: &mut u64,
+    cap: usize,
+    index: usize,
+    new_weight: u64,
+) -> Result<()> {
+    require!(index < cap, PactumDisputesError::InvalidJuryAccounts);
+    let prefix_incl = fenwick_prefix_sum(nodes, index + 1)?;
+    let prefix_excl = fenwick_prefix_sum(nodes, index)?;
+    let current = prefix_incl
+        .checked_sub(prefix_excl)
+        .ok_or(PactumDisputesError::MathOverflow)?;
+
+    if new_weight == current {
+        return Ok(());
+    }
+
+    if new_weight > current {
+        let delta = new_weight - current;
+        *total_weight = total_weight
+            .checked_add(delta)
+            .ok_or(PactumDisputesError::MathOverflow)?;
+        let mut i = index + 1;
+        while i <= cap {
+            nodes[i - 1] = nodes[i - 1]
+                .checked_add(delta)
+                .ok_or(PactumDisputesError::MathOverflow)?;
+            i += i & i.wrapping_neg();
+        }
+    } else {
+        let delta = current - new_weight;
+        *total_weight = total_weight
+            .checked_sub(delta)
+            .ok_or(PactumDisputesError::MathOverflow)?;
+        let mut i = index + 1;
+        while i <= cap {
+            nodes[i - 1] = nodes[i - 1]
+                .checked_sub(delta)
+                .ok_or(PactumDisputesError::MathOverflow)?;
+            i += i & i.wrapping_neg();
+        }
+    }
+    Ok(())
+}
+
+/// Binary-lifting search returning the 0-based index containing `target < total_weight`.
+pub fn fenwick_find(nodes: &[u64], cap: usize, mut target: u64) -> usize {
+    let mut pos = 0usize;
+    let mut step = cap / 2;
+    while step > 0 {
+        let next = pos + step;
+        if next <= cap {
+            let weight = nodes[next - 1];
+            if weight <= target {
+                pos = next;
+                target = target.wrapping_sub(weight);
+            }
+        }
+        step >>= 1;
+    }
+    pos
+}
+
+/// Computes the commit-reveal SHA-256 commitment for `(choice, salt)`.
+pub fn compute_vote_commit_hash(choice: crate::state::VoteChoice, salt: &[u8; 32]) -> [u8; 32] {
+    solana_sha256_hasher::hashv(&[&[choice as u8], &salt[..]]).to_bytes()
+}
+
 /// Re-exports of cross-program seed constants used in account constraints.
 pub fn _verify_cross_program_seeds_compile() {
     let _ = (

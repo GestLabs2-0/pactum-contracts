@@ -14,7 +14,7 @@ pub use instructions::*;
 pub use state::*;
 
 // Must match Anchor.toml [programs.devnet] and pactum_config::ESCROW_PROGRAM_ID.
-declare_id!("68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a");
+declare_id!("D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw");
 
 #[program]
 pub mod pactum_escrow {

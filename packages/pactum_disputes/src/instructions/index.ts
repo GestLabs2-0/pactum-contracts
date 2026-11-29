@@ -6,13 +6,23 @@
  * @see https://github.com/codama-idl/codama
  */
 
+export * from "./claimJuryFee";
 export * from "./closeDispute";
+export * from "./commitVote";
 export * from "./escalateDispute";
+export * from "./fulfillJuryVrf";
 export * from "./initializeDisputeConfig";
+export * from "./initPoolRegistry";
 export * from "./linkEvidence";
+export * from "./lockSelectedJurors";
 export * from "./openDispute";
+export * from "./registerJuryPool";
+export * from "./requestJuryVrf";
 export * from "./resolveByIntegrator";
+export * from "./revealVote";
+export * from "./selectJurors";
 export * from "./settleJuryBoard";
 export * from "./solveP2pAgreement";
+export * from "./syncPoolLeaf";
 export * from "./tallyOrTriggerRunoff";
 export * from "./updateDisputeConfig";

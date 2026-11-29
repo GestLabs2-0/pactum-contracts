@@ -57,14 +57,14 @@ export type SettleJuryBoardInstruction<
   TAccountJuryBoard extends string | AccountMeta<string> = string,
   TAccountMarketplace extends string | AccountMeta<string> = string,
   TAccountJudgeStakeVault extends string | AccountMeta<string> = string,
-  TAccountPlatformVault extends string | AccountMeta<string> = string,
+  TAccountFeeVault extends string | AccountMeta<string> = string,
   TAccountUsdcMint extends string | AccountMeta<string> = string,
   TAccountTreasuryConfig extends string | AccountMeta<string> = string,
   TAccountGlobalConfig extends string | AccountMeta<string> = string,
   TAccountCpiAuthority extends string | AccountMeta<string> = string,
   TAccountTreasuryCpiAuthority extends string | AccountMeta<string> = string,
   TAccountTreasuryProgram extends string | AccountMeta<string> =
-    "HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY",
+    "GCwpuc9nmJBCFPcVadRwcUMYSnBVZkbBfz1jhSAn1nov",
   TAccountCoreProgram extends string | AccountMeta<string> =
     "9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW",
   TAccountTokenProgram extends string | AccountMeta<string> =
@@ -86,9 +86,9 @@ export type SettleJuryBoardInstruction<
       TAccountJudgeStakeVault extends string
         ? WritableAccount<TAccountJudgeStakeVault>
         : TAccountJudgeStakeVault,
-      TAccountPlatformVault extends string
-        ? WritableAccount<TAccountPlatformVault>
-        : TAccountPlatformVault,
+      TAccountFeeVault extends string
+        ? WritableAccount<TAccountFeeVault>
+        : TAccountFeeVault,
       TAccountUsdcMint extends string
         ? ReadonlyAccount<TAccountUsdcMint>
         : TAccountUsdcMint,
@@ -161,7 +161,7 @@ export type SettleJuryBoardAsyncInput<
   TAccountJuryBoard extends string = string,
   TAccountMarketplace extends string = string,
   TAccountJudgeStakeVault extends string = string,
-  TAccountPlatformVault extends string = string,
+  TAccountFeeVault extends string = string,
   TAccountUsdcMint extends string = string,
   TAccountTreasuryConfig extends string = string,
   TAccountGlobalConfig extends string = string,
@@ -175,7 +175,8 @@ export type SettleJuryBoardAsyncInput<
   juryBoard?: Address<TAccountJuryBoard>;
   marketplace: Address<TAccountMarketplace>;
   judgeStakeVault: Address<TAccountJudgeStakeVault>;
-  platformVault: Address<TAccountPlatformVault>;
+  /** Jury fee vault token account owned by `cpi_authority` that receives outlier slashes. */
+  feeVault: Address<TAccountFeeVault>;
   usdcMint: Address<TAccountUsdcMint>;
   treasuryConfig: Address<TAccountTreasuryConfig>;
   globalConfig?: Address<TAccountGlobalConfig>;
@@ -192,7 +193,7 @@ export async function getSettleJuryBoardInstructionAsync<
   TAccountJuryBoard extends string,
   TAccountMarketplace extends string,
   TAccountJudgeStakeVault extends string,
-  TAccountPlatformVault extends string,
+  TAccountFeeVault extends string,
   TAccountUsdcMint extends string,
   TAccountTreasuryConfig extends string,
   TAccountGlobalConfig extends string,
@@ -208,7 +209,7 @@ export async function getSettleJuryBoardInstructionAsync<
     TAccountJuryBoard,
     TAccountMarketplace,
     TAccountJudgeStakeVault,
-    TAccountPlatformVault,
+    TAccountFeeVault,
     TAccountUsdcMint,
     TAccountTreasuryConfig,
     TAccountGlobalConfig,
@@ -226,7 +227,7 @@ export async function getSettleJuryBoardInstructionAsync<
     TAccountJuryBoard,
     TAccountMarketplace,
     TAccountJudgeStakeVault,
-    TAccountPlatformVault,
+    TAccountFeeVault,
     TAccountUsdcMint,
     TAccountTreasuryConfig,
     TAccountGlobalConfig,
@@ -247,7 +248,7 @@ export async function getSettleJuryBoardInstructionAsync<
     juryBoard: { value: input.juryBoard ?? null, isWritable: true },
     marketplace: { value: input.marketplace ?? null, isWritable: false },
     judgeStakeVault: { value: input.judgeStakeVault ?? null, isWritable: true },
-    platformVault: { value: input.platformVault ?? null, isWritable: true },
+    feeVault: { value: input.feeVault ?? null, isWritable: true },
     usdcMint: { value: input.usdcMint ?? null, isWritable: false },
     treasuryConfig: { value: input.treasuryConfig ?? null, isWritable: false },
     globalConfig: { value: input.globalConfig ?? null, isWritable: false },
@@ -283,7 +284,7 @@ export async function getSettleJuryBoardInstructionAsync<
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
       programAddress:
-        "9ESE5Ztpr8zWbLyXCyiB5QqcjxHghotT8zqJxD2S3zaT" as Address<"9ESE5Ztpr8zWbLyXCyiB5QqcjxHghotT8zqJxD2S3zaT">,
+        "GWvCWTytpdnL9TsjXwZkcamFyBQPYVWkduCAC4N11PrV" as Address<"GWvCWTytpdnL9TsjXwZkcamFyBQPYVWkduCAC4N11PrV">,
       seeds: [
         getBytesEncoder().encode(
           new Uint8Array([
@@ -298,7 +299,7 @@ export async function getSettleJuryBoardInstructionAsync<
   }
   if (!accounts.treasuryProgram.value) {
     accounts.treasuryProgram.value =
-      "HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY" as Address<"HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY">;
+      "GCwpuc9nmJBCFPcVadRwcUMYSnBVZkbBfz1jhSAn1nov" as Address<"GCwpuc9nmJBCFPcVadRwcUMYSnBVZkbBfz1jhSAn1nov">;
   }
   if (!accounts.coreProgram.value) {
     accounts.coreProgram.value =
@@ -316,7 +317,7 @@ export async function getSettleJuryBoardInstructionAsync<
       getAccountMeta("juryBoard", accounts.juryBoard),
       getAccountMeta("marketplace", accounts.marketplace),
       getAccountMeta("judgeStakeVault", accounts.judgeStakeVault),
-      getAccountMeta("platformVault", accounts.platformVault),
+      getAccountMeta("feeVault", accounts.feeVault),
       getAccountMeta("usdcMint", accounts.usdcMint),
       getAccountMeta("treasuryConfig", accounts.treasuryConfig),
       getAccountMeta("globalConfig", accounts.globalConfig),
@@ -336,7 +337,7 @@ export async function getSettleJuryBoardInstructionAsync<
     TAccountJuryBoard,
     TAccountMarketplace,
     TAccountJudgeStakeVault,
-    TAccountPlatformVault,
+    TAccountFeeVault,
     TAccountUsdcMint,
     TAccountTreasuryConfig,
     TAccountGlobalConfig,
@@ -353,7 +354,7 @@ export type SettleJuryBoardInput<
   TAccountJuryBoard extends string = string,
   TAccountMarketplace extends string = string,
   TAccountJudgeStakeVault extends string = string,
-  TAccountPlatformVault extends string = string,
+  TAccountFeeVault extends string = string,
   TAccountUsdcMint extends string = string,
   TAccountTreasuryConfig extends string = string,
   TAccountGlobalConfig extends string = string,
@@ -367,7 +368,8 @@ export type SettleJuryBoardInput<
   juryBoard: Address<TAccountJuryBoard>;
   marketplace: Address<TAccountMarketplace>;
   judgeStakeVault: Address<TAccountJudgeStakeVault>;
-  platformVault: Address<TAccountPlatformVault>;
+  /** Jury fee vault token account owned by `cpi_authority` that receives outlier slashes. */
+  feeVault: Address<TAccountFeeVault>;
   usdcMint: Address<TAccountUsdcMint>;
   treasuryConfig: Address<TAccountTreasuryConfig>;
   globalConfig: Address<TAccountGlobalConfig>;
@@ -384,7 +386,7 @@ export function getSettleJuryBoardInstruction<
   TAccountJuryBoard extends string,
   TAccountMarketplace extends string,
   TAccountJudgeStakeVault extends string,
-  TAccountPlatformVault extends string,
+  TAccountFeeVault extends string,
   TAccountUsdcMint extends string,
   TAccountTreasuryConfig extends string,
   TAccountGlobalConfig extends string,
@@ -400,7 +402,7 @@ export function getSettleJuryBoardInstruction<
     TAccountJuryBoard,
     TAccountMarketplace,
     TAccountJudgeStakeVault,
-    TAccountPlatformVault,
+    TAccountFeeVault,
     TAccountUsdcMint,
     TAccountTreasuryConfig,
     TAccountGlobalConfig,
@@ -417,7 +419,7 @@ export function getSettleJuryBoardInstruction<
   TAccountJuryBoard,
   TAccountMarketplace,
   TAccountJudgeStakeVault,
-  TAccountPlatformVault,
+  TAccountFeeVault,
   TAccountUsdcMint,
   TAccountTreasuryConfig,
   TAccountGlobalConfig,
@@ -437,7 +439,7 @@ export function getSettleJuryBoardInstruction<
     juryBoard: { value: input.juryBoard ?? null, isWritable: true },
     marketplace: { value: input.marketplace ?? null, isWritable: false },
     judgeStakeVault: { value: input.judgeStakeVault ?? null, isWritable: true },
-    platformVault: { value: input.platformVault ?? null, isWritable: true },
+    feeVault: { value: input.feeVault ?? null, isWritable: true },
     usdcMint: { value: input.usdcMint ?? null, isWritable: false },
     treasuryConfig: { value: input.treasuryConfig ?? null, isWritable: false },
     globalConfig: { value: input.globalConfig ?? null, isWritable: false },
@@ -464,7 +466,7 @@ export function getSettleJuryBoardInstruction<
   // Resolve default values.
   if (!accounts.treasuryProgram.value) {
     accounts.treasuryProgram.value =
-      "HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY" as Address<"HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY">;
+      "GCwpuc9nmJBCFPcVadRwcUMYSnBVZkbBfz1jhSAn1nov" as Address<"GCwpuc9nmJBCFPcVadRwcUMYSnBVZkbBfz1jhSAn1nov">;
   }
   if (!accounts.coreProgram.value) {
     accounts.coreProgram.value =
@@ -482,7 +484,7 @@ export function getSettleJuryBoardInstruction<
       getAccountMeta("juryBoard", accounts.juryBoard),
       getAccountMeta("marketplace", accounts.marketplace),
       getAccountMeta("judgeStakeVault", accounts.judgeStakeVault),
-      getAccountMeta("platformVault", accounts.platformVault),
+      getAccountMeta("feeVault", accounts.feeVault),
       getAccountMeta("usdcMint", accounts.usdcMint),
       getAccountMeta("treasuryConfig", accounts.treasuryConfig),
       getAccountMeta("globalConfig", accounts.globalConfig),
@@ -502,7 +504,7 @@ export function getSettleJuryBoardInstruction<
     TAccountJuryBoard,
     TAccountMarketplace,
     TAccountJudgeStakeVault,
-    TAccountPlatformVault,
+    TAccountFeeVault,
     TAccountUsdcMint,
     TAccountTreasuryConfig,
     TAccountGlobalConfig,
@@ -524,7 +526,8 @@ export type ParsedSettleJuryBoardInstruction<
     juryBoard: TAccountMetas[1];
     marketplace: TAccountMetas[2];
     judgeStakeVault: TAccountMetas[3];
-    platformVault: TAccountMetas[4];
+    /** Jury fee vault token account owned by `cpi_authority` that receives outlier slashes. */
+    feeVault: TAccountMetas[4];
     usdcMint: TAccountMetas[5];
     treasuryConfig: TAccountMetas[6];
     globalConfig: TAccountMetas[7];
@@ -567,7 +570,7 @@ export function parseSettleJuryBoardInstruction<
       juryBoard: getNextAccount(),
       marketplace: getNextAccount(),
       judgeStakeVault: getNextAccount(),
-      platformVault: getNextAccount(),
+      feeVault: getNextAccount(),
       usdcMint: getNextAccount(),
       treasuryConfig: getNextAccount(),
       globalConfig: getNextAccount(),

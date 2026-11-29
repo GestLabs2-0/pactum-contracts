@@ -185,7 +185,7 @@ import {
 } from "../pdas";
 
 export const PACTUM_ESCROW_PROGRAM_ADDRESS =
-  "68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a" as Address<"68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a">;
+  "D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw" as Address<"D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw">;
 
 export enum PactumEscrowAccount {
   Agreement,
@@ -646,7 +646,7 @@ export function identifyPactumEscrowInstruction(
 }
 
 export type ParsedPactumEscrowInstruction<
-  TProgram extends string = "68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a",
+  TProgram extends string = "D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw",
 > =
   | ({
       instructionType: PactumEscrowInstruction.ApproveMilestone;
