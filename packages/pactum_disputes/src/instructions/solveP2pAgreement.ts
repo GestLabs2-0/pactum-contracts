@@ -73,7 +73,7 @@ export type SolveP2pAgreementInstruction<
   TAccountCpiAuthority extends string | AccountMeta<string> = string,
   TAccountEscrowCpiAuthority extends string | AccountMeta<string> = string,
   TAccountEscrowProgram extends string | AccountMeta<string> =
-    "68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a",
+    "D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw",
   TAccountCoreProgram extends string | AccountMeta<string> =
     "9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW",
   TAccountTokenProgram extends string | AccountMeta<string> =
@@ -370,7 +370,7 @@ export async function getSolveP2pAgreementInstructionAsync<
   if (!accounts.escrowConfig.value) {
     accounts.escrowConfig.value = await getProgramDerivedAddress({
       programAddress:
-        "68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a" as Address<"68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a">,
+        "D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw" as Address<"D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw">,
       seeds: [
         getBytesEncoder().encode(
           new Uint8Array([
@@ -383,7 +383,7 @@ export async function getSolveP2pAgreementInstructionAsync<
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
       programAddress:
-        "9ESE5Ztpr8zWbLyXCyiB5QqcjxHghotT8zqJxD2S3zaT" as Address<"9ESE5Ztpr8zWbLyXCyiB5QqcjxHghotT8zqJxD2S3zaT">,
+        "GWvCWTytpdnL9TsjXwZkcamFyBQPYVWkduCAC4N11PrV" as Address<"GWvCWTytpdnL9TsjXwZkcamFyBQPYVWkduCAC4N11PrV">,
       seeds: [
         getBytesEncoder().encode(
           new Uint8Array([
@@ -398,7 +398,7 @@ export async function getSolveP2pAgreementInstructionAsync<
   }
   if (!accounts.escrowProgram.value) {
     accounts.escrowProgram.value =
-      "68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a" as Address<"68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a">;
+      "D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw" as Address<"D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw">;
   }
   if (!accounts.coreProgram.value) {
     accounts.coreProgram.value =
@@ -632,7 +632,7 @@ export function getSolveP2pAgreementInstruction<
   // Resolve default values.
   if (!accounts.escrowProgram.value) {
     accounts.escrowProgram.value =
-      "68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a" as Address<"68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a">;
+      "D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw" as Address<"D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw">;
   }
   if (!accounts.coreProgram.value) {
     accounts.coreProgram.value =

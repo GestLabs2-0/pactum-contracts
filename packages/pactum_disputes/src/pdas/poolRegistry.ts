@@ -23,7 +23,7 @@ export async function findPoolRegistryPda(
   config: { programAddress?: Address | undefined } = {},
 ): Promise<ProgramDerivedAddress> {
   const {
-    programAddress = "8vgDvWkdqhpGBPAczpmZ3DJahVgNN36soRnyw6MbfMCJ" as Address<"8vgDvWkdqhpGBPAczpmZ3DJahVgNN36soRnyw6MbfMCJ">,
+    programAddress = "4W4YXjnDxL3XThzPSimX629hrp2BLDpGH2DcFqRhrfne" as Address<"4W4YXjnDxL3XThzPSimX629hrp2BLDpGH2DcFqRhrfne">,
   } = config;
   return await getProgramDerivedAddress({
     programAddress,

@@ -1,6 +1,6 @@
 # Pactum Disputes — End-to-End Flow Guide
 
-`pactum-disputes` (`8vgDvWkdqhpGBPAczpmZ3DJahVgNN36soRnyw6MbfMCJ`) handles dispute negotiation, two-level weighted jury sortition (`PoolRegistry` + `JuryPool` Fenwick trees), Ephemeral VRF selection, commit-reveal voting, fee/slash settlement, and integrator resolution/fallback.
+`pactum-disputes` (`4W4YXjnDxL3XThzPSimX629hrp2BLDpGH2DcFqRhrfne`) handles dispute negotiation, two-level weighted jury sortition (`PoolRegistry` + `JuryPool` Fenwick trees), Ephemeral VRF selection, commit-reveal voting, fee/slash settlement, and integrator resolution/fallback.
 
 ## End-to-End Flow
 

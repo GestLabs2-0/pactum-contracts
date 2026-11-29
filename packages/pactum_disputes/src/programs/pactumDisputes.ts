@@ -150,7 +150,7 @@ import {
 } from "../pdas";
 
 export const PACTUM_DISPUTES_PROGRAM_ADDRESS =
-  "8vgDvWkdqhpGBPAczpmZ3DJahVgNN36soRnyw6MbfMCJ" as Address<"8vgDvWkdqhpGBPAczpmZ3DJahVgNN36soRnyw6MbfMCJ">;
+  "4W4YXjnDxL3XThzPSimX629hrp2BLDpGH2DcFqRhrfne" as Address<"4W4YXjnDxL3XThzPSimX629hrp2BLDpGH2DcFqRhrfne">;
 
 export enum PactumDisputesAccount {
   Dispute,
@@ -503,7 +503,7 @@ export function identifyPactumDisputesInstruction(
 }
 
 export type ParsedPactumDisputesInstruction<
-  TProgram extends string = "8vgDvWkdqhpGBPAczpmZ3DJahVgNN36soRnyw6MbfMCJ",
+  TProgram extends string = "4W4YXjnDxL3XThzPSimX629hrp2BLDpGH2DcFqRhrfne",
 > =
   | ({
       instructionType: PactumDisputesInstruction.ClaimJuryFee;

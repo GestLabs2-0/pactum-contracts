@@ -13,7 +13,7 @@ pub use instructions::{cpi::*, *};
 pub use state::*;
 
 // Must match Anchor.toml [programs.devnet].
-declare_id!("HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY");
+declare_id!("GCwpuc9nmJBCFPcVadRwcUMYSnBVZkbBfz1jhSAn1nov");
 
 #[program]
 pub mod pactum_treasury {

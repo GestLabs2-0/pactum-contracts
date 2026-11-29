@@ -15,7 +15,7 @@ pub use instructions::*;
 pub use state::*;
 
 // Must match Anchor.toml [programs.devnet] and pactum_config::DISPUTES_PROGRAM_ID.
-declare_id!("8vgDvWkdqhpGBPAczpmZ3DJahVgNN36soRnyw6MbfMCJ");
+declare_id!("4W4YXjnDxL3XThzPSimX629hrp2BLDpGH2DcFqRhrfne");
 
 #[program]
 pub mod pactum_disputes {

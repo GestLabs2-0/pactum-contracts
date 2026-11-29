@@ -19,10 +19,10 @@ pub const MAX_PROTOCOL_FEE_BPS: u16 = 10_000;
 /// Compiled Pactum program IDs persisted on `GlobalConfig` at init.
 /// Must match each crate's `declare_id!` and `Anchor.toml` `[programs.devnet]`.
 pub const CORE_PROGRAM_ID: Pubkey =
-    Pubkey::from_str_const("2u1JrVasLvuGR5s3n84p5yaitHU2PGa8VjWZ7P2Eescm");
+    Pubkey::from_str_const("9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW");
 pub const ESCROW_PROGRAM_ID: Pubkey =
-    Pubkey::from_str_const("68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a");
+    Pubkey::from_str_const("D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw");
 pub const DISPUTES_PROGRAM_ID: Pubkey =
-    Pubkey::from_str_const("8vgDvWkdqhpGBPAczpmZ3DJahVgNN36soRnyw6MbfMCJ");
+    Pubkey::from_str_const("4W4YXjnDxL3XThzPSimX629hrp2BLDpGH2DcFqRhrfne");
 pub const TREASURY_PROGRAM_ID: Pubkey =
-    Pubkey::from_str_const("HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY");
+    Pubkey::from_str_const("GCwpuc9nmJBCFPcVadRwcUMYSnBVZkbBfz1jhSAn1nov");

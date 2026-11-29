@@ -255,7 +255,7 @@ export async function getExpireReservationCrossYearInstructionAsync<
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
       programAddress:
-        "9ESE5Ztpr8zWbLyXCyiB5QqcjxHghotT8zqJxD2S3zaT" as Address<"9ESE5Ztpr8zWbLyXCyiB5QqcjxHghotT8zqJxD2S3zaT">,
+        "GWvCWTytpdnL9TsjXwZkcamFyBQPYVWkduCAC4N11PrV" as Address<"GWvCWTytpdnL9TsjXwZkcamFyBQPYVWkduCAC4N11PrV">,
       seeds: [
         getBytesEncoder().encode(
           new Uint8Array([

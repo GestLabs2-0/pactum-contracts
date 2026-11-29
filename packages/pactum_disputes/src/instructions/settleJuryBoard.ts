@@ -64,7 +64,7 @@ export type SettleJuryBoardInstruction<
   TAccountCpiAuthority extends string | AccountMeta<string> = string,
   TAccountTreasuryCpiAuthority extends string | AccountMeta<string> = string,
   TAccountTreasuryProgram extends string | AccountMeta<string> =
-    "HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY",
+    "GCwpuc9nmJBCFPcVadRwcUMYSnBVZkbBfz1jhSAn1nov",
   TAccountCoreProgram extends string | AccountMeta<string> =
     "9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW",
   TAccountTokenProgram extends string | AccountMeta<string> =
@@ -284,7 +284,7 @@ export async function getSettleJuryBoardInstructionAsync<
   if (!accounts.globalConfig.value) {
     accounts.globalConfig.value = await getProgramDerivedAddress({
       programAddress:
-        "9ESE5Ztpr8zWbLyXCyiB5QqcjxHghotT8zqJxD2S3zaT" as Address<"9ESE5Ztpr8zWbLyXCyiB5QqcjxHghotT8zqJxD2S3zaT">,
+        "GWvCWTytpdnL9TsjXwZkcamFyBQPYVWkduCAC4N11PrV" as Address<"GWvCWTytpdnL9TsjXwZkcamFyBQPYVWkduCAC4N11PrV">,
       seeds: [
         getBytesEncoder().encode(
           new Uint8Array([
@@ -299,7 +299,7 @@ export async function getSettleJuryBoardInstructionAsync<
   }
   if (!accounts.treasuryProgram.value) {
     accounts.treasuryProgram.value =
-      "HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY" as Address<"HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY">;
+      "GCwpuc9nmJBCFPcVadRwcUMYSnBVZkbBfz1jhSAn1nov" as Address<"GCwpuc9nmJBCFPcVadRwcUMYSnBVZkbBfz1jhSAn1nov">;
   }
   if (!accounts.coreProgram.value) {
     accounts.coreProgram.value =
@@ -466,7 +466,7 @@ export function getSettleJuryBoardInstruction<
   // Resolve default values.
   if (!accounts.treasuryProgram.value) {
     accounts.treasuryProgram.value =
-      "HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY" as Address<"HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY">;
+      "GCwpuc9nmJBCFPcVadRwcUMYSnBVZkbBfz1jhSAn1nov" as Address<"GCwpuc9nmJBCFPcVadRwcUMYSnBVZkbBfz1jhSAn1nov">;
   }
   if (!accounts.coreProgram.value) {
     accounts.coreProgram.value =

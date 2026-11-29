@@ -8,11 +8,11 @@ On-chain escrow, marketplace, and dispute-resolution protocol on Solana built wi
 
 | Program | ID (devnet) | Responsibility |
 | --- | --- | --- |
-| [`pactum-config`](#pactum-config) | `9ESE5Ztpr8zWbLyXCyiB5QqcjxHghotT8zqJxD2S3zaT` | Global configuration, platform fee vault, and CPI allowlist |
-| [`pactum-core`](#pactum-core) | `2u1JrVasLvuGR5s3n84p5yaitHU2PGa8VjWZ7P2Eescm` | Marketplaces, offers, participant profiles (`Client`, `Provider`, `Judge`, `Integrator`), SAS identity, and reputation |
-| [`pactum-escrow`](#pactum-escrow) | `68ipZiXiUhsaSYSqEM3619vXgKy5CqFmNE6rYzxrXu6a` | Milestone agreements, date-range reservations, USDC escrow, bonds, and settlement |
-| [`pactum-disputes`](#pactum-disputes) | `8vgDvWkdqhpGBPAczpmZ3DJahVgNN36soRnyw6MbfMCJ` | P2P negotiation, VRF decentralized jury commit-reveal voting, and integrator fallback resolution |
-| [`pactum-treasury`](#pactum-treasury) | `HV16vUTaZ78bJP1CyH5KDWyx8NqS1MYSGdPkRsMcnSuY` | Continuous `Judge` USDC staking and CPI slashing |
+| [`pactum-config`](#pactum-config) | `GWvCWTytpdnL9TsjXwZkcamFyBQPYVWkduCAC4N11PrV` | Global configuration, platform fee vault, and CPI allowlist |
+| [`pactum-core`](#pactum-core) | `9g8fxn9YCSq4C4czHpCwn5PNpYmwEXCDN9h8qBehpQrW` | Marketplaces, offers, participant profiles (`Client`, `Provider`, `Judge`, `Integrator`), SAS identity, and reputation |
+| [`pactum-escrow`](#pactum-escrow) | `D3iJUBsdPpBAfVcXEXyZVXuGaCsdsAQ3rLUMhMQfGrPw` | Milestone agreements, date-range reservations, USDC escrow, bonds, and settlement |
+| [`pactum-disputes`](#pactum-disputes) | `4W4YXjnDxL3XThzPSimX629hrp2BLDpGH2DcFqRhrfne` | P2P negotiation, VRF decentralized jury commit-reveal voting, and integrator fallback resolution |
+| [`pactum-treasury`](#pactum-treasury) | `GCwpuc9nmJBCFPcVadRwcUMYSnBVZkbBfz1jhSAn1nov` | Continuous `Judge` USDC staking and CPI slashing |
 
 ## Requirements
 
