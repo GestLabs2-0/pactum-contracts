@@ -31,6 +31,7 @@ anchor-lang = { version = "1.0.2", features = ["init-if-needed", "anchor-debug"]
 anchor-spl = "1.0.2"
 bytemuck = "1.25.0"
 ephemeral-rollups-sdk = { version = "0.18", features = ["anchor", "vrf"] }
+solana-sha256-hasher = "3.1.0"
 pactum-config = { path = "../pactum-config", features = ["cpi"] }
 pactum-core = { path = "../pactum-core", features = ["cpi"] }
 pactum-escrow = { path = "../pactum-escrow", features = ["cpi"] }

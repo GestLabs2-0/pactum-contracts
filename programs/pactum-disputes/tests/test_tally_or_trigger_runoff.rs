@@ -77,6 +77,7 @@ fn seed_voting_dispute_and_board(
         &pactum_disputes::id(),
     );
     let jb = JuryBoard {
+        random_vrf: None,
         dispute,
         pool_id: 0,
         selected_leaves: leaves,

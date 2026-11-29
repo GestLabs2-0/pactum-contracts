@@ -117,3 +117,53 @@ pub struct DisputeClosed {
     pub agreement: Pubkey,
     pub rent_payer: Pubkey,
 }
+
+#[event]
+pub struct PoolLeafSynced {
+    pub marketplace: Pubkey,
+    pub pool_id: u16,
+    pub leaf_index: u32,
+    pub judge: Pubkey,
+    pub weight: u64,
+}
+
+#[event]
+pub struct JuryVrfRequested {
+    pub dispute: Pubkey,
+    pub jury_board: Pubkey,
+}
+
+#[event]
+pub struct JuryPoolSelected {
+    pub dispute: Pubkey,
+    pub pool_id: u16,
+}
+
+#[event]
+pub struct JurorsSelected {
+    pub dispute: Pubkey,
+    pub pool_id: u16,
+    pub panel_size: u8,
+}
+
+#[event]
+pub struct JurorsLocked {
+    pub dispute: Pubkey,
+    pub pool_id: u16,
+    pub panel_size: u8,
+}
+
+#[event]
+pub struct VoteCommitted {
+    pub dispute: Pubkey,
+    pub round: u8,
+    pub leaf_index: u32,
+}
+
+#[event]
+pub struct VoteRevealed {
+    pub dispute: Pubkey,
+    pub round: u8,
+    pub leaf_index: u32,
+    pub choice: crate::state::VoteChoice,
+}

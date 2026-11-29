@@ -72,7 +72,11 @@ export type JuryBoard = {
   panelSize: number;
   round: number;
   runoffChoices: Option<Array<VoteChoice>>;
+  randomVrf: Option<ReadonlyUint8Array>;
   feePool: bigint;
+  feeVault: Address;
+  consensusCount: number;
+  feeClaimedMask: number;
   settledMask: number;
   rentPayer: Address;
   bump: number;
@@ -86,7 +90,11 @@ export type JuryBoardArgs = {
   panelSize: number;
   round: number;
   runoffChoices: OptionOrNullable<Array<VoteChoiceArgs>>;
+  randomVrf: OptionOrNullable<ReadonlyUint8Array>;
   feePool: number | bigint;
+  feeVault: Address;
+  consensusCount: number;
+  feeClaimedMask: number;
   settledMask: number;
   rentPayer: Address;
   bump: number;
@@ -107,7 +115,11 @@ export function getJuryBoardEncoder(): Encoder<JuryBoardArgs> {
         "runoffChoices",
         getOptionEncoder(getArrayEncoder(getVoteChoiceEncoder(), { size: 2 })),
       ],
+      ["randomVrf", getOptionEncoder(fixEncoderSize(getBytesEncoder(), 32))],
       ["feePool", getU64Encoder()],
+      ["feeVault", getAddressEncoder()],
+      ["consensusCount", getU8Encoder()],
+      ["feeClaimedMask", getU8Encoder()],
       ["settledMask", getU8Encoder()],
       ["rentPayer", getAddressEncoder()],
       ["bump", getU8Encoder()],
@@ -130,7 +142,11 @@ export function getJuryBoardDecoder(): Decoder<JuryBoard> {
       "runoffChoices",
       getOptionDecoder(getArrayDecoder(getVoteChoiceDecoder(), { size: 2 })),
     ],
+    ["randomVrf", getOptionDecoder(fixDecoderSize(getBytesDecoder(), 32))],
     ["feePool", getU64Decoder()],
+    ["feeVault", getAddressDecoder()],
+    ["consensusCount", getU8Decoder()],
+    ["feeClaimedMask", getU8Decoder()],
     ["settledMask", getU8Decoder()],
     ["rentPayer", getAddressDecoder()],
     ["bump", getU8Decoder()],

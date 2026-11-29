@@ -77,6 +77,7 @@ fn close_dispute_closes_dispute_jury_board_and_vote_records_to_rent_payers() {
         panel_size: 1,
         round: 1,
         runoff_choices: None,
+        random_vrf: None,
         fee_pool: 0,
         fee_vault: Pubkey::default(),
         consensus_count: 0,

@@ -116,6 +116,7 @@ fn settle_jury_board_unfreezes_consensus_and_slashes_outlier() {
         panel_size: 3,
         round: ROUND_INITIAL,
         runoff_choices: None,
+        random_vrf: None,
         fee_pool: 2_000_000,
         fee_vault,
         consensus_count: 2,

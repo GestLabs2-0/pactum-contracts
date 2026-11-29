@@ -14,6 +14,7 @@ pub struct JuryBoard {
     pub panel_size: u8,
     pub round: u8,
     pub runoff_choices: Option<[VoteChoice; 2]>,
+    pub random_vrf: Option<[u8; 32]>,
     pub fee_pool: u64,
     pub fee_vault: Pubkey,
     pub consensus_count: u8,

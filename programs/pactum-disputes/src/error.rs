@@ -2,6 +2,11 @@ use anchor_lang::prelude::*;
 
 #[error_code]
 pub enum PactumDisputesError {
+    #[msg("Can not request an already selected vrf")]
+    InvalidRequestJuryVrf,
+
+    #[msg("Request invalid, randomnes have not been set")]
+    InvalidRequestNotVrf,
     /// Signer or account is not authorized to perform this action.
     #[msg("Unauthorized")]
     Unauthorized,
@@ -93,4 +98,24 @@ pub enum PactumDisputesError {
     /// Pool registry capacity reached or pool creation preconditions not met.
     #[msg("Invalid jury pool registration")]
     InvalidPoolRegistration,
+
+    /// VRF randomness has not been fulfilled yet or was already consumed.
+    #[msg("Invalid VRF state")]
+    InvalidVrfState,
+
+    /// Voting window has elapsed for commit_vote.
+    #[msg("Voting window has closed")]
+    VotingWindowClosed,
+
+    /// Current timestamp is outside the vote reveal window.
+    #[msg("Outside reveal window")]
+    OutsideRevealWindow,
+
+    /// Vote record has already been revealed.
+    #[msg("Vote already revealed")]
+    VoteAlreadyRevealed,
+
+    /// Revealed choice and salt do not match the stored commit hash.
+    #[msg("Invalid vote commitment")]
+    InvalidVoteCommit,
 }

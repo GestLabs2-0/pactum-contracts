@@ -47,6 +47,8 @@ Si SoT y as-implemented chocan: **manda la SoT** para producto; estas guías sol
 | ------------------------------------------------------------------------ | ---------------------------------------------------- |
 | [pactum-config.guide.md](./pactum-config.guide.md)                       | Pactum Config: GlobalConfig, fees, SAS y bóveda de comisiones |
 | [pactum-core.guide.md](./pactum-core.guide.md)                           | Pactum Core: identidad SAS, mercados, roles, ofertas e integradores |
+| [pactum-disputes.guide.md](./pactum-disputes.guide.md)                   | Pactum Disputes: PoolRegistry, VRF, commit-reveal, tally, slash y claim |
+| [pactum-disputes.todo.md](./pactum-disputes.todo.md)                     | Pactum Disputes: refactors pendientes (`leaf_index` `u32` → `u16`) |
 | [pactum-treasury.guide.md](./pactum-treasury.guide.md)                   | Pactum Treasury: staking continuo de Judge y slashing CPI |
 | [stayke-architecture-flow.guide.md](./stayke-architecture-flow.guide.md) | Vista corta: roles + CPI (sin dump de System Design) |
 | [stayke-global.guide.md](./stayke-global.guide.md)                       | Referencia técnica: IDs, cuentas, mapa CPI           |

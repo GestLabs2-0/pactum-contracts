@@ -108,7 +108,8 @@ Manages dispute resolution without an on-chain arbiter role:
   - `DisputeMode::IntegratorOnly` → `PendingIntegrator`
   - `DisputeMode::DecentralizedJury` → `VrfPending`
   - `DisputeMode::Hybrid` → `VrfPending` (always attempts the decentralized jury first)
-- **Decentralized jury flow:** VRF randomness request/fulfillment into a `JuryBoard` (5 jurors), commit-reveal voting (`commit_vote`, `reveal_vote`), `tally_or_trigger_runoff` (with optional Round 2 tie-breaker), `settle_jury_board` (unfreezes consensus jurors and slashes outliers), and `claim_jury_fee`.
+- **Jury pools:** `init_pool_registry`, `register_jury_pool`, and `sync_pool_leaf` maintain two-level Fenwick trees (`PoolRegistry` + `JuryPool`) for O(log N) stake-weighted sortition.
+- **Decentralized jury flow:** `request_jury_vrf` → `fulfill_jury_vrf` (pool selection) → `select_jurors` (5 unique leaves) → `lock_selected_jurors` (stake freeze) → `commit_vote` / `reveal_vote` → `tally_or_trigger_runoff` (with Round 2 tie-breaker or `JuryNoQuorum` reset to `VrfPending`) → `settle_jury_board` (slashes outliers into `fee_vault` + `fee_pool`) → `claim_jury_fee` → `close_dispute`. See [docs/pactum-disputes.guide.md](./docs/pactum-disputes.guide.md).
 - **Integrator resolution (`resolve_by_integrator`):** settles `PendingIntegrator` disputes and serves as fallback for `VrfPending` disputes in `Hybrid` marketplaces if a jury cannot form, settling with `fee_payout = 0` so any deposited `jury_fee` is refunded to the parties.
 
 ### `pactum-treasury`
